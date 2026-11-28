@@ -1,0 +1,11 @@
+# Mapa Visual (Actividades → Tareas → Stories)
+
+<!-- markdownlint-disable MD013 -->
+
+| 1. Autenticación y acceso                                 |                                      |                                                           | 2. Gestión de despacho y monitoreo                                                    | 3. Validación de retiro                                                           |                                                                                                |
+| :-------------------------------------------------------- | :----------------------------------- | :-------------------------------------------------------- | :------------------------------------------------------------------------------------ | :-------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------- |
+| **1.1 Inicio de sesión**                                  | **1.2 Recuperar contraseña**         | **1.3 Ruteo de vistas**                                   | **2.1 Cola de pedidos listos**                                                        | **3.1 Verificación oral**                                                         | **3.2 Confirmación de entrega**                                                                |
+| 1.1.1 Ingresar con credenciales de encargado de mostrador | 1.2.1 Recuperar contraseña vía email | 1.3.1 Ser redirigido a la vista de encargado de mostrador | 2.1.1 Visualizar en tiempo real la lista de pedidos que la cocina marcó como "listos" | 3.2.1 Verificar oralmente el código númerico del pedido para confirmar la entrega | 3.2.1 Confirmar la entrega tras validar el código con el comensal y visualizar la confirmación |
+|                                                           |                                      |                                                           | 2.1.2 Ver detalles rápidos del pedido                                                 |                                                                                   | 3.3.2 Marcar el pedido como "entregado" para sacarlo de la cola activa                         |
+
+<!-- markdownlint-enable MD013 -->
