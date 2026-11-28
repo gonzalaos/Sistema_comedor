@@ -18,14 +18,14 @@ calificaciones y métricas complementarias.
 
 <!-- markdownlint-disable MD013 -->
 
-| Sprint | Duración | Foco principal | Historias | Prioridades |
+| Sprint | Duración | Foco principal | Historias | Prioridad |
 | :--- | :--- | :--- | :--- | :--- |
-| Sprint 1 | Semana 1 | Acceso, roles y configuración inicial | 11 | 11 Alta |
-| Sprint 2 | Semana 2 | Inventario base, recetas y aprobación de menú | 10 | 10 Alta |
-| Sprint 3 | Semana 3 | Catálogo del comensal, detalle de plato y carrito | 8 | 8 Alta |
-| Sprint 4 | Semana 4 | Pago online, cocina en tiempo real y entrega en mostrador | 13 | 13 Alta |
-| Sprint 5 | Semana 5 | Soporte de cuentas, filtros, alertas y control operativo | 17 | 17 Media |
-| Sprint 6 | Semana 6 | Personalización, promociones, calificaciones y analítica | 12 | 12 Baja |
+| Sprint 1 | Semana 1 | Acceso, roles y configuración inicial | 11 | Alta |
+| Sprint 2 | Semana 2 | Inventario base, recetas y aprobación de menú | 10 | Alta |
+| Sprint 3 | Semana 3 | Catálogo del comensal, detalle de plato y carrito | 8 | Alta |
+| Sprint 4 | Semana 4 | Pago online, cocina en tiempo real y entrega en mostrador | 13 | Alta |
+| Sprint 5 | Semana 5 | Soporte de cuentas, filtros, alertas y control operativo | 17 | Media |
+| Sprint 6 | Semana 6 | Personalización, promociones, calificaciones y analítica | 12 | Baja |
 
 <!-- markdownlint-enable MD013 -->
 
