@@ -1,6 +1,6 @@
 # Feature Specification: Diner Access and Establishment Selection
 
-**Feature Branch**: `001-diner-access-establishment`
+**Feature Branch**: `Spec-001-diner-access-establishment`
 
 **Created**: 2026-11-29
 

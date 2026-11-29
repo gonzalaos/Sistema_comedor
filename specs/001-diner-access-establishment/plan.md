@@ -1,6 +1,6 @@
 # Implementation Plan: Diner Access and Establishment Selection
 
-**Branch**: `001-diner-access-establishment` | **Date**: 2026-11-29
+**Branch**: `Spec-001-diner-access-establishment` | **Date**: 2026-11-29
 **Spec**: [spec.md](./spec.md)
 
 **Input**: Feature specification from
