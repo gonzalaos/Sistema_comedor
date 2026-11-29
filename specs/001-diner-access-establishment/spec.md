@@ -204,8 +204,10 @@ deactivation of the saved establishment before reloading or signing back in.
   surrounding spaces MUST normalize to `user@mail.com` before duplicate
   checking and credential lookup.
 - **Invalid password compositions:** Passwords of 8+ characters containing only
-  letters (e.g., `abcdefgh`), only numbers (e.g., `12345678`), or whitespace
-  only (e.g., 8 spaces) MUST fail validation.
+  letters (e.g., `abcdefgh`), only numbers (e.g., `12345678`), whitespace
+  only (e.g., 8 spaces), or exceeding 72 characters MUST fail validation.
+  Passwords MUST be preserved verbatim without trimming (internal spaces are
+  permitted if length, letter, and digit rules are met).
 - **Subtle password confirmation mismatch:** Confirmation differing by a single
   character or letter case (e.g., `Comida2026` vs `comida2026`) MUST fail
   validation.
@@ -219,8 +221,9 @@ deactivation of the saved establishment before reloading or signing back in.
   selection screen MUST show a composed empty state rather than a broken list.
 - **Whitespace-only, accented, or special-character search:** Searching with
   only spaces MUST behave like an empty query (showing all enabled venues);
-  accented letters MUST fold diacritics (e.g., `union` matches "Comedor Unión");
-  special characters or unmatched terms MUST show the no-results state with a
+  accented letters MUST fold diacritics and collapse repeated internal spaces
+  (e.g., `union` matches "Comedor Unión"), while hyphens and punctuation remain
+  literal so unmatched special characters show the no-results state with a
   clear-search action.
 - **Closed vs. deactivated establishments:** Selecting an enabled establishment
   currently marked "Cerrado" MUST still succeed and display the "Cerrado"
@@ -258,9 +261,11 @@ deactivation of the saved establishment before reloading or signing back in.
 - **FR-003**: System MUST enforce global email uniqueness across all user roles
   and reject registration with a Spanish error message if the normalized email
   is already registered.
-- **FR-004**: System MUST require registration passwords to be at least 8
-  characters long, contain at least one alphabetic letter and at least one
-  numeric digit, and match the password confirmation field exactly.
+- **FR-004**: System MUST require registration passwords to be between 8 and 72
+  characters long (within standard 72-byte text limits), contain at least one
+  alphabetic letter and at least one numeric digit, preserve entered characters
+  verbatim without trimming (allowing internal spaces), and match the password
+  confirmation field exactly.
 - **FR-005**: System MUST enforce all registration, sign-in, and establishment
   selection rules on both the client and the server; client-side validation
   MUST never be treated as sufficient alone.
@@ -274,7 +279,9 @@ deactivation of the saved establishment before reloading or signing back in.
 - **FR-008**: System MUST block non-Diner accounts (`CHEF`, `COUNTER_MANAGER`,
   `ADMIN`) and inactive/suspended accounts from signing in through the Diner
   Portal, returning the exact same generic Spanish invalid-credentials message
-  used for wrong passwords or unknown emails.
+  used for wrong passwords or unknown emails. If an authenticated Diner account
+  is suspended mid-session, subsequent protected requests MUST reject access
+  and redirect the user to Diner sign-in.
 - **FR-009**: Registration and sign-in forms MUST provide field-level inline
   error feedback in Spanish and a toggle to show or hide password input.
 - **FR-010**: System MUST restrict establishment search and selection to
@@ -323,16 +330,18 @@ deactivation of the saved establishment before reloading or signing back in.
   `DINER` role, active/suspended status, and an optional server-persisted
   reference to the currently selected active establishment.
 - **Establishment**: Represents a dining venue registered in the platform with
-  a display name, platform enabled/deactivated status, current open/closed
-  availability status (`Abierto` / `Cerrado`), and basic venue summary details
-  shown during selection and in the active home view.
+  a unique identifier, display name, platform enabled/deactivated status, and
+  current open/closed availability status (`Abierto` / `Cerrado`) shown during
+  selection and in the active home view.
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
 - **SC-001**: New visitors can complete Diner registration and reach the
-  establishment selection view in under 60 seconds when providing valid input.
+  establishment selection view in under 60 seconds (measured from initial form
+  load to establishment list display under normal connectivity without server
+  outages) when providing valid input.
 - **SC-002**: 100% of invalid registration inputs (malformed email, weak
   password, mismatched confirmation, or duplicate email across letter cases)
   are blocked before account creation with clear Spanish error messages.
@@ -375,3 +384,5 @@ deactivation of the saved establishment before reloading or signing back in.
   - Pre-login email verification links and social/OAuth login providers.
   - Sign-in rate limiting, IP throttling, and temporary account lockout after
     repeated failed attempts (deferred to future security hardening).
+  - Real-time cross-tab browser synchronization when signing out or switching
+    establishments across multiple open tabs (state updates on reload or focus).
