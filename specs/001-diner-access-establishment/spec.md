@@ -10,6 +10,29 @@
 Sprint 1 module: Diner Access and Establishment Selection (covering user stories
 1.1.1, 1.2.1, and 1.5.1 from the Diner backlog)."
 
+## Clarifications
+
+### Session 2026-11-29
+
+- Q: Where should the diner's selected active establishment be persisted? -> A:
+  Persist server-side on the Diner Account so it survives reloads,
+  sign-out/sign-in, and multiple devices.
+- Q: How should the Diner Portal handle explicit sign-out, expired sessions, and
+  already-authenticated visits to login or registration? -> A: Provide a
+  visible sign-out action (preserving the server-saved establishment), redirect
+  expired sessions to sign-in with a Spanish notice, and redirect already-signed
+  diners away from login/register to their active venue or venue selection.
+- Q: Should repeated failed sign-in attempts trigger temporary throttling or
+  account lockout in this iteration? -> A: No throttling or account lockout in
+  this iteration; retain uniform invalid-credentials rejection and defer rate
+  limiting to future security hardening.
+- Q: Should establishment name search ignore Spanish accents and diacritics? ->
+  A: Yes, search MUST be both case-insensitive and accent/diacritic-insensitive
+  (e.g., `union` matches "Comedor Unión").
+- Q: How should establishment loading or selection behave on a temporary server
+  or network error? -> A: Display a clear Spanish error state with a retry
+  action ("Reintentar"), preserving the diner's active session and search input.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Diner Account Registration (Priority: P1)
@@ -195,7 +218,8 @@ deactivation of the saved establishment before reloading or signing back in.
 - **Zero active establishments:** When no active establishments exist, the
   selection screen MUST show a composed empty state rather than a broken list.
 - **Whitespace-only, accented, or special-character search:** Searching with
-  only spaces MUST behave like an empty query (showing all active venues);
+  only spaces MUST behave like an empty query (showing all enabled venues);
+  accented letters MUST fold diacritics (e.g., `union` matches "Comedor Unión");
   special characters or unmatched terms MUST show the no-results state with a
   clear-search action.
 - **Closed vs. deactivated establishments:** Selecting an enabled establishment
@@ -206,11 +230,20 @@ deactivation of the saved establishment before reloading or signing back in.
   without configured opening/closing schedules yet MUST derive their initial
   "Abierto" / "Cerrado" badge from their base open/closed state until Admin
   schedule configuration (`2.1.1`) is connected.
-- **Unauthenticated access to establishment selection:** Attempting to access
+- **Unauthenticated or expired session access:** Attempting to access
   establishment selection or the active establishment home view without a
-  valid Diner session MUST redirect to the Diner sign-in view.
+  valid Diner session (including after session expiration) MUST redirect to
+  the Diner sign-in view and show a Spanish session-expired notice when
+  applicable.
+- **Already-authenticated navigation to login or registration:** An
+  authenticated diner visiting sign-in or registration MUST be redirected to
+  their saved active establishment (or establishment selection if none is set).
 - **Reload and switching:** Reloading mid-session preserves the active venue,
   while switching updates the persisted selection without requiring re-login.
+- **Establishment fetch or selection failure:** If retrieving establishments or
+  saving a selection fails temporarily, the view MUST preserve the diner's
+  session and current search query and present a Spanish error message with a
+  retry action.
 
 ## Requirements *(mandatory)*
 
@@ -251,8 +284,8 @@ deactivation of the saved establishment before reloading or signing back in.
   establishments, list all enabled venues (both open and closed, excluding only
   platform-deactivated venues), display a Spanish status badge (`"Abierto"` or
   `"Cerrado"`) on each venue, and filter results in real time using
-  case-insensitive partial name matching (ignoring leading/trailing
-  whitespace).
+  case-insensitive and accent-insensitive partial name matching (ignoring
+  leading/trailing whitespace).
 - **FR-012**: System MUST display a clear Spanish empty state when zero enabled
   establishments exist and a Spanish no-results state with a clear-search
   action when a search query matches no enabled establishments.
@@ -260,22 +293,35 @@ deactivation of the saved establishment before reloading or signing back in.
   of whether it is currently `"Abierto"` or `"Cerrado"`, and MUST reject any
   attempt to select a platform-deactivated or non-existent establishment.
 - **FR-014**: Upon selecting an enabled establishment, the system MUST persist
-  the selection across browser reloads and subsequent sessions, navigate to the
-  active establishment home view (showing the venue name, its `"Abierto"` or
+  the selection server-side on the Diner Account so it survives browser reloads,
+  subsequent sign-ins, and multiple devices, navigate to the active
+  establishment home view (showing the venue name, its `"Abierto"` or
   `"Cerrado"` status badge, and a placeholder ready for the Sprint 3 catalog),
   and provide a control to switch establishments at any time.
-- **FR-015**: If a diner's previously saved establishment is later deactivated
-  on the platform, the system MUST clear that stale selection, notify the diner
-  in Spanish, and redirect them to select an enabled establishment.
+- **FR-015**: If a diner's server-saved establishment is later deactivated on
+  the platform, the system MUST clear that stale selection on the account,
+  notify the diner in Spanish, and redirect them to select an enabled
+  establishment.
 - **FR-016**: All user-visible UI labels, placeholders, validation feedback,
   empty states, and error messages MUST be presented in Spanish.
+- **FR-017**: System MUST provide an explicit sign-out action for authenticated
+  diners that terminates the current session without erasing their
+  server-persisted active establishment selection.
+- **FR-018**: System MUST redirect expired sessions to Diner sign-in with a
+  Spanish notice and redirect already-authenticated diners away from Diner
+  sign-in and registration views to their active venue or establishment
+  selection.
+- **FR-019**: System MUST display a clear Spanish error state with an explicit
+  retry action ("Reintentar") when fetching establishments or persisting a
+  selection fails temporarily, without clearing the diner's session or search
+  input.
 
 ### Key Entities *(include if feature involves data)*
 
 - **Diner Account**: Represents a registered customer on the platform with a
   globally unique normalized email, securely hashed credentials, assigned
-  `DINER` role, active/suspended status, and an optional reference to the
-  currently selected active establishment.
+  `DINER` role, active/suspended status, and an optional server-persisted
+  reference to the currently selected active establishment.
 - **Establishment**: Represents a dining venue registered in the platform with
   a display name, platform enabled/deactivated status, current open/closed
   availability status (`Abierto` / `Cerrado`), and basic venue summary details
@@ -327,3 +373,5 @@ deactivation of the saved establishment before reloading or signing back in.
   - Dish catalog browsing, dish details, dish search/filters, cart, checkout,
     payments, and order tracking (Sprints 2-4).
   - Pre-login email verification links and social/OAuth login providers.
+  - Sign-in rate limiting, IP throttling, and temporary account lockout after
+    repeated failed attempts (deferred to future security hardening).
