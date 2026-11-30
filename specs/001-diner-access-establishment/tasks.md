@@ -51,7 +51,7 @@ backend (`backend/`), and React + Vite + Tailwind CSS v4 frontend (`frontend/`).
   `backend/src/main/resources/application-dev.yml`
 - [X] T006 Create Spring Boot entry point class in
   `backend/src/main/java/com/comedor/ComedorApplication.java`
-- [ ] T007 Create frontend package manifest with React 19, Vite 6, TypeScript,
+- [X] T007 Create frontend package manifest with React 19, Vite 6, TypeScript,
   Tailwind CSS v4, `@tailwindcss/vite`, `react-router-dom`,
   `@tanstack/react-query`, `@phosphor-icons/react`, `framer-motion`, Vitest,
   and React Testing Library in `frontend/package.json`
