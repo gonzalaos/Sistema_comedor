@@ -135,10 +135,9 @@ context (TDD) required before any User Story.
 - [X] T027 Create `AuthenticatedUser` principal record (`userId`, `email`,
   `role`) in
   `backend/src/main/java/com/comedor/shared/security/AuthenticatedUser.java`
-- [ ] T028 Write unit tests for `JwtAuthenticationFilter` (valid `DINER` token,
+- [X] T028 Write unit tests for `JwtAuthenticationFilter` (valid `DINER` token,
   missing/expired token, mid-session suspended `users.active = false` or
   `users.deleted_at != null` rejection) in
-  <!-- markdownlint-disable-next-line MD013 -->
   `backend/src/test/java/com/comedor/shared/security/JwtAuthenticationFilterTest.java`
 - [ ] T029 Implement `JwtAuthenticationFilter` validating JWT and DB
   `User.active` / `User.deletedAt` per `data-model.md` in
