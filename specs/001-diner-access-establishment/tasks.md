@@ -444,17 +444,17 @@ to verify stale-selection clearing and Spanish fallback notice.
 **Purpose**: Final compliance verification across design governance, code
 formatting conventions, automated test suites, and quickstart E2E validation.
 
-- [ ] T082 Audit `frontend/src/` against
+- [X] T082 Audit `frontend/src/` against
   `~/.agents/skills/design-taste-frontend-v1/SKILL.md` Section 10 pre-flight
   checklist, `checklists/review.md`, and accessibility rules (fix any finding
   adhering to design tokens)
-- [ ] T083 Audit comment and formatting conventions across `backend/` and
+- [X] T083 Audit comment and formatting conventions across `backend/` and
   `frontend/` (`//` single-line English comments only in Java/TS without
   `/* */` or `/** */`, `--` in SQL, no CSS comments, 4-space Java / 2-space
   TS/TSX/CSS)
-- [ ] T084 Run full backend suite (`./mvnw test` inside `backend/`) and full
+- [X] T084 Run full backend suite (`./mvnw test` inside `backend/`) and full
   frontend suite (`npm test -- --run` inside `frontend/`)
-- [ ] T085 Execute end-to-end validation scenarios against Docker Compose
+- [X] T085 Execute end-to-end validation scenarios against Docker Compose
   (`docker compose up -d`, `dev` backend + Vite frontend) per
   `specs/001-diner-access-establishment/quickstart.md`
 
