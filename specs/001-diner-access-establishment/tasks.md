@@ -132,7 +132,7 @@ context (TDD) required before any User Story.
   `backend/src/test/java/com/comedor/shared/security/JwtServiceTest.java`
 - [X] T026 Implement `JwtService` satisfying `T025` in
   `backend/src/main/java/com/comedor/shared/security/JwtService.java`
-- [ ] T027 Create `AuthenticatedUser` principal record (`userId`, `email`,
+- [X] T027 Create `AuthenticatedUser` principal record (`userId`, `email`,
   `role`) in
   `backend/src/main/java/com/comedor/shared/security/AuthenticatedUser.java`
 - [ ] T028 Write unit tests for `JwtAuthenticationFilter` (valid `DINER` token,
