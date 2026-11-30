@@ -124,7 +124,7 @@ context (TDD) required before any User Story.
 - [X] T023 Implement `GlobalExceptionHandler` (`@RestControllerAdvice`)
   satisfying `T022` in
   `backend/src/main/java/com/comedor/shared/exception/GlobalExceptionHandler.java`
-- [ ] T024 Create `JwtProperties` configuration binding (`secret`,
+- [X] T024 Create `JwtProperties` configuration binding (`secret`,
   `expirationSeconds` defaulting to `86400`) in
   `backend/src/main/java/com/comedor/shared/security/JwtProperties.java`
 - [ ] T025 Write unit tests for `JwtService` (HS256 signing, `24h` TTL claim,
