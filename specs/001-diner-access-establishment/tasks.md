@@ -216,7 +216,7 @@ immediate JWT session, canonical Spanish errors, and redirect to
   `contracts/api-v1.md` in
   <!-- markdownlint-disable-next-line MD013 -->
   `backend/src/main/java/com/comedor/establishment/dto/EstablishmentSummaryDto.java`
-- [ ] T047 [US1] Create `DinerProfileDto` DTO (`id`, `email`, `role`,
+- [X] T047 [US1] Create `DinerProfileDto` DTO (`id`, `email`, `role`,
   `activeEstablishment`, `staleEstablishmentCleared`) per `contracts/api-v1.md`
   in `backend/src/main/java/com/comedor/auth/dto/DinerProfileDto.java`
 - [ ] T048 [US1] Create `AuthResponseDto` DTO (`accessToken`, `tokenType`,
