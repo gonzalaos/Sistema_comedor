@@ -178,7 +178,7 @@ context (TDD) required before any User Story.
   `contracts/frontend-routes.md` in `frontend/src/components/AppLayout.tsx`
 - [X] T041 Create `App.tsx` configuring `QueryClientProvider`, `BrowserRouter`,
   and `AuthProvider` in `frontend/src/App.tsx`
-- [ ] T042 Create `main.tsx` mounting `App` and importing `index.css` in
+- [X] T042 Create `main.tsx` mounting `App` and importing `index.css` in
   `frontend/src/main.tsx`
 
 **Checkpoint**: Monorepo foundation, PostgreSQL schema, JWT/security filters,
