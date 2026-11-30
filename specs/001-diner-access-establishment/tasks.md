@@ -108,7 +108,7 @@ context (TDD) required before any User Story.
 
 ### Shared Backend Utilities, Error Mapping & Security (Strict TDD)
 
-- [ ] T018 Write unit tests for `TextNormalizer` (email trim + lowercase, NFD
+- [X] T018 Write unit tests for `TextNormalizer` (email trim + lowercase, NFD
   diacritic folding, collapsing repeated spaces, preserving hyphens/punctuation)
   in `backend/src/test/java/com/comedor/shared/text/TextNormalizerTest.java`
 - [ ] T019 Implement `TextNormalizer` utility satisfying `T018` in
