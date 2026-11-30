@@ -87,7 +87,7 @@ context (TDD) required before any User Story.
   `users.deleted_at`, `users.active_establishment_id` with
   `fk_users_active_establishment`, `users.created_at`, `users.updated_at`) in
   `backend/src/main/resources/db/migration/V1__init_diner_access.sql`
-- [ ] T013 Create `UserRole` enum (`DINER`, `CHEF`, `COUNTER_MANAGER`, `ADMIN`)
+- [X] T013 Create `UserRole` enum (`DINER`, `CHEF`, `COUNTER_MANAGER`, `ADMIN`)
   per `data-model.md` `users.role` in
   `backend/src/main/java/com/comedor/auth/model/UserRole.java`
 - [ ] T014 Create `Establishment` JPA entity mapping `establishments.id`,
