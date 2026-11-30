@@ -102,7 +102,7 @@ context (TDD) required before any User Story.
   `users.active_establishment_id`, `users.created_at`, and `users.updated_at`
   per `data-model.md` in
   `backend/src/main/java/com/comedor/auth/model/User.java`
-- [ ] T017 Create `UserRepository` JPA repository interface (`findByEmail`,
+- [X] T017 Create `UserRepository` JPA repository interface (`findByEmail`,
   `existsByEmail`) in
   `backend/src/main/java/com/comedor/auth/repository/UserRepository.java`
 
