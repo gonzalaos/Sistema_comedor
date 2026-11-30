@@ -36,7 +36,7 @@ Every behavioral unit MUST follow Red (test file) -> Green (production file).
 **Purpose**: Initialize Docker Compose infrastructure, Java 21 + Spring Boot 3
 backend (`backend/`), and React + Vite + Tailwind CSS v4 frontend (`frontend/`).
 
-- [ ] T001 Create local PostgreSQL 16 and Mailpit service definitions in
+- [X] T001 Create local PostgreSQL 16 and Mailpit service definitions in
   `docker-compose.yml`
 - [ ] T002 Create Maven build descriptor (`pom.xml`) with Spring Boot 3.4,
   Security, JPA, Validation, Flyway, JJWT, and Testcontainers dependencies in
