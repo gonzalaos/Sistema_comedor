@@ -114,10 +114,10 @@ checkout reliable when external SMTP providers fail.
 ### VI. Frontend Design Governance (`design-taste-frontend-v1`)
 
 Every frontend planning and implementation task MUST explicitly invoke
-and apply the `design-taste-frontend-v1` skill
-(`~/.agents/skills/design-taste-frontend-v1/SKILL.md`), verifying
-installed packages in `package.json` before importing any third-party
-library.
+and apply the `design-taste-frontend-v1` skill tracked in
+`.agents/skills/design-taste-frontend-v1/SKILL.md` and the rules in
+`.agents/rules/frontend.md` and `AGENTS.md`, verifying installed
+packages in `package.json` before importing any third-party library.
 
 - **Vite SPA Override:** Because `frontend/` is a standalone React +
   Vite SPA, rules exclusive to Next.js or React Server Components
@@ -132,11 +132,14 @@ library.
 - **Dual Visual Identity:**
   - **Diner Portal:** warm, fluid editorial light aesthetic highlighting
     dish photography and the establishment's configurable primary brand
-    color.
+    color (`#FAF9F6` surface, `#18181B` text, `#B45309` singular accent).
   - **Staff Portal (`ADMIN`, `CHEF`, `COUNTER_MANAGER`):** clean,
     high-readability operational light aesthetic optimized for rapid
     scanning of tickets, timers, pickup codes, and tables, with zero
     distracting perpetual animations in kitchen or counter views.
+- **Pre-Flight Verification:** All frontend implementations MUST pass
+  the Section 10 pre-flight checklist from `design-taste-frontend-v1`
+  prior to task completion.
 
 Rationale: Separating editorial customer engagement from calm,
 high-legibility operational screens prevents visual fatigue and
