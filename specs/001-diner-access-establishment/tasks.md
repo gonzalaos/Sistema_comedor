@@ -55,7 +55,7 @@ backend (`backend/`), and React + Vite + Tailwind CSS v4 frontend (`frontend/`).
   Tailwind CSS v4, `@tailwindcss/vite`, `react-router-dom`,
   `@tanstack/react-query`, `@phosphor-icons/react`, `framer-motion`, Vitest,
   and React Testing Library in `frontend/package.json`
-- [ ] T008 Create Vite and Vitest configuration (`@tailwindcss/vite`, `jsdom`
+- [X] T008 Create Vite and Vitest configuration (`@tailwindcss/vite`, `jsdom`
   environment, test setup) in `frontend/vite.config.ts`
 - [ ] T009 Create strict TypeScript compiler configuration in
   `frontend/tsconfig.json`
