@@ -91,9 +91,14 @@ export const RegisterPage: React.FC = () => {
   return (
     <div className="min-h-[100dvh] flex flex-col md:flex-row bg-[#FAF9F6] text-[#18181B] selection:bg-[#B45309]/20 selection:text-[#B45309]">
       {/* Visual Editorial Left Panel */}
-      <div className="hidden md:flex md:w-1/2 bg-stone-900 text-stone-100 flex-col justify-between p-12 lg:p-16 border-r border-stone-800">
-        <div>
-          <span className="text-xs uppercase tracking-widest text-amber-500 font-semibold">Sistema Comedor</span>
+      <div className="hidden md:flex md:w-1/2 bg-stone-900 text-stone-100 flex-col justify-between p-12 lg:p-16 border-r border-stone-800 relative overflow-hidden">
+        {/* Subtle physical edge refraction border and inner diffusion glow */}
+        <div className="absolute inset-0 bg-radial from-amber-500/5 via-transparent to-transparent pointer-events-none" />
+        <div className="relative z-10">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-stone-800/80 border border-stone-700/60 text-xs uppercase tracking-widest text-amber-500 font-semibold backdrop-blur-sm">
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+            Sistema Comedor
+          </div>
           <h1 className="mt-8 font-serif text-4xl lg:text-5xl font-medium tracking-tight text-stone-100 leading-tight">
             Acceso a comedores institucionales y selección ágil.
           </h1>
@@ -101,14 +106,14 @@ export const RegisterPage: React.FC = () => {
             Regístrate para consultar el estado en tiempo real de los establecimientos y acceder a tu servicio gastronómico institucional.
           </p>
         </div>
-        <div className="text-xs text-stone-500 font-sans">
+        <div className="relative z-10 text-xs text-stone-500 font-sans tracking-wide">
           © 2026 Sistema Comedor. Calidad y transparencia en cada servicio.
         </div>
       </div>
 
       {/* Form Right Panel */}
       <div className="w-full md:w-1/2 flex items-center justify-center p-6 sm:p-10 lg:p-16">
-        <div className="w-full max-w-md space-y-8 bg-white p-8 sm:p-10 rounded-2xl border border-stone-200/80 shadow-sm">
+        <div className="w-full max-w-md space-y-8 bg-white p-8 sm:p-10 rounded-[2rem] border border-stone-200/80 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)]">
           <div>
             <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-stone-900">
               Crear cuenta
@@ -124,7 +129,7 @@ export const RegisterPage: React.FC = () => {
           {generalError && (
             <div
               role="alert"
-              className="flex items-start gap-3 p-4 rounded-xl bg-amber-50 border border-amber-200/70 text-amber-900 text-sm"
+              className="flex items-start gap-3 p-4 rounded-xl bg-amber-50 border border-amber-200/70 text-amber-900 text-sm shadow-sm"
             >
               <WarningCircle size={20} className="shrink-0 text-[#B45309] mt-0.5" weight="fill" />
               <span>{generalError}</span>
@@ -143,7 +148,7 @@ export const RegisterPage: React.FC = () => {
                 onChange={(e) => setEmail(e.target.value)}
                 aria-invalid={!!fieldErrors.email}
                 aria-describedby={fieldErrors.email ? 'email-error' : undefined}
-                className="w-full px-3.5 py-2.5 rounded-lg border border-stone-300 bg-[#FAF9F6]/50 text-stone-900 placeholder-stone-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#B45309] focus:border-transparent transition"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-[#FAF9F6]/50 text-stone-900 placeholder-stone-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#B45309] focus:border-transparent transition-all"
                 placeholder="tu.nombre@institucion.com"
               />
               {fieldErrors.email && (
@@ -165,14 +170,14 @@ export const RegisterPage: React.FC = () => {
                   onChange={(e) => setPassword(e.target.value)}
                   aria-invalid={!!fieldErrors.password}
                   aria-describedby={fieldErrors.password ? 'password-error' : undefined}
-                  className="w-full pl-3.5 pr-11 py-2.5 rounded-lg border border-stone-300 bg-[#FAF9F6]/50 text-stone-900 placeholder-stone-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#B45309] focus:border-transparent transition"
+                  className="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-stone-300 bg-[#FAF9F6]/50 text-stone-900 placeholder-stone-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#B45309] focus:border-transparent transition-all"
                   placeholder="Mínimo 8 caracteres, letra y número"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-500 hover:text-stone-700 p-1 rounded-md transition"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-500 hover:text-stone-700 p-1.5 rounded-lg hover:bg-stone-100 transition-colors"
                 >
                   {showPassword ? <EyeSlash size={18} /> : <Eye size={18} />}
                 </button>
@@ -196,14 +201,14 @@ export const RegisterPage: React.FC = () => {
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   aria-invalid={!!fieldErrors.confirmPassword}
                   aria-describedby={fieldErrors.confirmPassword ? 'confirm-password-error' : undefined}
-                  className="w-full pl-3.5 pr-11 py-2.5 rounded-lg border border-stone-300 bg-[#FAF9F6]/50 text-stone-900 placeholder-stone-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#B45309] focus:border-transparent transition"
+                  className="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-stone-300 bg-[#FAF9F6]/50 text-stone-900 placeholder-stone-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#B45309] focus:border-transparent transition-all"
                   placeholder="Repite tu contraseña exactamente"
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                   aria-label={showConfirmPassword ? 'Ocultar confirmación' : 'Mostrar confirmación'}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-500 hover:text-stone-700 p-1 rounded-md transition"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-500 hover:text-stone-700 p-1.5 rounded-lg hover:bg-stone-100 transition-colors"
                 >
                   {showConfirmPassword ? <EyeSlash size={18} /> : <Eye size={18} />}
                 </button>
