@@ -275,7 +275,7 @@ accounts; verify identical `401` behavior, route guards (`/login`, `/register`,
 
 ### Backend TDD (`US2`)
 
-- [ ] T056 [US2] Create `DinerLoginRequest` DTO (`email`, `password`) in
+- [X] T056 [US2] Create `DinerLoginRequest` DTO (`email`, `password`) in
   `backend/src/main/java/com/comedor/auth/dto/DinerLoginRequest.java`
 - [ ] T057 [US2] Write unit tests for `DinerAuthService.login` (normalized email
   lookup, valid `DINER` routing with/without saved venue, uniform `401` for
