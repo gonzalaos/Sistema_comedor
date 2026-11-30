@@ -232,13 +232,13 @@ immediate JWT session, canonical Spanish errors, and redirect to
   `users.role` (`DINER`), `users.active` (`true`), `users.deleted_at` (`NULL`),
   and `users.active_establishment_id` (`NULL`) in
   `backend/src/main/java/com/comedor/auth/service/DinerAuthService.java`
-- [ ] T051 [US1] Write `MockMvc` + Testcontainers integration tests for
+- [X] T051 [US1] Write `MockMvc` + Testcontainers integration tests for
   `POST /api/v1/diner/auth/register` (`201`, `400` canonical `fieldErrors`,
   `409` duplicate across casings, concurrent `uk_users_email` `409` handling)
   per `contracts/api-v1.md` in
   <!-- markdownlint-disable-next-line MD013 -->
   `backend/src/test/java/com/comedor/auth/controller/DinerRegistrationIntegrationTest.java`
-- [ ] T052 [US1] Implement `DinerAuthController` exposing
+- [X] T052 [US1] Implement `DinerAuthController` exposing
   `POST /api/v1/diner/auth/register` per `contracts/api-v1.md` in
   `backend/src/main/java/com/comedor/auth/controller/DinerAuthController.java`
 
