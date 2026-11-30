@@ -310,7 +310,7 @@ accounts; verify identical `401` behavior, route guards (`/login`, `/register`,
   `frontend/src/auth/LoginPage.test.tsx`
 - [X] T064 [US2] Implement `LoginPage` (`design-taste-frontend-v1` editorial
   split layout) satisfying `T063` in `frontend/src/auth/LoginPage.tsx`
-- [ ] T065 [US2] Update `frontend/src/App.tsx` to wire `/login` and route
+- [X] T065 [US2] Update `frontend/src/App.tsx` to wire `/login` and route
   guards
 
 **Checkpoint**: User Stories 1 and 2 (`Register`, `Login`, `RouteGuards`) are
