@@ -332,7 +332,7 @@ closed venues, and verify `/` home screen.
 
 ### Backend TDD (`US3`)
 
-- [ ] T066 [US3] Create `SelectEstablishmentRequest` DTO (`establishmentId`
+- [X] T066 [US3] Create `SelectEstablishmentRequest` DTO (`establishmentId`
   `@NotNull` UUID) per `contracts/api-v1.md` in
   <!-- markdownlint-disable-next-line MD013 -->
   `backend/src/main/java/com/comedor/establishment/dto/SelectEstablishmentRequest.java`
