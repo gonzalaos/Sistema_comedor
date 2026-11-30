@@ -166,7 +166,7 @@ context (TDD) required before any User Story.
   hydration, `/diner/me` startup check, `signOut` keeping server venue, `401`
   expiry notice, and `staleEstablishmentCleared` notice) per
   `contracts/frontend-routes.md` in `frontend/src/auth/AuthContext.test.tsx`
-- [ ] T037 Implement `AuthContext` and `useAuth` hook satisfying `T036` in
+- [X] T037 Implement `AuthContext` and `useAuth` hook satisfying `T036` in
   `frontend/src/auth/AuthContext.tsx`
 - [ ] T038 Write unit tests for frontend NFD search helper (accent folding,
   lowercasing, whitespace collapsing, literal hyphen/punctuation handling) in
