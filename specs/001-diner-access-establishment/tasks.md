@@ -162,7 +162,7 @@ context (TDD) required before any User Story.
   `5xx` error mapping) in `frontend/src/api/apiClient.test.ts`
 - [X] T035 Implement typed `apiClient` satisfying `T034` in
   `frontend/src/api/apiClient.ts`
-- [ ] T036 Write Vitest + RTL tests for `AuthContext` (`localStorage` token
+- [X] T036 Write Vitest + RTL tests for `AuthContext` (`localStorage` token
   hydration, `/diner/me` startup check, `signOut` keeping server venue, `401`
   expiry notice, and `staleEstablishmentCleared` notice) per
   `contracts/frontend-routes.md` in `frontend/src/auth/AuthContext.test.tsx`
