@@ -222,12 +222,12 @@ immediate JWT session, canonical Spanish errors, and redirect to
 - [X] T048 [US1] Create `AuthResponseDto` DTO (`accessToken`, `tokenType`,
   `expiresAt`, `diner`) per `contracts/api-v1.md` in
   `backend/src/main/java/com/comedor/auth/dto/AuthResponseDto.java`
-- [ ] T049 [US1] Write unit tests for `DinerAuthService.register` (email
+- [X] T049 [US1] Write unit tests for `DinerAuthService.register` (email
   normalization, `409 EMAIL_ALREADY_EXISTS`, BCrypt hashing, `DINER` role,
   `active = true`, `activeEstablishment = null`, immediate JWT) in
   <!-- markdownlint-disable-next-line MD013 -->
   `backend/src/test/java/com/comedor/auth/service/DinerRegistrationServiceTest.java`
-- [ ] T050 [US1] Implement `DinerAuthService.register` enforcing `data-model.md`
+- [X] T050 [US1] Implement `DinerAuthService.register` enforcing `data-model.md`
   `users.email` (`<= 254`, normalized unique), `users.password_hash` (BCrypt),
   `users.role` (`DINER`), `users.active` (`true`), `users.deleted_at` (`NULL`),
   and `users.active_establishment_id` (`NULL`) in
