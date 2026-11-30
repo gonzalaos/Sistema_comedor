@@ -303,12 +303,12 @@ accounts; verify identical `401` behavior, route guards (`/login`, `/register`,
   `contracts/frontend-routes.md` in `frontend/src/routes/RouteGuards.test.tsx`
 - [X] T062 [US2] Implement `RouteGuards` satisfying `T061` in
   `frontend/src/routes/RouteGuards.tsx`
-- [ ] T063 [US2] Write Vitest + RTL tests for `LoginPage` (only email format +
+- [X] T063 [US2] Write Vitest + RTL tests for `LoginPage` (only email format +
   non-empty password validation, `type="button"` toggle with `aria-label`,
   uniform `401` banner, `5xx`/network error preserving email, expired-session
   notice, and navigation on `200`) per `contracts/frontend-routes.md` in
   `frontend/src/auth/LoginPage.test.tsx`
-- [ ] T064 [US2] Implement `LoginPage` (`design-taste-frontend-v1` editorial
+- [X] T064 [US2] Implement `LoginPage` (`design-taste-frontend-v1` editorial
   split layout) satisfying `T063` in `frontend/src/auth/LoginPage.tsx`
 - [ ] T065 [US2] Update `frontend/src/App.tsx` to wire `/login` and route
   guards
