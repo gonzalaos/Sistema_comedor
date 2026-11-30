@@ -41,7 +41,7 @@ backend (`backend/`), and React + Vite + Tailwind CSS v4 frontend (`frontend/`).
 - [X] T002 Create Maven build descriptor (`pom.xml`) with Spring Boot 3.4,
   Security, JPA, Validation, Flyway, JJWT, and Testcontainers dependencies in
   `backend/pom.xml`
-- [ ] T003 Initialize Maven Wrapper (`./mvnw`, `mvnw.cmd`, `.mvn/wrapper/`)
+- [X] T003 Initialize Maven Wrapper (`./mvnw`, `mvnw.cmd`, `.mvn/wrapper/`)
   inside `backend/` via `mvn wrapper:wrapper` or Spring Boot wrapper init
 - [ ] T004 Create base Spring Boot configuration (datasource, Flyway enabled,
   `ddl-auto=validate`, JWT `24h` TTL property) in
