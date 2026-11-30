@@ -176,7 +176,7 @@ context (TDD) required before any User Story.
 - [X] T040 Create `AppLayout` editorial shell (`min-h-[100dvh]`,
   `MotionConfig reducedMotion="user"`, Diner Portal warm light framing) per
   `contracts/frontend-routes.md` in `frontend/src/components/AppLayout.tsx`
-- [ ] T041 Create `App.tsx` configuring `QueryClientProvider`, `BrowserRouter`,
+- [X] T041 Create `App.tsx` configuring `QueryClientProvider`, `BrowserRouter`,
   and `AuthProvider` in `frontend/src/App.tsx`
 - [ ] T042 Create `main.tsx` mounting `App` and importing `index.css` in
   `frontend/src/main.tsx`
