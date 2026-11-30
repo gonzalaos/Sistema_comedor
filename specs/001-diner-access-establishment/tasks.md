@@ -116,7 +116,7 @@ context (TDD) required before any User Story.
 - [X] T020 Create `ApiErrorResponse` record matching `contracts/api-v1.md`
   standard error payload (`code`, `message`, `fieldErrors`, `timestamp`) in
   `backend/src/main/java/com/comedor/shared/exception/ApiErrorResponse.java`
-- [ ] T021 Create `ApiException` runtime exception carrying HTTP status, error
+- [X] T021 Create `ApiException` runtime exception carrying HTTP status, error
   code, Spanish message, and optional `fieldErrors` in
   `backend/src/main/java/com/comedor/shared/exception/ApiException.java`
 - [ ] T022 Write unit/MockMvc tests for `GlobalExceptionHandler` (`400`
