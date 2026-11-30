@@ -422,7 +422,7 @@ to verify stale-selection clearing and Spanish fallback notice.
   deactivated-venue atomic cleanup of `users.active_establishment_id` per
   `data-model.md`) in
   `backend/src/main/java/com/comedor/auth/service/DinerAuthService.java`
-- [ ] T079 [US4] Add `GET /api/v1/diner/me` endpoint to
+- [X] T079 [US4] Add `GET /api/v1/diner/me` endpoint to
   `backend/src/main/java/com/comedor/auth/controller/DinerAuthController.java`
 
 ### Frontend TDD (`US4`)
