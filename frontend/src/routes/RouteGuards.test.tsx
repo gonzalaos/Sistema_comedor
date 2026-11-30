@@ -1,38 +1,8 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
-import { AuthProvider, useAuth } from '../auth/AuthContext';
+import { AuthProvider } from '../auth/AuthContext';
 import { PublicOnlyRoute, RequireDinerAuth, RequireEstablishment } from './RouteGuards';
-import { useEffect } from 'react';
-
-const SetupAuthHelper = ({
-  token,
-  role = 'DINER',
-  hasEstablishment = false,
-  expiredNotice = null,
-}: {
-  token?: string | null;
-  role?: 'DINER' | 'ADMIN';
-  hasEstablishment?: boolean;
-  expiredNotice?: string | null;
-}) => {
-  const { login } = useAuth();
-  useEffect(() => {
-    if (token) {
-      login(token, {
-        id: 'user-1',
-        email: 'diner@mail.com',
-        role: role as any,
-        activeEstablishment: hasEstablishment
-          ? { id: 'est-1', name: 'Comedor Central', open: true }
-          : null,
-        staleEstablishmentCleared: false,
-      });
-    }
-  }, [token, role, hasEstablishment, login]);
-
-  return null;
-};
 
 describe('RouteGuards', () => {
   beforeEach(() => {
@@ -62,9 +32,20 @@ describe('RouteGuards', () => {
     });
 
     it('redirects to /establishments when user is authenticated with no active venue', () => {
+      localStorage.setItem('auth_token', 'valid-jwt');
+      localStorage.setItem(
+        'auth_profile',
+        JSON.stringify({
+          id: 'user-1',
+          email: 'diner@mail.com',
+          role: 'DINER',
+          activeEstablishment: null,
+          staleEstablishmentCleared: false,
+        })
+      );
+
       render(
         <AuthProvider>
-          <SetupAuthHelper token="valid-token" hasEstablishment={false} />
           <MemoryRouter initialEntries={['/login']}>
             <Routes>
               <Route
@@ -86,9 +67,20 @@ describe('RouteGuards', () => {
     });
 
     it('redirects to / when user is authenticated with an active venue', () => {
+      localStorage.setItem('auth_token', 'valid-jwt');
+      localStorage.setItem(
+        'auth_profile',
+        JSON.stringify({
+          id: 'user-1',
+          email: 'diner@mail.com',
+          role: 'DINER',
+          activeEstablishment: { id: 'est-1', name: 'Comedor Central', open: true },
+          staleEstablishmentCleared: false,
+        })
+      );
+
       render(
         <AuthProvider>
-          <SetupAuthHelper token="valid-token" hasEstablishment={true} />
           <MemoryRouter initialEntries={['/login']}>
             <Routes>
               <Route
@@ -135,9 +127,20 @@ describe('RouteGuards', () => {
     });
 
     it('allows access to authenticated DINER user', () => {
+      localStorage.setItem('auth_token', 'valid-jwt');
+      localStorage.setItem(
+        'auth_profile',
+        JSON.stringify({
+          id: 'user-1',
+          email: 'diner@mail.com',
+          role: 'DINER',
+          activeEstablishment: null,
+          staleEstablishmentCleared: false,
+        })
+      );
+
       render(
         <AuthProvider>
-          <SetupAuthHelper token="valid-token" role="DINER" />
           <MemoryRouter initialEntries={['/establishments']}>
             <Routes>
               <Route
@@ -159,10 +162,21 @@ describe('RouteGuards', () => {
   });
 
   describe('RequireEstablishment', () => {
-    it('redirects authenticated user without active establishment to /establishments', () => {
+    it('redirects user without active establishment to /establishments', () => {
+      localStorage.setItem('auth_token', 'valid-jwt');
+      localStorage.setItem(
+        'auth_profile',
+        JSON.stringify({
+          id: 'user-1',
+          email: 'diner@mail.com',
+          role: 'DINER',
+          activeEstablishment: null,
+          staleEstablishmentCleared: false,
+        })
+      );
+
       render(
         <AuthProvider>
-          <SetupAuthHelper token="valid-token" role="DINER" hasEstablishment={false} />
           <MemoryRouter initialEntries={['/']}>
             <Routes>
               <Route
@@ -184,9 +198,20 @@ describe('RouteGuards', () => {
     });
 
     it('renders children when authenticated user has an active establishment', () => {
+      localStorage.setItem('auth_token', 'valid-jwt');
+      localStorage.setItem(
+        'auth_profile',
+        JSON.stringify({
+          id: 'user-1',
+          email: 'diner@mail.com',
+          role: 'DINER',
+          activeEstablishment: { id: 'est-1', name: 'Comedor Central', open: true },
+          staleEstablishmentCleared: false,
+        })
+      );
+
       render(
         <AuthProvider>
-          <SetupAuthHelper token="valid-token" role="DINER" hasEstablishment={true} />
           <MemoryRouter initialEntries={['/']}>
             <Routes>
               <Route

@@ -298,10 +298,10 @@ accounts; verify identical `401` behavior, route guards (`/login`, `/register`,
 
 ### Frontend TDD (`US2`)
 
-- [ ] T061 [US2] Write Vitest + RTL tests for `RouteGuards` (`PublicOnlyRoute`,
+- [X] T061 [US2] Write Vitest + RTL tests for `RouteGuards` (`PublicOnlyRoute`,
   `RequireDinerAuth`, `RequireEstablishment`, expired-session notice) per
   `contracts/frontend-routes.md` in `frontend/src/routes/RouteGuards.test.tsx`
-- [ ] T062 [US2] Implement `RouteGuards` satisfying `T061` in
+- [X] T062 [US2] Implement `RouteGuards` satisfying `T061` in
   `frontend/src/routes/RouteGuards.tsx`
 - [ ] T063 [US2] Write Vitest + RTL tests for `LoginPage` (only email format +
   non-empty password validation, `type="button"` toggle with `aria-label`,

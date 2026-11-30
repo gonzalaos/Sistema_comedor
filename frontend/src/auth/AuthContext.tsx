@@ -19,16 +19,33 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const AuthProvider: React.FC<{
+  initialProfile?: DinerProfile | null;
+  children: React.ReactNode;
+}> = ({ initialProfile = null, children }) => {
   const [token, setToken] = useState<string | null>(() => localStorage.getItem('auth_token'));
-  const [diner, setDiner] = useState<DinerProfile | null>(null);
-  const [activeEstablishment, setActiveEstablishmentState] = useState<EstablishmentSummary | null>(null);
+  const [diner, setDiner] = useState<DinerProfile | null>(() => {
+    if (initialProfile) return initialProfile;
+    const stored = localStorage.getItem('auth_profile');
+    if (stored) {
+      try {
+        return JSON.parse(stored);
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  });
+  const [activeEstablishment, setActiveEstablishmentState] = useState<EstablishmentSummary | null>(
+    () => diner?.activeEstablishment || null
+  );
   const [isLoading] = useState<boolean>(false);
   const [staleNotice, setStaleNotice] = useState<string | null>(null);
   const [expiredNotice, setExpiredNotice] = useState<string | null>(null);
 
   const logout = useCallback(() => {
     localStorage.removeItem('auth_token');
+    localStorage.removeItem('auth_profile');
     setToken(null);
     setDiner(null);
     setActiveEstablishmentState(null);
@@ -36,6 +53,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const login = useCallback((newToken: string, profile: DinerProfile) => {
     localStorage.setItem('auth_token', newToken);
+    localStorage.setItem('auth_profile', JSON.stringify(profile));
     setToken(newToken);
     setDiner(profile);
     setActiveEstablishmentState(profile.activeEstablishment);
@@ -65,7 +83,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const setActiveEstablishment = useCallback((establishment: EstablishmentSummary | null) => {
     setActiveEstablishmentState(establishment);
-    setDiner((prev) => (prev ? { ...prev, activeEstablishment: establishment } : null));
+    setDiner((prev) => {
+      if (!prev) return null;
+      const updated = { ...prev, activeEstablishment: establishment };
+      localStorage.setItem('auth_profile', JSON.stringify(updated));
+      return updated;
+    });
   }, []);
 
   const value: AuthContextType = {
