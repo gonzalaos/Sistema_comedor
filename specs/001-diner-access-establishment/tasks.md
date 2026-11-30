@@ -209,7 +209,7 @@ immediate JWT session, canonical Spanish errors, and redirect to
 - [X] T044 [US1] Implement `PasswordPolicy` returning canonical Spanish messages
   from `contracts/api-v1.md` satisfying `T043` in
   `backend/src/main/java/com/comedor/auth/service/PasswordPolicy.java`
-- [ ] T045 [US1] Create `DinerRegisterRequest` DTO (`email`, `password`,
+- [X] T045 [US1] Create `DinerRegisterRequest` DTO (`email`, `password`,
   `confirmPassword`) in
   `backend/src/main/java/com/comedor/auth/dto/DinerRegisterRequest.java`
 - [ ] T046 [US1] Create `EstablishmentSummaryDto` DTO (`id`, `name`, `open`) per
