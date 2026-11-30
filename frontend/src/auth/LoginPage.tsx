@@ -76,7 +76,6 @@ export const LoginPage: React.FC = () => {
 
   return (
     <div className="min-h-[100dvh] flex flex-col md:flex-row bg-[#FAF9F6] text-[#18181B] selection:bg-[#B45309]/20 selection:text-[#B45309]">
-      {/* Visual Editorial Left Panel */}
       <div className="hidden md:flex md:w-1/2 bg-stone-900 text-stone-100 flex-col justify-between p-12 lg:p-16 border-r border-stone-800 relative overflow-hidden">
         <div className="absolute inset-0 bg-radial from-amber-500/5 via-transparent to-transparent pointer-events-none" />
         <div className="relative z-10">
@@ -96,7 +95,6 @@ export const LoginPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Form Right Panel */}
       <div className="w-full md:w-1/2 flex items-center justify-center p-6 sm:p-10 lg:p-16">
         <div className="w-full max-w-md space-y-8 bg-white p-8 sm:p-10 rounded-[2rem] border border-stone-200/80 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)]">
           <div>

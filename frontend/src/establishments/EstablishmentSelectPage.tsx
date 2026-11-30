@@ -54,7 +54,6 @@ export const EstablishmentSelectPage: React.FC = () => {
   return (
     <div className="min-h-[100dvh] bg-[#FAF9F6] text-[#18181B] py-10 px-4 sm:px-6 lg:px-8 selection:bg-[#B45309]/20 selection:text-[#B45309]">
       <div className="max-w-4xl mx-auto space-y-8">
-        {/* Header section */}
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-600/20 text-xs uppercase tracking-widest text-[#B45309] font-semibold mb-3">
             <Storefront size={16} weight="bold" />
@@ -68,7 +67,6 @@ export const EstablishmentSelectPage: React.FC = () => {
           </p>
         </div>
 
-        {/* Notices & Alerts */}
         {staleNotice && (
           <div
             role="alert"
@@ -99,7 +97,6 @@ export const EstablishmentSelectPage: React.FC = () => {
           </div>
         )}
 
-        {/* Search bar */}
         <div className="relative">
           <MagnifyingGlass
             size={20}
@@ -124,7 +121,6 @@ export const EstablishmentSelectPage: React.FC = () => {
           )}
         </div>
 
-        {/* Content Section */}
         {isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {[1, 2, 3, 4].map((i) => (

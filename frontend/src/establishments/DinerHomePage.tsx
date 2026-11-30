@@ -19,7 +19,6 @@ export const DinerHomePage: React.FC = () => {
   return (
     <div className="min-h-[100dvh] bg-[#FAF9F6] text-[#18181B] py-8 px-4 sm:px-6 lg:px-8 selection:bg-[#B45309]/20 selection:text-[#B45309]">
       <div className="max-w-4xl mx-auto space-y-8">
-        {/* Navigation & Header Card */}
         <header className="p-6 sm:p-8 rounded-[2rem] bg-white border border-stone-200/80 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)]">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
             <div className="space-y-1">
@@ -69,7 +68,6 @@ export const DinerHomePage: React.FC = () => {
           </div>
         </header>
 
-        {/* Closed venue warning banner if open is false */}
         {!activeEstablishment.open && (
           <div
             role="status"
@@ -85,7 +83,6 @@ export const DinerHomePage: React.FC = () => {
           </div>
         )}
 
-        {/* Sprint 3 Catalog Placeholder Section */}
         <section className="p-12 text-center rounded-[2.5rem] bg-white border border-stone-200/80 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.04)] space-y-4">
           <div className="w-16 h-16 rounded-full bg-stone-100 border border-stone-200 flex items-center justify-center mx-auto text-[#B45309]">
             <CookingPot size={32} weight="duotone" />
