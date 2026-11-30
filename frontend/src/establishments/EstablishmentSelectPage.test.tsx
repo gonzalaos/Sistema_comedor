@@ -120,8 +120,8 @@ describe('EstablishmentSelectPage', () => {
 
     expect(screen.getByText(/No encontramos ningún establecimiento/i)).toBeInTheDocument();
 
-    const clearButton = screen.getByRole('button', { name: /Limpiar búsqueda/i });
-    await user.click(clearButton);
+    const clearButtons = screen.getAllByRole('button', { name: /Limpiar búsqueda/i });
+    await user.click(clearButtons[0]);
 
     expect(screen.getByText('Comedor Central')).toBeInTheDocument();
     expect(searchInput).toHaveValue('');

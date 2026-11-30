@@ -370,14 +370,14 @@ closed venues, and verify `/` home screen.
 
 ### Frontend TDD (`US3`)
 
-- [ ] T072 [US3] Write Vitest + RTL behavior tests for `EstablishmentSelectPage`
+- [X] T072 [US3] Write Vitest + RTL behavior tests for `EstablishmentSelectPage`
   (`loading` skeleton, `"Abierto"`/`"Cerrado"` visible text badges, real-time
   NFD filtering, empty state, no-results + `"Limpiar búsqueda"` returning focus,
   fetch/mutation `5xx` error + `"Reintentar"` preserving query, `404`
   unavailable refresh, `isPending` double-click prevention, keyboard `<button>`
   selection for open and closed venues) per `contracts/frontend-routes.md` in
   `frontend/src/establishments/EstablishmentSelectPage.test.tsx`
-- [ ] T073 [US3] Implement `EstablishmentSelectPage`
+- [X] T073 [US3] Implement `EstablishmentSelectPage`
   (`design-taste-frontend-v1` Tailwind Grid, `@phosphor-icons/react`,
   `framer-motion` stagger, accessible contrast) satisfying `T072` in
   `frontend/src/establishments/EstablishmentSelectPage.tsx`
