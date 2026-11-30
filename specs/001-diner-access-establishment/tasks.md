@@ -90,7 +90,7 @@ context (TDD) required before any User Story.
 - [X] T013 Create `UserRole` enum (`DINER`, `CHEF`, `COUNTER_MANAGER`, `ADMIN`)
   per `data-model.md` `users.role` in
   `backend/src/main/java/com/comedor/auth/model/UserRole.java`
-- [ ] T014 Create `Establishment` JPA entity mapping `establishments.id`,
+- [X] T014 Create `Establishment` JPA entity mapping `establishments.id`,
   `establishments.name`, `establishments.normalized_name`,
   `establishments.enabled`, `establishments.open`, `establishments.created_at`,
   and `establishments.updated_at` per `data-model.md` in
