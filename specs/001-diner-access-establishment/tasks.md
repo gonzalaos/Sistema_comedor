@@ -97,7 +97,7 @@ context (TDD) required before any User Story.
   `backend/src/main/java/com/comedor/establishment/model/Establishment.java`
 - [X] T015 Create `EstablishmentRepository` JPA repository interface in
   `backend/src/main/java/com/comedor/establishment/repository/EstablishmentRepository.java`
-- [ ] T016 Create `User` JPA entity mapping `users.id`, `users.email`,
+- [X] T016 Create `User` JPA entity mapping `users.id`, `users.email`,
   `users.password_hash`, `users.role`, `users.active`, `users.deleted_at`,
   `users.active_establishment_id`, `users.created_at`, and `users.updated_at`
   per `data-model.md` in
