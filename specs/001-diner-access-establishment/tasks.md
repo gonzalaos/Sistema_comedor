@@ -381,13 +381,13 @@ closed venues, and verify `/` home screen.
   (`design-taste-frontend-v1` Tailwind Grid, `@phosphor-icons/react`,
   `framer-motion` stagger, accessible contrast) satisfying `T072` in
   `frontend/src/establishments/EstablishmentSelectPage.tsx`
-- [ ] T074 [US3] Write Vitest + RTL tests for `DinerHomePage` (active venue
+- [X] T074 [US3] Write Vitest + RTL tests for `DinerHomePage` (active venue
   header, `"Abierto"`/`"Cerrado"` badge, Spanish closed-venue notice when
   `open === false`, `"Catálogo disponible próximamente"` placeholder without
   fake cart controls, `"Cambiar establecimiento"`, `"Cerrar sesión"`) per
   `contracts/frontend-routes.md` in
   `frontend/src/establishments/DinerHomePage.test.tsx`
-- [ ] T075 [US3] Implement `DinerHomePage` satisfying `T074` in
+- [X] T075 [US3] Implement `DinerHomePage` satisfying `T074` in
   `frontend/src/establishments/DinerHomePage.tsx`
 - [ ] T076 [US3] Update `frontend/src/App.tsx` to wire `/establishments`, `/`,
   and `*` fallback routes
