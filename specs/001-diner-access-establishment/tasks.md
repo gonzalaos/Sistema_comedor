@@ -139,9 +139,8 @@ context (TDD) required before any User Story.
   missing/expired token, mid-session suspended `users.active = false` or
   `users.deleted_at != null` rejection) in
   `backend/src/test/java/com/comedor/shared/security/JwtAuthenticationFilterTest.java`
-- [ ] T029 Implement `JwtAuthenticationFilter` validating JWT and DB
+- [X] T029 Implement `JwtAuthenticationFilter` validating JWT and DB
   `User.active` / `User.deletedAt` per `data-model.md` in
-  <!-- markdownlint-disable-next-line MD013 -->
   `backend/src/main/java/com/comedor/shared/security/JwtAuthenticationFilter.java`
 - [ ] T030 Implement `SecurityConfig` (`BCryptPasswordEncoder` strength 10,
   stateless JWT filter, public `/api/v1/diner/auth/**`, `ROLE_DINER` guard on
