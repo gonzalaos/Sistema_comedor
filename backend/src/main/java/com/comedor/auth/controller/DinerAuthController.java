@@ -1,6 +1,7 @@
 package com.comedor.auth.controller;
 
 import com.comedor.auth.dto.AuthResponseDto;
+import com.comedor.auth.dto.DinerLoginRequest;
 import com.comedor.auth.dto.DinerRegisterRequest;
 import com.comedor.auth.service.DinerAuthService;
 import org.springframework.http.HttpStatus;
@@ -24,5 +25,11 @@ public class DinerAuthController {
     public ResponseEntity<AuthResponseDto> register(@RequestBody DinerRegisterRequest request) {
         AuthResponseDto response = dinerAuthService.register(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<AuthResponseDto> login(@RequestBody DinerLoginRequest request) {
+        AuthResponseDto response = dinerAuthService.login(request);
+        return ResponseEntity.ok(response);
     }
 }

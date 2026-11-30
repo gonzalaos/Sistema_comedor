@@ -286,14 +286,14 @@ accounts; verify identical `401` behavior, route guards (`/login`, `/register`,
   `users.email`, `users.password_hash`, `users.role` (`DINER` only),
   `users.active`, `users.deleted_at`, and `users.active_establishment_id` in
   `backend/src/main/java/com/comedor/auth/service/DinerAuthService.java`
-- [ ] T059 [US2] Write `MockMvc` + Testcontainers integration tests for
+- [X] T059 [US2] Write `MockMvc` + Testcontainers integration tests for
   `POST /api/v1/diner/auth/login` (`200`, `400` blank/malformed login input
   without complexity rules, uniform `401` `"Credenciales inválidas."` across
   bad password, unknown email, inactive diner, and Staff roles) per
   `contracts/api-v1.md` in
   <!-- markdownlint-disable-next-line MD013 -->
   `backend/src/test/java/com/comedor/auth/controller/DinerLoginIntegrationTest.java`
-- [ ] T060 [US2] Add `POST /api/v1/diner/auth/login` endpoint to
+- [X] T060 [US2] Add `POST /api/v1/diner/auth/login` endpoint to
   `backend/src/main/java/com/comedor/auth/controller/DinerAuthController.java`
 
 ### Frontend TDD (`US2`)
