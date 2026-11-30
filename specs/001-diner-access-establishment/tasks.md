@@ -212,7 +212,7 @@ immediate JWT session, canonical Spanish errors, and redirect to
 - [X] T045 [US1] Create `DinerRegisterRequest` DTO (`email`, `password`,
   `confirmPassword`) in
   `backend/src/main/java/com/comedor/auth/dto/DinerRegisterRequest.java`
-- [ ] T046 [US1] Create `EstablishmentSummaryDto` DTO (`id`, `name`, `open`) per
+- [X] T046 [US1] Create `EstablishmentSummaryDto` DTO (`id`, `name`, `open`) per
   `contracts/api-v1.md` in
   <!-- markdownlint-disable-next-line MD013 -->
   `backend/src/main/java/com/comedor/establishment/dto/EstablishmentSummaryDto.java`
