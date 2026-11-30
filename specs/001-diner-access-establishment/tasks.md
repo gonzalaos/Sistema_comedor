@@ -1,6 +1,6 @@
 ---
 
-description: "Sequential 1-file-per-turn TDD task list for feature 001"
+description: "Autonomous milestone TDD task list for feature 001"
 ---
 
 # Tasks: Diner Access and Establishment Selection
@@ -13,14 +13,11 @@ description: "Sequential 1-file-per-turn TDD task list for feature 001"
 **Tests**: Mandatory strict Test-First (TDD) per Constitution Principle II.
 Every behavioral unit MUST follow Red (test file) -> Green (production file).
 
-**Organization & Granularity (Constitution Principle VII)**:
+**Organization & Milestone Workflow (Constitution Principle VII)**:
 
-- Tasks are grouped by user story (`US1`–`US4`) as sequential vertical slices.
-- **NO `[P]` parallel execution**: every task targets **1 single file** and MUST
-  execute sequentially (1 file per turn, followed by the 3-point Spanish
-  explanation and `"Entendido, continuemos"` confirmation gate).
-- The sole tool-init exception in Setup is generating the Maven Wrapper
-  (`./mvnw`) via a single initialization command (`T003`).
+- Tasks are grouped by foundational phases and user stories (`US1`–`US4`) as sequential vertical slices.
+- **Autonomous Milestone Execution**: tasks execute sequentially adhering to strict TDD (Red test -> Green implementation), producing 1:1 atomic Git commits referencing the corresponding GitHub Issue.
+- Execution proceeds autonomously through each phase or user story, pausing at milestone checkpoints for human review with a consolidated report before advancing to the next milestone.
 
 ## Format: `[ID] [Story?] Description with exact file path`
 
@@ -454,7 +451,7 @@ formatting conventions, automated test suites, and quickstart E2E validation.
 - [ ] T082 Audit `frontend/src/` against
   `~/.agents/skills/design-taste-frontend-v1/SKILL.md` Section 10 pre-flight
   checklist, `checklists/review.md`, and accessibility rules (fix any finding
-  1 file per turn)
+  adhering to design tokens)
 - [ ] T083 Audit comment and formatting conventions across `backend/` and
   `frontend/` (`//` single-line English comments only in Java/TS without
   `/* */` or `/** */`, `--` in SQL, no CSS comments, 4-space Java / 2-space
@@ -485,15 +482,11 @@ formatting conventions, automated test suites, and quickstart E2E validation.
     selection and completes `GET /api/v1/diner/me`.
 - **Polish (Phase 7)**: Depends on `US1`–`US4` completion.
 
-### Strict Sequential Execution Rule (Principle VII)
+### Milestone Execution Rule (Principle VII)
 
-- **No parallel execution**: `[P]` markers are intentionally omitted.
-- Execute tasks `T001` through `T085` strictly sequentially, creating or
-  modifying **one (1) file per turn** (with `T003` `./mvnw` wrapper generation
-  as the sole tool-init exception).
-- After each file, deliver the mandatory 3-point Spanish explanation
-  (architectural problem solved, design decision and discarded alternative, key
-  syntax details) and stop until receiving `"Entendido, continuemos"`.
+- **Sequential TDD within Milestones**: Execute tasks `T001` through `T085` sequentially following strict Test-First (Red -> Green -> Refactor).
+- **Atomic Git Commits**: Produce 1:1 atomic commits for each completed task referencing the corresponding issue.
+- **Milestone Checkpoints**: Pause exclusively at the completion of each phase or user story milestone, presenting a consolidated pedagogical report in Spanish (completed tasks, test suite results, commits, next steps) and awaiting confirmation to proceed.
 
 ---
 

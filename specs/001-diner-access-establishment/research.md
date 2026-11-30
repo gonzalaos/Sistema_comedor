@@ -38,7 +38,7 @@
 - **Alternatives considered**:
   - *HttpOnly Cookie + CSRF token*: Rejected for Sprint 1 due to extra CORS,
     `X-XSRF-TOKEN`, logout endpoint, and WebSocket handshake complexity under
-    the 1-file-per-turn workflow.
+    Sprint 1 constraints.
   - *Short-lived memory token + persisted Refresh Token*: Deferred to future
     security hardening because it doubles auth schema and endpoints in Sprint 1.
 

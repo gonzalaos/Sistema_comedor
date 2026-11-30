@@ -73,7 +73,7 @@ selection, switching, and deactivated-venue recovery
 | **IV. Transactional Integrity & Soft Lifecycle** | PASS | Global normalized email uniqueness constraint; `users.active`/`deleted_at` and `establishments.enabled` columns included; stale deactivated venue cleared atomically |
 | **V. Real-Time & Fault Resilience** | N/A (Deferred to Sprints 4–5) | No WebSocket/STOMP or receipt emails in `001`; Mailpit provisioned in `docker-compose.yml` for upcoming sprints |
 | **VI. Frontend Design Governance** | PASS | Applies `design-taste-frontend-v1` adapted to Vite SPA (no Next.js/RSC); warm editorial Diner Portal theme (`Outfit`, `#FAF9F6`, `#B45309`, `@phosphor-icons/react`, zero emojis) |
-| **VII. Incremental Pedagogical Workflow** | PASS (Enforced at Task/Impl Phase) | Downstream `/speckit-tasks` and implementation MUST enforce 1 file per turn (Test turn -> pause; Impl turn -> pause), 3-point Spanish explanation, and `"Entendido, continuemos"` gate |
+| **VII. Autonomous Milestone Workflow** | PASS (Enforced at Task/Impl Phase) | Implementation executes TDD tasks sequentially across vertical slices/phases with atomic commits, pausing for confirmation and consolidated reporting at phase/story milestones |
 | **Language & Code Style** | PASS | English code/SQL/tests/docs + `//` (Java/TS) / `--` (SQL) single-line comments; Spanish UI copy and API error messages; Flyway SQL migrations (`ddl-auto=validate`) |
 
 <!-- markdownlint-enable MD013 -->

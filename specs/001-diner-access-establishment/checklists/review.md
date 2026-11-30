@@ -109,7 +109,7 @@ for requirements quality. It does not mean implementation work is complete.
   establishment selection view in under 60 seconds") accompanied by explicit
   measurement assumptions or test boundaries? [Measurability, Spec §SC-001]
 - [x] CHK024 Are all `FR-001` through `FR-019` requirements and `Principle VII`
-  one-file-per-turn TDD workflow constraints unambiguously traceable to planned
+  autonomous milestone TDD workflow constraints unambiguously traceable to planned
   backend/frontend test layers before `/speckit-tasks`?
   [Traceability, Plan §Constitution Check, Plan §Architecture]
 
