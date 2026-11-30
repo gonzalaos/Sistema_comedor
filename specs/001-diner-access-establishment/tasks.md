@@ -173,7 +173,7 @@ context (TDD) required before any User Story.
   `frontend/src/establishments/normalizeText.test.ts`
 - [X] T039 Implement `normalizeForSearch` helper satisfying `T038` in
   `frontend/src/establishments/normalizeText.ts`
-- [ ] T040 Create `AppLayout` editorial shell (`min-h-[100dvh]`,
+- [X] T040 Create `AppLayout` editorial shell (`min-h-[100dvh]`,
   `MotionConfig reducedMotion="user"`, Diner Portal warm light framing) per
   `contracts/frontend-routes.md` in `frontend/src/components/AppLayout.tsx`
 - [ ] T041 Create `App.tsx` configuring `QueryClientProvider`, `BrowserRouter`,

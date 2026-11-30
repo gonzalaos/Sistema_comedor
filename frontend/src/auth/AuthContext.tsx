@@ -23,7 +23,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [token, setToken] = useState<string | null>(() => localStorage.getItem('auth_token'));
   const [diner, setDiner] = useState<DinerProfile | null>(null);
   const [activeEstablishment, setActiveEstablishmentState] = useState<EstablishmentSummary | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isLoading] = useState<boolean>(false);
   const [staleNotice, setStaleNotice] = useState<string | null>(null);
   const [expiredNotice, setExpiredNotice] = useState<string | null>(null);
 
