@@ -157,7 +157,7 @@ context (TDD) required before any User Story.
 - [X] T033 Create TypeScript API types (`DinerProfile`, `EstablishmentSummary`,
   `AuthResponse`, `ApiErrorPayload`) per `contracts/api-v1.md` in
   `frontend/src/api/types.ts`
-- [ ] T034 Write unit tests for `apiClient` (`Authorization: Bearer` header,
+- [X] T034 Write unit tests for `apiClient` (`Authorization: Bearer` header,
   structured Spanish `ApiErrorPayload` parsing, `401` expiry callback, network/
   `5xx` error mapping) in `frontend/src/api/apiClient.test.ts`
 - [ ] T035 Implement typed `apiClient` satisfying `T034` in
