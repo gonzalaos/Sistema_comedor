@@ -142,7 +142,7 @@ context (TDD) required before any User Story.
 - [X] T029 Implement `JwtAuthenticationFilter` validating JWT and DB
   `User.active` / `User.deletedAt` per `data-model.md` in
   `backend/src/main/java/com/comedor/shared/security/JwtAuthenticationFilter.java`
-- [ ] T030 Implement `SecurityConfig` (`BCryptPasswordEncoder` strength 10,
+- [X] T030 Implement `SecurityConfig` (`BCryptPasswordEncoder` strength 10,
   stateless JWT filter, public `/api/v1/diner/auth/**`, `ROLE_DINER` guard on
   `/api/v1/diner/**` and `/api/v1/establishments/**`, `401`/`403` JSON handlers,
   and Vite CORS) in
