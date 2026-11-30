@@ -113,7 +113,7 @@ context (TDD) required before any User Story.
   in `backend/src/test/java/com/comedor/shared/text/TextNormalizerTest.java`
 - [X] T019 Implement `TextNormalizer` utility satisfying `T018` in
   `backend/src/main/java/com/comedor/shared/text/TextNormalizer.java`
-- [ ] T020 Create `ApiErrorResponse` record matching `contracts/api-v1.md`
+- [X] T020 Create `ApiErrorResponse` record matching `contracts/api-v1.md`
   standard error payload (`code`, `message`, `fieldErrors`, `timestamp`) in
   `backend/src/main/java/com/comedor/shared/exception/ApiErrorResponse.java`
 - [ ] T021 Create `ApiException` runtime exception carrying HTTP status, error
