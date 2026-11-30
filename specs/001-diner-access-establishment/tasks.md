@@ -253,7 +253,7 @@ immediate JWT session, canonical Spanish errors, and redirect to
   editorial split layout, `@phosphor-icons/react`,
   `aria-invalid`/`role="alert"`) satisfying `T053` in
   `frontend/src/auth/RegisterPage.tsx`
-- [ ] T055 [US1] Update `frontend/src/App.tsx` to register the `/register`
+- [X] T055 [US1] Update `frontend/src/App.tsx` to register the `/register`
   route
 
 **Checkpoint**: User Story 1 (`Register`) is complete and independently
