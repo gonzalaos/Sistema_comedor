@@ -116,11 +116,10 @@ context (TDD) required before any User Story.
 - [X] T021 Create `ApiException` runtime exception carrying HTTP status, error
   code, Spanish message, and optional `fieldErrors` in
   `backend/src/main/java/com/comedor/shared/exception/ApiException.java`
-- [ ] T022 Write unit/MockMvc tests for `GlobalExceptionHandler` (`400`
+- [X] T022 Write unit/MockMvc tests for `GlobalExceptionHandler` (`400`
   `VALIDATION_ERROR`, `409` `uk_users_email` concurrent
   `DataIntegrityViolationException` -> `EMAIL_ALREADY_EXISTS`, and `500`
   `INTERNAL_ERROR` Spanish fallback) per `contracts/api-v1.md` in
-  <!-- markdownlint-disable-next-line MD013 -->
   `backend/src/test/java/com/comedor/shared/exception/GlobalExceptionHandlerTest.java`
 - [ ] T023 Implement `GlobalExceptionHandler` (`@RestControllerAdvice`)
   satisfying `T022` in
