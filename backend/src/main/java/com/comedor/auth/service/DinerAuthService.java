@@ -161,4 +161,41 @@ public class DinerAuthService {
 
         return new AuthResponseDto(token, "Bearer", expiration.toInstant(), profile);
     }
+
+    @Transactional
+    public DinerProfileDto getCurrentDiner(UUID userId) {
+        if (userId == null) {
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", "Credenciales inválidas.");
+        }
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", "Credenciales inválidas."));
+
+        if (user.getRole() != UserRole.DINER || !user.isActive() || user.getDeletedAt() != null) {
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", "Credenciales inválidas.");
+        }
+
+        EstablishmentSummaryDto activeVenueSummary = null;
+        boolean staleEstablishmentCleared = false;
+
+        if (user.getActiveEstablishmentId() != null) {
+            Optional<Establishment> venueOpt = establishmentRepository.findById(user.getActiveEstablishmentId());
+            if (venueOpt.isPresent() && venueOpt.get().isEnabled()) {
+                Establishment venue = venueOpt.get();
+                activeVenueSummary = new EstablishmentSummaryDto(venue.getId(), venue.getName(), venue.isOpen());
+            } else {
+                user.setActiveEstablishmentId(null);
+                userRepository.save(user);
+                staleEstablishmentCleared = true;
+            }
+        }
+
+        return new DinerProfileDto(
+                user.getId(),
+                user.getEmail(),
+                user.getRole(),
+                activeVenueSummary,
+                staleEstablishmentCleared
+        );
+    }
 }

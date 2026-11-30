@@ -418,7 +418,7 @@ to verify stale-selection clearing and Spanish fallback notice.
   `/login` and `/diner/me`) in
   <!-- markdownlint-disable-next-line MD013 -->
   `backend/src/test/java/com/comedor/auth/controller/DinerSessionPersistenceIntegrationTest.java`
-- [ ] T078 [US4] Implement `DinerAuthService.getCurrentDiner` (and shared stale
+- [X] T078 [US4] Implement `DinerAuthService.getCurrentDiner` (and shared stale
   deactivated-venue atomic cleanup of `users.active_establishment_id` per
   `data-model.md`) in
   `backend/src/main/java/com/comedor/auth/service/DinerAuthService.java`
