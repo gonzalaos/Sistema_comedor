@@ -43,7 +43,7 @@ backend (`backend/`), and React + Vite + Tailwind CSS v4 frontend (`frontend/`).
   `backend/pom.xml`
 - [X] T003 Initialize Maven Wrapper (`./mvnw`, `mvnw.cmd`, `.mvn/wrapper/`)
   inside `backend/` via `mvn wrapper:wrapper` or Spring Boot wrapper init
-- [ ] T004 Create base Spring Boot configuration (datasource, Flyway enabled,
+- [X] T004 Create base Spring Boot configuration (datasource, Flyway enabled,
   `ddl-auto=validate`, JWT `24h` TTL property) in
   `backend/src/main/resources/application.yml`
 - [ ] T005 Create `dev` Spring profile configuration (`spring.profiles.active`
