@@ -71,11 +71,21 @@ export const EstablishmentSelectPage: React.FC = () => {
         {/* Notices & Alerts */}
         {staleNotice && (
           <div
-            role="status"
-            className="flex items-start gap-3 p-4 rounded-2xl bg-amber-50 border border-amber-200/80 text-amber-900 text-sm shadow-sm"
+            role="alert"
+            className="flex items-center justify-between gap-3 p-4 rounded-2xl bg-amber-50 border border-amber-200/80 text-amber-900 text-sm shadow-sm"
           >
-            <WarningCircle size={20} className="shrink-0 text-[#B45309] mt-0.5" weight="fill" />
-            <span>{staleNotice}</span>
+            <div className="flex items-start gap-3">
+              <WarningCircle size={20} className="shrink-0 text-[#B45309] mt-0.5" weight="fill" />
+              <span>{staleNotice}</span>
+            </div>
+            <button
+              type="button"
+              onClick={clearStaleNotice}
+              aria-label="Cerrar aviso"
+              className="text-amber-800 hover:text-amber-950 p-1 rounded-lg transition cursor-pointer"
+            >
+              <XCircle size={18} weight="fill" />
+            </button>
           </div>
         )}
 

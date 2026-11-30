@@ -40,7 +40,9 @@ export const AuthProvider: React.FC<{
     () => diner?.activeEstablishment || null
   );
   const [isLoading] = useState<boolean>(false);
-  const [staleNotice, setStaleNotice] = useState<string | null>(null);
+  const [staleNotice, setStaleNotice] = useState<string | null>(
+    () => (diner?.staleEstablishmentCleared ? 'El establecimiento seleccionado ya no está disponible.' : null)
+  );
   const [expiredNotice, setExpiredNotice] = useState<string | null>(null);
 
   const logout = useCallback(() => {
@@ -75,6 +77,12 @@ export const AuthProvider: React.FC<{
 
   const clearStaleNotice = useCallback(() => {
     setStaleNotice(null);
+    setDiner((prev) => {
+      if (!prev) return null;
+      const updated = { ...prev, staleEstablishmentCleared: false };
+      localStorage.setItem('auth_profile', JSON.stringify(updated));
+      return updated;
+    });
   }, []);
 
   const clearExpiredNotice = useCallback(() => {
