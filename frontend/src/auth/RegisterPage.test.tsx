@@ -49,13 +49,13 @@ describe('RegisterPage', () => {
     const user = userEvent.setup();
     renderComponent();
 
-    const passwordInput = screen.getByLabelText(/^Contraseña/i);
-    const toggleButton = screen.getByRole('button', { name: /Mostrar contraseña/i });
+    const passwordInput = screen.getByLabelText(/^Contraseña$/i);
+    const toggleButton = screen.getByRole('button', { name: 'Mostrar contraseña' });
 
     expect(passwordInput).toHaveAttribute('type', 'password');
     await user.click(toggleButton);
     expect(passwordInput).toHaveAttribute('type', 'text');
-    expect(screen.getByRole('button', { name: /Ocultar contraseña/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ocultar contraseña' })).toBeInTheDocument();
   });
 
   it('validates client-side and prevents submit when fields are empty', async () => {

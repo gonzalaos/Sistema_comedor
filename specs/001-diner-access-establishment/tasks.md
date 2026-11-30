@@ -244,12 +244,12 @@ immediate JWT session, canonical Spanish errors, and redirect to
 
 ### Frontend TDD (`US1`)
 
-- [ ] T053 [US1] Write Vitest + RTL behavior tests for `RegisterPage` (canonical
+- [X] T053 [US1] Write Vitest + RTL behavior tests for `RegisterPage` (canonical
   Spanish field errors, `type="button"` password visibility toggles with
   `aria-label`, `409` duplicate banner, `5xx`/network error keeping email,
   invalid submit blocked, redirect to `/establishments` on `201`) per
   `contracts/frontend-routes.md` in `frontend/src/auth/RegisterPage.test.tsx`
-- [ ] T054 [US1] Implement `RegisterPage` (`design-taste-frontend-v1` asymmetric
+- [X] T054 [US1] Implement `RegisterPage` (`design-taste-frontend-v1` asymmetric
   editorial split layout, `@phosphor-icons/react`,
   `aria-invalid`/`role="alert"`) satisfying `T053` in
   `frontend/src/auth/RegisterPage.tsx`
