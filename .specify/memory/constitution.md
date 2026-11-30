@@ -215,8 +215,8 @@ reviewability, and control throughout the 6-sprint build.
   excluded via the root `.gitignore`.
 - **Exclusive Feature Branches:** Every feature specification MUST be
   planned, tasked, and implemented on its own dedicated Git branch named
-  `Spec-<NNN>-<short-name>` (matching `specs/<NNN>-<short-name>/`, e.g.,
-  `Spec-001-diner-access-establishment`), never directly on `main`. Changes
+  `spec-<NNN>-<short-name>` (matching `specs/<NNN>-<short-name>/`, e.g.,
+  `spec-001-diner-access-establishment`), never directly on `main`. Changes
   MUST merge into `main` only after feature verification is complete.
 
 ## Governance
@@ -245,4 +245,4 @@ reviewability, and control throughout the 6-sprint build.
   `~/.agents/skills/design-taste-frontend-v1/SKILL.md` for frontend
   design rules.
 
-**Version**: 1.1.0 | **Ratified**: 2026-11-29 | **Last Amended**: 2026-11-29
+**Version**: 1.1.1 | **Ratified**: 2026-11-29 | **Last Amended**: 2026-11-30
