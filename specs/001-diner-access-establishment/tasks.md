@@ -201,12 +201,12 @@ immediate JWT session, canonical Spanish errors, and redirect to
 
 ### Backend TDD (`US1`)
 
-- [ ] T043 [US1] Write unit tests for `PasswordPolicy` (`8..72` UTF-8 bytes,
+- [X] T043 [US1] Write unit tests for `PasswordPolicy` (`8..72` UTF-8 bytes,
   `>= 1` letter, `>= 1` digit, verbatim whitespace preserved, whitespace-only
   rejected, confirmation mismatch) per `spec.md` `FR-004` and
   `contracts/api-v1.md` in
   `backend/src/test/java/com/comedor/auth/service/PasswordPolicyTest.java`
-- [ ] T044 [US1] Implement `PasswordPolicy` returning canonical Spanish messages
+- [X] T044 [US1] Implement `PasswordPolicy` returning canonical Spanish messages
   from `contracts/api-v1.md` satisfying `T043` in
   `backend/src/main/java/com/comedor/auth/service/PasswordPolicy.java`
 - [ ] T045 [US1] Create `DinerRegisterRequest` DTO (`email`, `password`,
