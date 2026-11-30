@@ -168,7 +168,7 @@ context (TDD) required before any User Story.
   `contracts/frontend-routes.md` in `frontend/src/auth/AuthContext.test.tsx`
 - [X] T037 Implement `AuthContext` and `useAuth` hook satisfying `T036` in
   `frontend/src/auth/AuthContext.tsx`
-- [ ] T038 Write unit tests for frontend NFD search helper (accent folding,
+- [X] T038 Write unit tests for frontend NFD search helper (accent folding,
   lowercasing, whitespace collapsing, literal hyphen/punctuation handling) in
   `frontend/src/establishments/normalizeText.test.ts`
 - [ ] T039 Implement `normalizeForSearch` helper satisfying `T038` in
