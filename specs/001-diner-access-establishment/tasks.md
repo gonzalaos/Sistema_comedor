@@ -59,7 +59,7 @@ backend (`backend/`), and React + Vite + Tailwind CSS v4 frontend (`frontend/`).
   environment, test setup) in `frontend/vite.config.ts`
 - [X] T009 Create strict TypeScript compiler configuration in
   `frontend/tsconfig.json`
-- [ ] T010 Create HTML document shell loading `Outfit` and `Plus Jakarta Sans`
+- [X] T010 Create HTML document shell loading `Outfit` and `Plus Jakarta Sans`
   fonts (excluding `Inter`) in `frontend/index.html`
 - [ ] T011 Create Tailwind v4 stylesheet and Diner Portal editorial tokens
   (`#FAF9F6`, `#18181B`, `#B45309`, `min-h-[100dvh]`) per
