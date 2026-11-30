@@ -389,7 +389,7 @@ closed venues, and verify `/` home screen.
   `frontend/src/establishments/DinerHomePage.test.tsx`
 - [X] T075 [US3] Implement `DinerHomePage` satisfying `T074` in
   `frontend/src/establishments/DinerHomePage.tsx`
-- [ ] T076 [US3] Update `frontend/src/App.tsx` to wire `/establishments`, `/`,
+- [X] T076 [US3] Update `frontend/src/App.tsx` to wire `/establishments`, `/`,
   and `*` fallback routes
 
 **Checkpoint**: User Stories 1, 2, and 3 are independently testable end-to-end.

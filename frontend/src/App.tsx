@@ -5,6 +5,8 @@ import { AuthProvider } from './auth/AuthContext';
 import { AppLayout } from './components/AppLayout';
 import { RegisterPage } from './auth/RegisterPage';
 import { LoginPage } from './auth/LoginPage';
+import { EstablishmentSelectPage } from './establishments/EstablishmentSelectPage';
+import { DinerHomePage } from './establishments/DinerHomePage';
 import { PublicOnlyRoute, RequireDinerAuth, RequireEstablishment } from './routes/RouteGuards';
 
 const queryClient = new QueryClient({
@@ -43,7 +45,7 @@ export const App: React.FC = () => {
                 path="/establishments"
                 element={
                   <RequireDinerAuth>
-                    <div className="p-8 text-center text-stone-600">Selección de Establecimientos próximamente</div>
+                    <EstablishmentSelectPage />
                   </RequireDinerAuth>
                 }
               />
@@ -52,7 +54,7 @@ export const App: React.FC = () => {
                 element={
                   <RequireDinerAuth>
                     <RequireEstablishment>
-                      <div className="p-8 text-center text-stone-600">Catálogo próximamente</div>
+                      <DinerHomePage />
                     </RequireEstablishment>
                   </RequireDinerAuth>
                 }
