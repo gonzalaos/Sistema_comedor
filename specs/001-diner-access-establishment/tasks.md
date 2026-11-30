@@ -160,7 +160,7 @@ context (TDD) required before any User Story.
 - [X] T034 Write unit tests for `apiClient` (`Authorization: Bearer` header,
   structured Spanish `ApiErrorPayload` parsing, `401` expiry callback, network/
   `5xx` error mapping) in `frontend/src/api/apiClient.test.ts`
-- [ ] T035 Implement typed `apiClient` satisfying `T034` in
+- [X] T035 Implement typed `apiClient` satisfying `T034` in
   `frontend/src/api/apiClient.ts`
 - [ ] T036 Write Vitest + RTL tests for `AuthContext` (`localStorage` token
   hydration, `/diner/me` startup check, `signOut` keeping server venue, `401`

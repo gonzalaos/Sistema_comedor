@@ -18,14 +18,10 @@ describe('apiClient', () => {
 
     await apiClient.get('/test');
 
-    expect(mockFetch).toHaveBeenCalledWith(
-      '/api/v1/test',
-      expect.objectContaining({
-        headers: expect.objectContaining({
-          Authorization: 'Bearer test-token',
-        }),
-      })
-    );
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    const [calledUrl, calledOptions] = mockFetch.mock.calls[0];
+    expect(calledUrl).toBe('/api/v1/test');
+    expect(calledOptions.headers.get('Authorization')).toBe('Bearer test-token');
   });
 
   it('parses structured Spanish ApiErrorPayload on 4xx responses', async () => {
