@@ -77,7 +77,7 @@ context (TDD) required before any User Story.
 
 ### Database Schema & Core Domain Models
 
-- [ ] T012 Create Flyway PostgreSQL migration defining `establishments`
+- [X] T012 Create Flyway PostgreSQL migration defining `establishments`
   (`data-model.md`: `establishments.id`, `establishments.name`,
   `establishments.normalized_name`, `establishments.enabled`,
   `establishments.open`, `establishments.created_at`,
