@@ -171,7 +171,7 @@ context (TDD) required before any User Story.
 - [X] T038 Write unit tests for frontend NFD search helper (accent folding,
   lowercasing, whitespace collapsing, literal hyphen/punctuation handling) in
   `frontend/src/establishments/normalizeText.test.ts`
-- [ ] T039 Implement `normalizeForSearch` helper satisfying `T038` in
+- [X] T039 Implement `normalizeForSearch` helper satisfying `T038` in
   `frontend/src/establishments/normalizeText.ts`
 - [ ] T040 Create `AppLayout` editorial shell (`min-h-[100dvh]`,
   `MotionConfig reducedMotion="user"`, Diner Portal warm light framing) per
