@@ -349,7 +349,7 @@ closed venues, and verify `/` home screen.
   `users.active_establishment_id` in
   <!-- markdownlint-disable-next-line MD013 -->
   `backend/src/main/java/com/comedor/establishment/service/EstablishmentService.java`
-- [ ] T069 [US3] Write `MockMvc` + Testcontainers integration tests for
+- [X] T069 [US3] Write `MockMvc` + Testcontainers integration tests for
   `GET /api/v1/establishments` and `PUT /api/v1/diner/active-establishment`
   (`200`, `?q=` NFD filtering, `400` invalid UUID, `401` unauthenticated or
   expired, `403` Staff JWT on Diner endpoints, `404`
@@ -357,11 +357,11 @@ closed venues, and verify `/` home screen.
   `contracts/api-v1.md` in
   <!-- markdownlint-disable-next-line MD013 -->
   `backend/src/test/java/com/comedor/establishment/controller/EstablishmentIntegrationTest.java`
-- [ ] T070 [US3] Implement `EstablishmentController` exposing
+- [X] T070 [US3] Implement `EstablishmentController` exposing
   `GET /api/v1/establishments` and `PUT /api/v1/diner/active-establishment` in
   <!-- markdownlint-disable-next-line MD013 -->
   `backend/src/main/java/com/comedor/establishment/controller/EstablishmentController.java`
-- [ ] T071 [US3] Implement `@Profile("dev")` `DevSeedInitializer` seeding
+- [X] T071 [US3] Implement `@Profile("dev")` `DevSeedInitializer` seeding
   `"Comedor Central"`, `"Comedor Norte"`, `"Comedor Unión"`,
   `"Comedor Suspendido"`, and sample Staff `chef.dev@comedor.local`
   (`role = CHEF`) per `data-model.md` Dev Seed Dataset in
