@@ -34,6 +34,9 @@ class DinerRegistrationServiceTest {
     private UserRepository userRepository;
 
     @Mock
+    private com.comedor.establishment.repository.EstablishmentRepository establishmentRepository;
+
+    @Mock
     private PasswordEncoder passwordEncoder;
 
     @Mock
@@ -48,6 +51,7 @@ class DinerRegistrationServiceTest {
     void setUp() {
         dinerAuthService = new DinerAuthService(
                 userRepository,
+                establishmentRepository,
                 passwordEncoder,
                 jwtService,
                 passwordPolicy

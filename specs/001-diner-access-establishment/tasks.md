@@ -277,12 +277,12 @@ accounts; verify identical `401` behavior, route guards (`/login`, `/register`,
 
 - [X] T056 [US2] Create `DinerLoginRequest` DTO (`email`, `password`) in
   `backend/src/main/java/com/comedor/auth/dto/DinerLoginRequest.java`
-- [ ] T057 [US2] Write unit tests for `DinerAuthService.login` (normalized email
+- [X] T057 [US2] Write unit tests for `DinerAuthService.login` (normalized email
   lookup, valid `DINER` routing with/without saved venue, uniform `401` for
   unknown email, wrong password, `users.active = false`, `users.deleted_at !=
   null`, and Staff roles) in
   `backend/src/test/java/com/comedor/auth/service/DinerLoginServiceTest.java`
-- [ ] T058 [US2] Implement `DinerAuthService.login` validating `data-model.md`
+- [X] T058 [US2] Implement `DinerAuthService.login` validating `data-model.md`
   `users.email`, `users.password_hash`, `users.role` (`DINER` only),
   `users.active`, `users.deleted_at`, and `users.active_establishment_id` in
   `backend/src/main/java/com/comedor/auth/service/DinerAuthService.java`

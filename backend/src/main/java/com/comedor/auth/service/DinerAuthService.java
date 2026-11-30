@@ -1,16 +1,21 @@
 package com.comedor.auth.service;
 
 import com.comedor.auth.dto.AuthResponseDto;
+import com.comedor.auth.dto.DinerLoginRequest;
 import com.comedor.auth.dto.DinerProfileDto;
 import com.comedor.auth.dto.DinerRegisterRequest;
 import com.comedor.auth.model.User;
 import com.comedor.auth.model.UserRole;
 import com.comedor.auth.repository.UserRepository;
+import com.comedor.establishment.dto.EstablishmentSummaryDto;
+import com.comedor.establishment.model.Establishment;
+import com.comedor.establishment.repository.EstablishmentRepository;
 import com.comedor.shared.exception.ApiException;
 import com.comedor.shared.security.JwtService;
 import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import org.springframework.http.HttpStatus;
@@ -25,17 +30,20 @@ public class DinerAuthService {
     private static final Pattern EMAIL_PATTERN = Pattern.compile("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
 
     private final UserRepository userRepository;
+    private final EstablishmentRepository establishmentRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final PasswordPolicy passwordPolicy;
 
     public DinerAuthService(
             UserRepository userRepository,
+            EstablishmentRepository establishmentRepository,
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
             PasswordPolicy passwordPolicy
     ) {
         this.userRepository = userRepository;
+        this.establishmentRepository = establishmentRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.passwordPolicy = passwordPolicy;
@@ -85,6 +93,70 @@ public class DinerAuthService {
                 UserRole.DINER,
                 null,
                 false
+        );
+
+        return new AuthResponseDto(token, "Bearer", expiration.toInstant(), profile);
+    }
+
+    @Transactional
+    public AuthResponseDto login(DinerLoginRequest request) {
+        Map<String, String> fieldErrors = new LinkedHashMap<>();
+
+        String rawEmail = request != null ? request.email() : null;
+        String rawPassword = request != null ? request.password() : null;
+
+        if (rawEmail == null || rawEmail.trim().isEmpty()) {
+            fieldErrors.put("email", "El correo electrónico es obligatorio.");
+        }
+        if (rawPassword == null || rawPassword.isEmpty()) {
+            fieldErrors.put("password", "La contraseña es obligatoria.");
+        }
+
+        if (!fieldErrors.isEmpty()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "Por favor revisa los datos ingresados.", fieldErrors);
+        }
+
+        String normalizedEmail = rawEmail.trim().toLowerCase();
+
+        Optional<User> userOpt = userRepository.findByEmail(normalizedEmail);
+        if (userOpt.isEmpty()) {
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", "Credenciales inválidas.");
+        }
+
+        User user = userOpt.get();
+
+        if (user.getRole() != UserRole.DINER || !user.isActive() || user.getDeletedAt() != null) {
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", "Credenciales inválidas.");
+        }
+
+        if (!passwordEncoder.matches(rawPassword, user.getPasswordHash())) {
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", "Credenciales inválidas.");
+        }
+
+        EstablishmentSummaryDto activeVenueSummary = null;
+        boolean staleEstablishmentCleared = false;
+
+        if (user.getActiveEstablishmentId() != null) {
+            Optional<Establishment> venueOpt = establishmentRepository.findById(user.getActiveEstablishmentId());
+            if (venueOpt.isPresent() && venueOpt.get().isEnabled()) {
+                Establishment venue = venueOpt.get();
+                activeVenueSummary = new EstablishmentSummaryDto(venue.getId(), venue.getName(), venue.isOpen());
+            } else {
+                user.setActiveEstablishmentId(null);
+                userRepository.save(user);
+                staleEstablishmentCleared = true;
+            }
+        }
+
+        String token = jwtService.generateToken(user.getId(), user.getEmail(), UserRole.DINER);
+        Date expiration = jwtService.extractExpiration(token);
+
+        DinerProfileDto profile = new DinerProfileDto(
+                user.getId(),
+                user.getEmail(),
+                UserRole.DINER,
+                activeVenueSummary,
+                staleEstablishmentCleared
         );
 
         return new AuthResponseDto(token, "Bearer", expiration.toInstant(), profile);
