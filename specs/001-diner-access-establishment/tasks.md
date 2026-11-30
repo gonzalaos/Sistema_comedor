@@ -49,7 +49,7 @@ backend (`backend/`), and React + Vite + Tailwind CSS v4 frontend (`frontend/`).
 - [X] T005 Create `dev` Spring profile configuration (`spring.profiles.active`
   dev datasource/logging defaults) in
   `backend/src/main/resources/application-dev.yml`
-- [ ] T006 Create Spring Boot entry point class in
+- [X] T006 Create Spring Boot entry point class in
   `backend/src/main/java/com/comedor/ComedorApplication.java`
 - [ ] T007 Create frontend package manifest with React 19, Vite 6, TypeScript,
   Tailwind CSS v4, `@tailwindcss/vite`, `react-router-dom`,
