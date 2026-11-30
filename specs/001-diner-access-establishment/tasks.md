@@ -147,7 +147,7 @@ context (TDD) required before any User Story.
   `/api/v1/diner/**` and `/api/v1/establishments/**`, `401`/`403` JSON handlers,
   and Vite CORS) in
   `backend/src/main/java/com/comedor/shared/security/SecurityConfig.java`
-- [ ] T031 Create Testcontainers PostgreSQL 16 integration base test class in
+- [X] T031 Create Testcontainers PostgreSQL 16 integration base test class in
   `backend/src/test/java/com/comedor/shared/AbstractIntegrationTest.java`
 
 ### Shared Frontend Core (Strict TDD)
