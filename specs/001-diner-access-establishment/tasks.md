@@ -46,7 +46,7 @@ backend (`backend/`), and React + Vite + Tailwind CSS v4 frontend (`frontend/`).
 - [X] T004 Create base Spring Boot configuration (datasource, Flyway enabled,
   `ddl-auto=validate`, JWT `24h` TTL property) in
   `backend/src/main/resources/application.yml`
-- [ ] T005 Create `dev` Spring profile configuration (`spring.profiles.active`
+- [X] T005 Create `dev` Spring profile configuration (`spring.profiles.active`
   dev datasource/logging defaults) in
   `backend/src/main/resources/application-dev.yml`
 - [ ] T006 Create Spring Boot entry point class in
