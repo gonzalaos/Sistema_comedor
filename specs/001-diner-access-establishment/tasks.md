@@ -152,7 +152,7 @@ context (TDD) required before any User Story.
 
 ### Shared Frontend Core (Strict TDD)
 
-- [ ] T032 Create Vitest + React Testing Library setup file in
+- [X] T032 Create Vitest + React Testing Library setup file in
   `frontend/src/test/setup.ts`
 - [ ] T033 Create TypeScript API types (`DinerProfile`, `EstablishmentSummary`,
   `AuthResponse`, `ApiErrorPayload`) per `contracts/api-v1.md` in
