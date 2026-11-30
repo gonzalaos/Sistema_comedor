@@ -410,7 +410,7 @@ to verify stale-selection clearing and Spanish fallback notice.
 
 ### Backend TDD (`US4`)
 
-- [ ] T077 [US4] Write `MockMvc` + Testcontainers integration tests for
+- [X] T077 [US4] Write `MockMvc` + Testcontainers integration tests for
   `GET /api/v1/diner/me`, reload/re-login persistence of
   `users.active_establishment_id`, switching establishments, mid-session account
   suspension (`users.active = false` -> `401`), and automatic clearing when
@@ -427,11 +427,11 @@ to verify stale-selection clearing and Spanish fallback notice.
 
 ### Frontend TDD (`US4`)
 
-- [ ] T080 [US4] Write Vitest + RTL tests for reload persistence, switching from
+- [X] T080 [US4] Write Vitest + RTL tests for reload persistence, switching from
   `"Comedor Central"` to `"Comedor Norte"`, sign-out preserving server venue on
   re-login, and deactivated-venue `staleNotice` banner on `/establishments` in
   `frontend/src/establishments/VenuePersistenceFlow.test.tsx`
-- [ ] T081 [US4] Update `EstablishmentSelectPage` to render and dismiss
+- [X] T081 [US4] Update `EstablishmentSelectPage` to render and dismiss
   `staleNotice` (`role="alert"`) when redirected from a deactivated venue in
   `frontend/src/establishments/EstablishmentSelectPage.tsx`
 
