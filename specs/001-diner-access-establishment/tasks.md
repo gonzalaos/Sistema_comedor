@@ -121,9 +121,8 @@ context (TDD) required before any User Story.
   `DataIntegrityViolationException` -> `EMAIL_ALREADY_EXISTS`, and `500`
   `INTERNAL_ERROR` Spanish fallback) per `contracts/api-v1.md` in
   `backend/src/test/java/com/comedor/shared/exception/GlobalExceptionHandlerTest.java`
-- [ ] T023 Implement `GlobalExceptionHandler` (`@RestControllerAdvice`)
+- [X] T023 Implement `GlobalExceptionHandler` (`@RestControllerAdvice`)
   satisfying `T022` in
-  <!-- markdownlint-disable-next-line MD013 -->
   `backend/src/main/java/com/comedor/shared/exception/GlobalExceptionHandler.java`
 - [ ] T024 Create `JwtProperties` configuration binding (`secret`,
   `expirationSeconds` defaulting to `86400`) in
