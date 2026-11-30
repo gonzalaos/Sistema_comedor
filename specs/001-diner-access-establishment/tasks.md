@@ -57,7 +57,7 @@ backend (`backend/`), and React + Vite + Tailwind CSS v4 frontend (`frontend/`).
   and React Testing Library in `frontend/package.json`
 - [X] T008 Create Vite and Vitest configuration (`@tailwindcss/vite`, `jsdom`
   environment, test setup) in `frontend/vite.config.ts`
-- [ ] T009 Create strict TypeScript compiler configuration in
+- [X] T009 Create strict TypeScript compiler configuration in
   `frontend/tsconfig.json`
 - [ ] T010 Create HTML document shell loading `Outfit` and `Plus Jakarta Sans`
   fonts (excluding `Inter`) in `frontend/index.html`
