@@ -336,14 +336,14 @@ closed venues, and verify `/` home screen.
   `@NotNull` UUID) per `contracts/api-v1.md` in
   <!-- markdownlint-disable-next-line MD013 -->
   `backend/src/main/java/com/comedor/establishment/dto/SelectEstablishmentRequest.java`
-- [ ] T067 [US3] Write unit tests for `EstablishmentService` (listing only
+- [X] T067 [US3] Write unit tests for `EstablishmentService` (listing only
   `establishments.enabled = true`, including `open = true` and `open = false`,
   ascending `name` order, optional NFD `?q=` filter on
   `establishments.normalized_name`, selecting open/closed enabled venue,
   rejecting `enabled = false`/missing UUID, idempotent `PUT`) in
   <!-- markdownlint-disable-next-line MD013 -->
   `backend/src/test/java/com/comedor/establishment/service/EstablishmentServiceTest.java`
-- [ ] T068 [US3] Implement `EstablishmentService` enforcing `data-model.md`
+- [X] T068 [US3] Implement `EstablishmentService` enforcing `data-model.md`
   `establishments.id`, `establishments.name`, `establishments.normalized_name`,
   `establishments.enabled`, `establishments.open`, and
   `users.active_establishment_id` in
