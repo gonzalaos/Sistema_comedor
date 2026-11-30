@@ -127,7 +127,7 @@ context (TDD) required before any User Story.
 - [X] T024 Create `JwtProperties` configuration binding (`secret`,
   `expirationSeconds` defaulting to `86400`) in
   `backend/src/main/java/com/comedor/shared/security/JwtProperties.java`
-- [ ] T025 Write unit tests for `JwtService` (HS256 signing, `24h` TTL claim,
+- [X] T025 Write unit tests for `JwtService` (HS256 signing, `24h` TTL claim,
   user ID/email/role extraction, expired and invalid signature rejection) in
   `backend/src/test/java/com/comedor/shared/security/JwtServiceTest.java`
 - [ ] T026 Implement `JwtService` satisfying `T025` in
