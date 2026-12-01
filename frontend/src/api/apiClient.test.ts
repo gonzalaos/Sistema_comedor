@@ -45,7 +45,7 @@ describe('apiClient', () => {
     });
   });
 
-  it('invokes unauthorized handler on 401 response', async () => {
+  it('invokes unauthorized handler on 401 response from protected endpoints', async () => {
     const onUnauthorized = vi.fn();
     setUnauthorizedHandler(onUnauthorized);
 
@@ -56,7 +56,35 @@ describe('apiClient', () => {
     });
 
     await expect(apiClient.get('/test')).rejects.toThrow();
-    expect(onUnauthorized).toHaveBeenCalled();
+    expect(onUnauthorized).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not invoke unauthorized handler on 401 response from public auth endpoints', async () => {
+    const onUnauthorized = vi.fn();
+    setUnauthorizedHandler(onUnauthorized);
+
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 401,
+      json: async () => ({
+        code: 'INVALID_CREDENTIALS',
+        message: 'Credenciales inválidas.',
+        timestamp: '2026-11-30T18:30:00Z',
+      }),
+    });
+
+    await expect(
+      apiClient.post('/diner/auth/login', {
+        email: 'chef.dev@comedor.local',
+        password: 'DevPass2026',
+      })
+    ).rejects.toMatchObject({
+      status: 401,
+      code: 'INVALID_CREDENTIALS',
+      message: 'Credenciales inválidas.',
+    });
+
+    expect(onUnauthorized).not.toHaveBeenCalled();
   });
 
   it('falls back to default Spanish error on network/parse failure', async () => {

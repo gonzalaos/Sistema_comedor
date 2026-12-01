@@ -152,7 +152,7 @@ describe('LoginPage', () => {
     });
   });
 
-  it('displays uniform 401 Credenciales inválidas error banner', async () => {
+  it('displays ONLY uniform 401 Credenciales inválidas error banner without expired-session notice', async () => {
     const user = userEvent.setup();
     const mockPost = vi.mocked(apiClientModule.apiClient.post);
     mockPost.mockRejectedValueOnce({
@@ -162,14 +162,15 @@ describe('LoginPage', () => {
 
     renderComponent();
 
-    await user.type(screen.getByLabelText(/Correo electrónico/i), 'diner@mail.com');
-    await user.type(screen.getByLabelText(/^Contraseña$/i), 'WrongPass');
+    await user.type(screen.getByLabelText(/Correo electrónico/i), 'chef.dev@comedor.local');
+    await user.type(screen.getByLabelText(/^Contraseña$/i), 'DevPass2026');
 
     await user.click(screen.getByRole('button', { name: /Ingresar/i }));
 
     await waitFor(() => {
       expect(screen.getByText('Credenciales inválidas.')).toBeInTheDocument();
     });
+    expect(screen.queryByText(/Tu sesión expiró/i)).not.toBeInTheDocument();
   });
 
   it('displays network/5xx error message while preserving entered email', async () => {
