@@ -7,6 +7,8 @@ import static org.mockito.Mockito.when;
 import com.comedor.auth.model.User;
 import com.comedor.auth.model.UserRole;
 import com.comedor.auth.repository.UserRepository;
+import com.comedor.establishment.model.Establishment;
+import com.comedor.establishment.repository.EstablishmentRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import java.io.IOException;
@@ -25,6 +27,7 @@ class JwtAuthenticationFilterTest {
 
     private JwtService jwtService;
     private UserRepository userRepository;
+    private EstablishmentRepository establishmentRepository;
     private JwtAuthenticationFilter filter;
 
     @BeforeEach
@@ -33,7 +36,8 @@ class JwtAuthenticationFilterTest {
         JwtProperties props = new JwtProperties();
         jwtService = new JwtService(props);
         userRepository = mock(UserRepository.class);
-        filter = new JwtAuthenticationFilter(jwtService, userRepository);
+        establishmentRepository = mock(EstablishmentRepository.class);
+        filter = new JwtAuthenticationFilter(jwtService, userRepository, establishmentRepository);
     }
 
     @AfterEach
@@ -115,6 +119,54 @@ class JwtAuthenticationFilterTest {
 
         filter.doFilterInternal(request, response, chain);
 
+        assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
+    }
+
+    @Test
+    @DisplayName("Authenticates valid Staff token when assigned establishment is enabled")
+    void testValidStaffTokenWithEnabledEstablishment() throws ServletException, IOException {
+        UUID userId = UUID.randomUUID();
+        UUID establishmentId = UUID.randomUUID();
+        String token = jwtService.generateToken(userId, "chef.dev@comedor.local", UserRole.CHEF, establishmentId);
+
+        User user = new User(userId, "chef.dev@comedor.local", "hash", UserRole.CHEF);
+        user.setActive(true);
+        user.setEstablishmentId(establishmentId);
+        Establishment establishment = new Establishment(establishmentId, "Comedor Central", "comedor central", true, true);
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+        when(establishmentRepository.findById(establishmentId)).thenReturn(Optional.of(establishment));
+
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.addHeader("Authorization", "Bearer " + token);
+        filter.doFilterInternal(request, new MockHttpServletResponse(), mock(FilterChain.class));
+
+        assertThat(SecurityContextHolder.getContext().getAuthentication()).isNotNull();
+        AuthenticatedUser principal = (AuthenticatedUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        assertThat(principal.establishmentId()).isEqualTo(establishmentId);
+    }
+
+    @Test
+    @DisplayName("Rejects Staff token when assigned establishment is disabled or missing")
+    void testRejectsStaffWhenEstablishmentDisabledOrMissing() throws ServletException, IOException {
+        UUID userId = UUID.randomUUID();
+        UUID establishmentId = UUID.randomUUID();
+        String token = jwtService.generateToken(userId, "chef.dev@comedor.local", UserRole.CHEF, establishmentId);
+
+        User user = new User(userId, "chef.dev@comedor.local", "hash", UserRole.CHEF);
+        user.setActive(true);
+        user.setEstablishmentId(establishmentId);
+        Establishment disabled = new Establishment(establishmentId, "Comedor Suspendido", "comedor suspendido", false, true);
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+        when(establishmentRepository.findById(establishmentId)).thenReturn(Optional.of(disabled));
+
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.addHeader("Authorization", "Bearer " + token);
+        filter.doFilterInternal(request, new MockHttpServletResponse(), mock(FilterChain.class));
+
+        assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
+
+        user.setEstablishmentId(null);
+        filter.doFilterInternal(request, new MockHttpServletResponse(), mock(FilterChain.class));
         assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
     }
 }
