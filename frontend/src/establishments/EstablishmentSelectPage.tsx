@@ -15,6 +15,7 @@ import { EstablishmentSummary } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import { normalizeForSearch } from './normalizeText';
 import { SecondaryButton } from '../components/ui/SecondaryButton';
+import { PrimaryButton } from '../components/ui/PrimaryButton';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { SurfaceCard } from '../components/ui/SurfaceCard';
 
@@ -234,19 +235,21 @@ export const EstablishmentSelectPage: React.FC = () => {
             </table>
           </div>
         ) : isError ? (
-          <div className="p-8 text-center rounded-[2rem] bg-white border border-stone-200/80 shadow-sm space-y-4">
+          <SurfaceCard className="p-8 text-center space-y-4">
             <p className="text-stone-700 text-sm">
               No pudimos cargar los establecimientos disponibles en este momento.
             </p>
-            <button
-              type="button"
-              onClick={() => refetch()}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-medium transition cursor-pointer active:scale-[0.98]"
-            >
-              <ArrowClockwise size={16} />
-              <span>Reintentar</span>
-            </button>
-          </div>
+            <div className="flex justify-center">
+              <PrimaryButton
+                type="button"
+                onClick={() => refetch()}
+                className="w-auto px-4 py-2.5"
+              >
+                <ArrowClockwise size={16} />
+                <span>Reintentar</span>
+              </PrimaryButton>
+            </div>
+          </SurfaceCard>
         ) : establishments.length === 0 ? (
           <div className="p-12 text-center rounded-[2rem] bg-white border border-stone-200/80 shadow-sm space-y-2">
             <Storefront size={40} className="mx-auto text-stone-400" />

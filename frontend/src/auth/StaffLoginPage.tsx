@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ShieldCheck } from '@phosphor-icons/react';
+import { ArrowRight, ShieldCheck } from '@phosphor-icons/react';
 import { apiClient, ApiError } from '../api/apiClient';
 import { StaffAuthResponse } from '../api/types';
 import { getHomeRouteForUser, useAuth } from './AuthContext';
@@ -121,7 +121,8 @@ export const StaffLoginPage: React.FC = () => {
             />
 
             <PrimaryButton type="submit" disabled={isSubmitting}>
-              {isSubmitting ? 'Ingresando...' : 'Ingresar'}
+              <span>{isSubmitting ? 'Ingresando...' : 'Ingresar'}</span>
+              <ArrowRight size={16} weight="bold" />
             </PrimaryButton>
           </form>
 

@@ -2,6 +2,9 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Storefront, SignOut, ArrowsLeftRight, CookingPot, Info } from '@phosphor-icons/react';
 import { useAuth } from '../auth/AuthContext';
+import { SecondaryButton } from '../components/ui/SecondaryButton';
+import { StatusBadge } from '../components/ui/StatusBadge';
+import { SurfaceCard } from '../components/ui/SurfaceCard';
 
 export const DinerHomePage: React.FC = () => {
   const navigate = useNavigate();
@@ -19,54 +22,51 @@ export const DinerHomePage: React.FC = () => {
   return (
     <div className="min-h-[100dvh] bg-[#FAF9F6] text-[#18181B] py-8 px-4 sm:px-6 lg:px-8 selection:bg-[#B45309]/20 selection:text-[#B45309]">
       <div className="max-w-4xl mx-auto space-y-8">
-        <header className="p-6 sm:p-8 rounded-[2rem] bg-white border border-stone-200/80 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)]">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
+        <SurfaceCard className="p-6 sm:p-8">
+          <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
             <div className="space-y-1">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-600/20 text-xs uppercase tracking-widest text-[#B45309] font-semibold">
+              <StatusBadge variant="accent" className="px-3 py-1 text-xs uppercase tracking-widest">
                 <Storefront size={16} weight="bold" />
                 <span>Establecimiento Activo</span>
-              </div>
+              </StatusBadge>
               <h1 className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-stone-900">
                 {activeEstablishment.name}
               </h1>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <span
-                className={`inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold tracking-wide ${
-                  activeEstablishment.open
-                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/70'
-                    : 'bg-stone-100 text-stone-600 border border-stone-200/70'
-                }`}
+              <StatusBadge
+                variant={activeEstablishment.open ? 'success' : 'neutral'}
+                className="px-3 py-1.5 text-xs"
               >
                 <span
-                  className={`w-1.5 h-1.5 rounded-full mr-2 ${
+                  className={`w-1.5 h-1.5 rounded-full ${
                     activeEstablishment.open ? 'bg-emerald-500 animate-pulse' : 'bg-stone-400'
                   }`}
                 />
                 {activeEstablishment.open ? 'Abierto' : 'Cerrado'}
-              </span>
+              </StatusBadge>
 
-              <button
+              <SecondaryButton
                 type="button"
                 onClick={() => navigate('/establishments')}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-stone-300 hover:bg-stone-50 text-stone-700 text-xs font-semibold transition active:scale-[0.98] cursor-pointer"
+                className="text-xs font-semibold"
               >
-                <ArrowsLeftRight size={14} weight="bold" />
+                <ArrowsLeftRight size={16} />
                 <span>Cambiar establecimiento</span>
-              </button>
+              </SecondaryButton>
 
-              <button
+              <SecondaryButton
                 type="button"
                 onClick={handleLogout}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold transition active:scale-[0.98] cursor-pointer"
+                className="text-xs font-semibold"
               >
-                <SignOut size={14} weight="bold" />
+                <SignOut size={16} />
                 <span>Cerrar sesión</span>
-              </button>
+              </SecondaryButton>
             </div>
-          </div>
-        </header>
+          </header>
+        </SurfaceCard>
 
         {!activeEstablishment.open && (
           <div
