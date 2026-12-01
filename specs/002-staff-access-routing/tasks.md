@@ -261,24 +261,24 @@ all other roles, and verify cross-role URL navigation redirects back to
 
 ### Backend TDD (`US3`)
 
-- [ ] T035 [US3] Expand `StaffRbacIntegrationTest` to cover
+- [X] T035 [US3] Expand `StaffRbacIntegrationTest` to cover
   `GET /api/v1/counter/context` (`200` for `COUNTER_MANAGER`, `403` for `ADMIN`,
   `CHEF`, and `DINER`) per `contracts/api-v1.md` in
   <!-- markdownlint-disable-next-line MD013 -->
   `backend/src/test/java/com/comedor/auth/controller/StaffRbacIntegrationTest.java`
-- [ ] T036 [US3] Add `GET /api/v1/counter/context` endpoint to
+- [X] T036 [US3] Add `GET /api/v1/counter/context` endpoint to
   `StaffContextController` satisfying `T035` in
   <!-- markdownlint-disable-next-line MD013 -->
   `backend/src/main/java/com/comedor/auth/controller/StaffContextController.java`
 
 ### Frontend TDD (`US3`)
 
-- [ ] T037 [US3] Expand `StaffLandingShell.test.tsx` to cover
+- [X] T037 [US3] Expand `StaffLandingShell.test.tsx` to cover
   `COUNTER_MANAGER` login redirect to `/counter`, `"Encargado de mostrador"`
   role label, counter dispatch placeholder, and cross-role redirection from
   `/kitchen` and `/admin` back to `/counter` in
   `frontend/src/staff/StaffLandingShell.test.tsx`
-- [ ] T038 [US3] Update `frontend/src/App.tsx` to wire `/counter`
+- [X] T038 [US3] Update `frontend/src/App.tsx` to wire `/counter`
   (`RequireStaffRole` for `COUNTER_MANAGER`)
 
 **Checkpoint**: All three Staff roles (`ADMIN`, `CHEF`, `COUNTER_MANAGER`) and
