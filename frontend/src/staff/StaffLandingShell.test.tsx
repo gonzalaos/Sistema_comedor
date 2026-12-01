@@ -142,4 +142,22 @@ describe('StaffLandingShell', () => {
     expect(screen.getByText('chef.dev@comedor.local')).toBeInTheDocument();
     expect(screen.getByText(/panel de cocina/i)).toBeInTheDocument();
   });
+
+  it('renders COUNTER_MANAGER landing shell with Encargado de mostrador role label and counter placeholder', async () => {
+    vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue({
+      id: 'staff-3',
+      email: 'counter.dev@comedor.local',
+      role: 'COUNTER_MANAGER',
+      establishment: { id: 'est-1', name: 'Comedor Central', open: true },
+    });
+
+    renderShell('COUNTER_MANAGER', '/counter/context', '/counter');
+
+    await waitFor(() => {
+      expect(screen.getByText('Encargado de mostrador')).toBeInTheDocument();
+    });
+
+    expect(screen.getByText('counter.dev@comedor.local')).toBeInTheDocument();
+    expect(screen.getByText(/panel de mostrador/i)).toBeInTheDocument();
+  });
 });
