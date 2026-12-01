@@ -28,9 +28,10 @@ import org.springframework.web.context.request.NativeWebRequest;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.method.support.ModelAndViewContainer;
 
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -141,5 +142,14 @@ class EstablishmentIntegrationTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("ESTABLISHMENT_UNAVAILABLE"))
                 .andExpect(jsonPath("$.message").value("El establecimiento seleccionado no está disponible."));
+    }
+
+    @Test
+    @DisplayName("DELETE /api/v1/diner/active-establishment returns 204 No Content and clears selection")
+    void shouldClearActiveEstablishment() throws Exception {
+        mockMvc.perform(delete("/api/v1/diner/active-establishment"))
+                .andExpect(status().isNoContent());
+
+        verify(establishmentService).clearActiveEstablishment(authenticatedUserId);
     }
 }

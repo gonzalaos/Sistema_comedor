@@ -150,4 +150,52 @@ class EstablishmentServiceTest {
                     assertThat(apiEx.getCode()).isEqualTo("VALIDATION_ERROR");
                 });
     }
+
+    @Test
+    @DisplayName("Should clear activeEstablishmentId on user when clearing active establishment")
+    void shouldClearActiveEstablishment() {
+        UUID userId = UUID.randomUUID();
+        User diner = new User(userId, "diner@mail.com", "hash", UserRole.DINER);
+        diner.setActiveEstablishmentId(UUID.randomUUID());
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(diner));
+
+        establishmentService.clearActiveEstablishment(userId);
+
+        ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
+        verify(userRepository).save(captor.capture());
+        assertThat(captor.getValue().getActiveEstablishmentId()).isNull();
+    }
+
+    @Test
+    @DisplayName("Should be idempotent when clearing active establishment that is already null")
+    void shouldBeIdempotentWhenClearingAlreadyNullEstablishment() {
+        UUID userId = UUID.randomUUID();
+        User diner = new User(userId, "diner@mail.com", "hash", UserRole.DINER);
+        diner.setActiveEstablishmentId(null);
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(diner));
+
+        establishmentService.clearActiveEstablishment(userId);
+
+        verify(userRepository).save(diner);
+        assertThat(diner.getActiveEstablishmentId()).isNull();
+    }
+
+    @Test
+    @DisplayName("Should throw 401 when clearing active establishment for unknown user")
+    void shouldThrow401WhenClearingForUnknownUser() {
+        UUID userId = UUID.randomUUID();
+        when(userRepository.findById(userId)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> establishmentService.clearActiveEstablishment(userId))
+                .isInstanceOf(ApiException.class)
+                .satisfies(ex -> {
+                    ApiException apiEx = (ApiException) ex;
+                    assertThat(apiEx.getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED);
+                    assertThat(apiEx.getCode()).isEqualTo("INVALID_CREDENTIALS");
+                });
+
+        verify(userRepository, never()).save(any());
+    }
 }
