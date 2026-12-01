@@ -137,68 +137,68 @@ for non-`ADMIN` tokens on `/api/v1/admin/context`.
 
 ### Backend TDD (`US1`)
 
-- [ ] T017 [US1] Create `StaffLoginRequest` DTO (`email`, `password`) per
+- [X] T017 [US1] Create `StaffLoginRequest` DTO (`email`, `password`) per
   `contracts/api-v1.md` in
   `backend/src/main/java/com/comedor/auth/dto/StaffLoginRequest.java`
-- [ ] T018 [US1] Create `StaffProfileDto` DTO (`id`, `email`, `role`,
+- [X] T018 [US1] Create `StaffProfileDto` DTO (`id`, `email`, `role`,
   `establishment`) per `contracts/api-v1.md` in
   `backend/src/main/java/com/comedor/auth/dto/StaffProfileDto.java`
-- [ ] T019 [US1] Create `StaffAuthResponseDto` DTO (`accessToken`, `tokenType`,
+- [X] T019 [US1] Create `StaffAuthResponseDto` DTO (`accessToken`, `tokenType`,
   `expiresAt`, `staff`) per `contracts/api-v1.md` in
   `backend/src/main/java/com/comedor/auth/dto/StaffAuthResponseDto.java`
-- [ ] T020 [US1] Write unit tests for `StaffAuthService` (normalized email
+- [X] T020 [US1] Write unit tests for `StaffAuthService` (normalized email
   lookup, active Staff login with enabled establishment, uniform `401` for
   unknown email, wrong password, `User.active = false`, `User.deletedAt != null`,
   `User.establishmentId = null`, `Establishment.enabled = false`, and `DINER`
   role; plus `getCurrentStaff` profile loading) in
   `backend/src/test/java/com/comedor/auth/service/StaffAuthServiceTest.java`
-- [ ] T021 [US1] Implement `StaffAuthService` enforcing `data-model.md`
+- [X] T021 [US1] Implement `StaffAuthService` enforcing `data-model.md`
   (`User.email`, `User.passwordHash`, `User.role`, `User.active`,
   `User.deletedAt`, `User.establishmentId`, `Establishment.enabled`) satisfying
   `T020` in `backend/src/main/java/com/comedor/auth/service/StaffAuthService.java`
-- [ ] T022 [US1] Write `MockMvc` + Testcontainers integration tests for
+- [X] T022 [US1] Write `MockMvc` + Testcontainers integration tests for
   `POST /api/v1/staff/auth/login` (`200` for `ADMIN`/`CHEF`/`COUNTER_MANAGER`,
   `400` malformed email / blank password without complexity rules, uniform `401`
   `"Credenciales inválidas."` for bad password, unknown email, suspended staff,
   disabled establishment, and `DINER`) per `contracts/api-v1.md` in
   <!-- markdownlint-disable-next-line MD013 -->
   `backend/src/test/java/com/comedor/auth/controller/StaffAuthIntegrationTest.java`
-- [ ] T023 [US1] Implement `StaffAuthController` exposing
+- [X] T023 [US1] Implement `StaffAuthController` exposing
   `POST /api/v1/staff/auth/login` satisfying `T022` in
   `backend/src/main/java/com/comedor/auth/controller/StaffAuthController.java`
-- [ ] T024 [US1] Write `MockMvc` + Testcontainers integration tests for
+- [X] T024 [US1] Write `MockMvc` + Testcontainers integration tests for
   `GET /api/v1/staff/me` and `GET /api/v1/admin/context` (`200` for `ADMIN`,
   `401` unauthenticated/expired, `403` for `CHEF`, `COUNTER_MANAGER`, and
   `DINER` on `/admin/context`, `403` for `DINER` on `/staff/me`) per
   `contracts/api-v1.md` in
   <!-- markdownlint-disable-next-line MD013 -->
   `backend/src/test/java/com/comedor/auth/controller/StaffRbacIntegrationTest.java`
-- [ ] T025 [US1] Implement `StaffContextController` exposing
+- [X] T025 [US1] Implement `StaffContextController` exposing
   `GET /api/v1/staff/me` and `GET /api/v1/admin/context` satisfying `T024` in
   <!-- markdownlint-disable-next-line MD013 -->
   `backend/src/main/java/com/comedor/auth/controller/StaffContextController.java`
 
 ### Frontend TDD (`US1`)
 
-- [ ] T026 [US1] Write Vitest + RTL tests for `StaffLoginPage` (inline Spanish
+- [X] T026 [US1] Write Vitest + RTL tests for `StaffLoginPage` (inline Spanish
   email/password validation without complexity rules, `type="button"` password
   toggle with `aria-label`, uniform `401` `"Credenciales inválidas."` banner
   without expired notice, `5xx`/network error preserving email, expired-session
   notice banner, role-based redirect to `/admin`, and subtle link to `/login`)
   per `contracts/frontend-routes.md` in
   `frontend/src/auth/StaffLoginPage.test.tsx`
-- [ ] T027 [US1] Implement `StaffLoginPage` (`design-taste-frontend-v1`
+- [X] T027 [US1] Implement `StaffLoginPage` (`design-taste-frontend-v1`
   operational light aesthetic, `@phosphor-icons/react`, zero emojis) satisfying
   `T026` in `frontend/src/auth/StaffLoginPage.tsx`
-- [ ] T028 [US1] Write Vitest + RTL tests for `StaffLandingShell` (loading
+- [X] T028 [US1] Write Vitest + RTL tests for `StaffLandingShell` (loading
   skeleton while fetching `/api/v1/admin/context`, `5xx`/network error +
   `"Reintentar"`, `"Administrador"` role badge, email, establishment name +
   status badge, `"Cerrar sesión"` redirecting to `/staff/login`, Spanish Admin
   placeholder, zero perpetual animations) per `contracts/frontend-routes.md` in
   `frontend/src/staff/StaffLandingShell.test.tsx`
-- [ ] T029 [US1] Implement `StaffLandingShell` satisfying `T028` in
+- [X] T029 [US1] Implement `StaffLandingShell` satisfying `T028` in
   `frontend/src/staff/StaffLandingShell.tsx`
-- [ ] T030 [US1] Update `frontend/src/App.tsx` to wire `/staff/login`
+- [X] T030 [US1] Update `frontend/src/App.tsx` to wire `/staff/login`
   (`PublicOnlyRoute`) and `/admin` (`RequireStaffRole` for `ADMIN`)
 
 **Checkpoint**: User Story 1 (`Administrador 1.1.1`) MVP is complete and
