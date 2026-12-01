@@ -124,4 +124,22 @@ describe('StaffLandingShell', () => {
     });
     expect(localStorage.getItem('auth_token')).toBeNull();
   });
+
+  it('renders CHEF landing shell with Chef role label and kitchen placeholder', async () => {
+    vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue({
+      id: 'staff-2',
+      email: 'chef.dev@comedor.local',
+      role: 'CHEF',
+      establishment: { id: 'est-1', name: 'Comedor Central', open: true },
+    });
+
+    renderShell('CHEF', '/kitchen/context', '/kitchen');
+
+    await waitFor(() => {
+      expect(screen.getByText('Chef')).toBeInTheDocument();
+    });
+
+    expect(screen.getByText('chef.dev@comedor.local')).toBeInTheDocument();
+    expect(screen.getByText(/panel de cocina/i)).toBeInTheDocument();
+  });
 });
