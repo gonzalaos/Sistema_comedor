@@ -191,6 +191,15 @@ export const LoginPage: React.FC = () => {
               <ArrowRight size={16} weight="bold" />
             </button>
           </form>
+
+          <p className="mt-6 text-center text-xs text-stone-500">
+            <Link
+              to="/staff/login"
+              className="hover:text-[#B45309] transition-colors underline underline-offset-4"
+            >
+              ¿Eres personal del comedor? Ingresá aquí
+            </Link>
+          </p>
         </div>
       </div>
     </div>
