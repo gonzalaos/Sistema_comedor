@@ -59,4 +59,13 @@ public class EstablishmentService {
 
         return new EstablishmentSummaryDto(venue.getId(), venue.getName(), venue.isOpen());
     }
+
+    @Transactional
+    public void clearActiveEstablishment(UUID userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", "Credenciales inválidas."));
+
+        user.setActiveEstablishmentId(null);
+        userRepository.save(user);
+    }
 }
