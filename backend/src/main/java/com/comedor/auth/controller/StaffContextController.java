@@ -33,4 +33,9 @@ public class StaffContextController {
     public ResponseEntity<StaffProfileDto> getKitchenContext(@AuthenticationPrincipal AuthenticatedUser user) {
         return ResponseEntity.ok(staffAuthService.getCurrentStaff(user.userId()));
     }
+
+    @GetMapping("/counter/context")
+    public ResponseEntity<StaffProfileDto> getCounterContext(@AuthenticationPrincipal AuthenticatedUser user) {
+        return ResponseEntity.ok(staffAuthService.getCurrentStaff(user.userId()));
+    }
 }
