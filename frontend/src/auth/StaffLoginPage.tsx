@@ -109,7 +109,7 @@ export const StaffLoginPage: React.FC = () => {
 
           <form onSubmit={handleSubmit} noValidate className="space-y-5">
             <div>
-              <label htmlFor="staff-email" className="block text-sm font-medium text-[#18181B]">
+              <label htmlFor="staff-email" className="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5">
                 Correo electrónico
               </label>
               <input
@@ -119,7 +119,7 @@ export const StaffLoginPage: React.FC = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 aria-invalid={Boolean(fieldErrors.email)}
-                className="mt-1.5 block w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-[#18181B] placeholder:text-stone-400 focus:border-[#B45309] focus:outline-none focus:ring-2 focus:ring-[#B45309]/20"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-[#FAF9F6]/50 text-stone-900 placeholder-stone-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#B45309] focus:border-transparent transition-all"
                 placeholder="nombre@comedor.local"
               />
               {fieldErrors.email && (
@@ -128,10 +128,10 @@ export const StaffLoginPage: React.FC = () => {
             </div>
 
             <div>
-              <label htmlFor="staff-password" className="block text-sm font-medium text-[#18181B]">
+              <label htmlFor="staff-password" className="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5">
                 Contraseña
               </label>
-              <div className="relative mt-1.5">
+              <div className="relative">
                 <input
                   id="staff-password"
                   type={showPassword ? 'text' : 'password'}
@@ -139,7 +139,7 @@ export const StaffLoginPage: React.FC = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   aria-invalid={Boolean(fieldErrors.password)}
-                  className="block w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 pr-11 text-sm text-[#18181B] placeholder:text-stone-400 focus:border-[#B45309] focus:outline-none focus:ring-2 focus:ring-[#B45309]/20"
+                  className="w-full px-3.5 py-2.5 pr-11 rounded-xl border border-stone-300 bg-[#FAF9F6]/50 text-stone-900 placeholder-stone-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#B45309] focus:border-transparent transition-all"
                   placeholder="Ingresa tu contraseña"
                 />
                 <button
