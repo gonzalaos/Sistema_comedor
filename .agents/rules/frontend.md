@@ -40,3 +40,6 @@ All frontend work in this repository (`frontend/src/**`) MUST strictly adhere to
 
 8. **Pre-Flight Verification**:
    - Before completing any frontend task, verify the implementation against Section 10 of `design-taste-frontend-v1/SKILL.md`.
+
+9. **Shared UI Primitives (`frontend/src/components/ui/`)**:
+   - All form inputs (`FormInput`, `PasswordInput`), primary buttons (`PrimaryButton`), and alert/status banners (`AlertBanner`) MUST use the shared primitives in `frontend/src/components/ui/` rather than duplicating Tailwind class strings across Diner Portal and Staff Portal pages. This guarantees uniform borders, focus rings, shadows, and error states across both portals while keeping portal-level layout/motion distinct.
