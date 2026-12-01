@@ -89,21 +89,28 @@ Must pass:
    - Submit duplicate `MARIA.LOPEZ@mail.com` -> verify Spanish error message
      and no duplicate user in DB (`users` table in
      [data-model.md](./data-model.md)).
-2. **Real-Time Search, Badges & Closed Venue (`1.5.1`)**:
-   - On `/establishments`, verify `"Comedor Central"` (`"Abierto"`),
-     `"Comedor Norte"` (`"Cerrado"`), and `"Comedor Unión"` (`"Abierto"`) are
-     listed while `"Comedor Suspendido"` is absent.
+2. **Real-Time Search, Editorial Table, Badges & Closed Venue (`1.5.1`)**:
+   - On `/establishments`, verify table-row skeletons appear briefly and then a
+     2-column table (`Establecimiento`, `Estado`) lists `"Comedor Central"`
+     (`"Abierto"`), `"Comedor Norte"` (`"Cerrado"`), and `"Comedor Unión"`
+     (`"Abierto"`) while `"Comedor Suspendido"` is absent.
    - Type `"union"` -> verify `"Comedor Unión"` remains visible; type `"xyz"` ->
      verify Spanish no-results state + clear button.
-   - Select `"Comedor Norte"` -> verify navigation to `/` showing `"Cerrado"`
-     badge and Sprint 3 catalog placeholder.
+   - Click anywhere on the `"Comedor Norte"` row -> verify navigation to `/`
+     showing `"Cerrado"` badge and Sprint 3 catalog placeholder.
 3. **Persistence, Sign-Out & Cross-Portal Isolation (`1.2.1`)**:
    - Reload `/` -> confirm `"Comedor Norte"` remains active.
-   - Click `"Cerrar sesión"` -> redirects to `/login`; sign in again -> lands
-     directly on `/` with `"Comedor Norte"` active.
+   - Click `"Cerrar sesión"` on `/` -> redirects to `/login`; sign in again ->
+     lands directly on `/` with `"Comedor Norte"` active.
+   - Click `"Cambiar establecimiento"` -> lands on `/establishments`, verify
+     `"Comedor Norte"` row displays the subtle `"Actual"` badge.
+   - Click `"Cerrar sesión"` on `/establishments` -> clears active establishment
+     via `DELETE /api/v1/diner/active-establishment` and redirects to `/login`;
+     sign in again -> lands on `/establishments` with no establishment selected.
    - Attempt sign-in on `/login` with the `dev`-seeded Staff account
-     (`chef.dev@comedor.local`, role `CHEF`) -> verify generic
-     `"Credenciales inválidas."` rejection.
+     (`chef.dev@comedor.local` / `DevPass2026`, role `CHEF`) -> verify ONLY the
+     single generic `"Credenciales inválidas."` banner appears (never accompanied
+     by `"Tu sesión expiró. Inicia sesión nuevamente."`).
 4. **Deactivated Venue Fallback & Network Retry (`FR-015`, `FR-019`)**:
    - Deactivate selected venue in PostgreSQL (`enabled = false`), reload `/` ->
      verify redirect to `/establishments` with Spanish notice.

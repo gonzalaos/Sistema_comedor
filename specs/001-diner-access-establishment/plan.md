@@ -175,8 +175,9 @@ shared UI primitives).
   (`POST /api/v1/diner/auth/register`), sign-in
   (`POST /api/v1/diner/auth/login`), and current session inspection
   (`GET /api/v1/diner/me`); `establishment` handles listing/search
-  (`GET /api/v1/establishments`) and selection
-  (`PUT /api/v1/diner/active-establishment`). Default JWT TTL is `24 hours`
+  (`GET /api/v1/establishments`), selection
+  (`PUT /api/v1/diner/active-establishment`), and clearing
+  (`DELETE /api/v1/diner/active-establishment`). Default JWT TTL is `24 hours`
   (`86400s`, configurable via `application.yml`). Email normalization,
   concurrent `uk_users_email` collision mapping (`409 EMAIL_ALREADY_EXISTS`),
   BCrypt 72-byte password cap, uniform `401` rejection for Staff/inactive
@@ -184,9 +185,13 @@ shared UI primitives).
 - **Frontend SPA & Visual Governance**: Detailed in
   [contracts/frontend-routes.md](./contracts/frontend-routes.md). Enforces
   `design-taste-frontend-v1` (Diner Portal editorial light theme), `AuthContext`
-  with Bearer JWT + global `401` expiry redirect, `@tanstack/react-query`
-  queries/mutations with `"Reintentar"` recovery (`FR-019`), and instant NFD
-  in-memory filtering on `/establishments`.
+  with Bearer JWT + protected-only `401` expiry redirect (never triggered by
+  public `/login` `401` responses), `@tanstack/react-query` queries/mutations
+  with `"Reintentar"` recovery (`FR-019`), a 2-column clickable editorial table
+  (`Establecimiento`, `Estado`) with row skeletons and `"Actual"` badge on
+  `/establishments`, `"Cerrar sesión"` from `/establishments` clearing the
+  server active venue before local logout, and instant NFD in-memory filtering
+  on `/establishments`.
 - **Testing Matrix (TDD)**:
   - *Backend Unit (`JUnit 5 + Mockito`)*: email normalization, password policy
     boundaries (8–72 bytes, verbatim whitespace), NFD text normalizer,

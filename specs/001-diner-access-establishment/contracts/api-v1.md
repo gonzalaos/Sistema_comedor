@@ -146,7 +146,8 @@ All `4xx` / `5xx` API responses return a deterministic JSON payload:
     sign-in).
   - `401 Unauthorized` (`INVALID_CREDENTIALS`): `"Credenciales inválidas."`
     (uniform across wrong password, unknown email, inactive diner, and staff
-    accounts).
+    accounts; public login `401` responses MUST NEVER trigger client
+    expired-session notices).
 
 ---
 
@@ -248,3 +249,20 @@ All `4xx` / `5xx` API responses return a deterministic JSON payload:
   - `403 Forbidden`: valid JWT belonging to a non-`DINER` role.
   - `404 Not Found` (`ESTABLISHMENT_UNAVAILABLE`): `"El establecimiento
     seleccionado no está disponible."`
+
+---
+
+## 6. Clear Active Establishment (`FR-017`)
+
+- **Endpoint**: `DELETE /api/v1/diner/active-establishment`
+- **Access**: Authenticated `DINER` (`401` if missing/expired/invalid token or
+  inactive/suspended account; `403` if valid JWT holds a non-`DINER` role)
+- **Server Rules**:
+  - Atomically set `users.active_establishment_id = NULL` for the authenticated
+    diner within a single transaction.
+  - Operation MUST be idempotent: calling it when `active_establishment_id` is
+    already `NULL` still succeeds with `204 No Content`.
+- **Success Response**: `204 No Content` (empty body).
+- **Error Responses**:
+  - `401 Unauthorized`: missing/expired/invalid JWT or inactive account.
+  - `403 Forbidden`: valid JWT belonging to a non-`DINER` role.

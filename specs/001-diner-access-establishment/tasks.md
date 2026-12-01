@@ -460,6 +460,50 @@ formatting conventions, automated test suites, and quickstart E2E validation.
 
 ---
 
+## Phase 8: Post-Review Refinements (Single Login Error, Table View & Selection Sign-Out)
+
+**Purpose**: Apply post-review UX and authentication refinements: single
+`"Credenciales inválidas."` banner on public `/login` `401` (never triggering
+expired-session notice), 2-column clickable editorial table on `/establishments`
+with row skeletons and `"Actual"` badge, and `"Cerrar sesión"` from
+`/establishments` clearing `active_establishment_id` server-side before logout.
+
+- [X] T086 Synchronize all Feature 001 specification artifacts (`spec.md`,
+  `plan.md`, `data-model.md`, `research.md`, `contracts/api-v1.md`,
+  `contracts/frontend-routes.md`, `quickstart.md`, `tasks.md`) with the
+  2026-11-30 refinements
+- [ ] T087 [US4] Write unit and MockMvc integration tests for idempotent
+  `DELETE /api/v1/diner/active-establishment` (`204`, `401`, `403`, clearing
+  `users.active_establishment_id`) in
+  `backend/src/test/java/com/comedor/establishment/service/EstablishmentServiceTest.java`
+  and
+  `backend/src/test/java/com/comedor/establishment/controller/EstablishmentIntegrationTest.java`
+- [ ] T088 [US4] Implement `EstablishmentService.clearActiveEstablishment` and
+  `DELETE /api/v1/diner/active-establishment` endpoint in
+  `backend/src/main/java/com/comedor/establishment/service/EstablishmentService.java`
+  and
+  `backend/src/main/java/com/comedor/establishment/controller/EstablishmentController.java`
+- [ ] T089 [US2] Write Vitest tests ensuring public `/diner/auth/login` `401`
+  responses NEVER invoke `unauthorizedHandler` or display `expiredNotice` in
+  `frontend/src/api/apiClient.test.ts` and `frontend/src/auth/LoginPage.test.tsx`
+- [ ] T090 [US2] Fix `frontend/src/api/apiClient.ts` so `unauthorizedHandler`
+  triggers strictly on protected endpoints (excluding `/diner/auth/login` and
+  `/diner/auth/register`)
+- [ ] T091 [US3] [US4] Write Vitest + RTL tests for the 2-column clickable
+  editorial table (`Establecimiento`, `Estado`), table-row skeletons, subtle
+  `"Actual"` badge, and `"Cerrar sesión"` from `/establishments` calling
+  `DELETE /api/v1/diner/active-establishment` (success -> `/login`, `5xx`/network
+  error -> stays on `/establishments` with Spanish alert) in
+  `frontend/src/establishments/EstablishmentSelectPage.test.tsx` and
+  `frontend/src/establishments/VenuePersistenceFlow.test.tsx`
+- [ ] T092 [US3] [US4] Refactor `frontend/src/establishments/EstablishmentSelectPage.tsx`
+  to the 2-column clickable editorial table adhering strictly to
+  `design-taste-frontend-v1` and wire `"Cerrar sesión"` with server-side venue
+  clearing, then re-verify full backend/frontend test suites and Section 10
+  pre-flight checklist
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies

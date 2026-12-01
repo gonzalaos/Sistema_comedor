@@ -33,6 +33,32 @@ Sprint 1 module: Diner Access and Establishment Selection (covering user stories
   or network error? -> A: Display a clear Spanish error state with a retry
   action ("Reintentar"), preserving the diner's active session and search input.
 
+### Session 2026-11-30
+
+- Q: What error banner should appear on `/login` when authentication returns
+  HTTP `401` (e.g., Staff account `chef.dev@comedor.local`, wrong password,
+  unknown email, or inactive account)? -> A: Show ONLY the single generic Spanish
+  invalid-credentials banner (`"Credenciales inválidas."`). Public sign-in `401`
+  responses MUST NOT trigger the expired-session notice
+  (`"Tu sesión expiró. Inicia sesión nuevamente."`), which is reserved strictly
+  for `401` responses on protected endpoints.
+- Q: How should available establishments be displayed on `/establishments`? ->
+  A: As a clean editorial 2-column table (`Establecimiento`, `Estado`) where
+  each entire row is clickable and keyboard-selectable (no separate
+  `"Seleccionar"` action column), displaying table-row skeletons while loading
+  and a subtle `"Actual"` badge next to the currently active venue when the
+  diner arrives from `"Cambiar establecimiento"`.
+- Q: Should diners be able to sign out from `/establishments`, and what happens
+  to the server-persisted establishment when they do? -> A: Yes. Clicking
+  `"Cambiar establecimiento"` preserves the current venue on the server until a
+  new one is chosen, and signing out from `/` preserves it (`FR-017`). However,
+  signing out from `/establishments` MUST clear the server-persisted active
+  establishment first (`DELETE /api/v1/diner/active-establishment`) before
+  ending the local session so that upon re-login no venue is selected. If that
+  server cleanup fails with a `5xx` or network error, stay on `/establishments`
+  and show a Spanish error banner so the diner can retry (whereas `401` clears
+  the expired session and redirects to `/login`).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Diner Account Registration (Priority: P1)
@@ -108,13 +134,16 @@ verifying exact routing and uniform rejection behavior.
    directly to the home view of "Comedor Central".
 3. **Given** a visitor submits an unregistered email, a wrong password, or an
    inactive/suspended Diner account on the Diner Portal, **When** they attempt
-   to sign in, **Then** the system denies access and displays a generic Spanish
-   invalid-credentials message without revealing whether the email exists.
+   to sign in, **Then** the system denies access and displays ONLY a single
+   generic Spanish invalid-credentials message (`"Credenciales inválidas."`)
+   without revealing whether the email exists and without showing a
+   session-expired banner.
 4. **Given** an active Staff account (Chef, Counter Manager, or Administrator)
    submits its valid credentials on the Diner Portal sign-in form, **When**
    authentication is attempted, **Then** the system denies access and displays
-   the exact same generic Spanish invalid-credentials message without exposing
-   the account's role or existence.
+   ONLY the exact same single generic Spanish invalid-credentials message
+   without exposing the account's role or existence and without triggering a
+   session-expired notice.
 
 ---
 
@@ -140,9 +169,13 @@ both an open and a closed venue to confirm badges, persistence, and navigation.
 1. **Given** enabled open establishment "Comedor Central", enabled closed
    establishment "Comedor Norte", and platform-deactivated establishment
    "Comedor Suspendido" exist, **When** an authenticated diner opens
-   establishment selection, **Then** the view shows a loading indicator while
-   fetching and then lists "Comedor Central" with badge "Abierto" and
-   "Comedor Norte" with badge "Cerrado" (excluding deactivated venues).
+   establishment selection, **Then** the view shows table-row loading skeletons
+   while fetching and then displays a 2-column table (`Establecimiento`,
+   `Estado`) listing "Comedor Central" with badge "Abierto" and "Comedor Norte"
+   with badge "Cerrado" (excluding deactivated venues), where each full row is
+   clickable and keyboard-selectable. If the diner arrived via "Cambiar
+   establecimiento", the currently active venue row displays a subtle "Actual"
+   tag.
 2. **Given** the establishment list is displayed, **When** the diner types
    "  norte  " into the search input, **Then** the list filters in real time
    (case-insensitive partial match ignoring leading/trailing whitespace) to show
@@ -186,17 +219,27 @@ deactivation of the saved establishment before reloading or signing back in.
 **Acceptance Scenarios**:
 
 1. **Given** an authenticated diner selected "Comedor Central", **When** they
-   reload the browser or sign out and sign back in, **Then** "Comedor Central"
-   remains their active establishment on the home view.
+   reload the browser or sign out from the active establishment home view (`/`)
+   and sign back in, **Then** "Comedor Central" remains their active
+   establishment on the home view.
 2. **Given** the diner is on the active establishment home view for
    "Comedor Central", **When** they choose the option to switch establishments
-   and select "Comedor Norte", **Then** the persisted active establishment
-   updates to "Comedor Norte" and the home view reflects the new venue.
+   and select "Comedor Norte" from the table, **Then** the persisted active
+   establishment updates to "Comedor Norte" and the home view reflects the new
+   venue.
 3. **Given** a diner had "Comedor Central" saved as their active venue, **When**
    "Comedor Central" becomes inactive before the diner's next reload or sign-in,
    **Then** the system clears the stale selection, informs the diner in Spanish
    that the venue is no longer available, and prompts them to choose an active
    establishment.
+4. **Given** an authenticated diner is on the establishment selection view
+   (`/establishments`, either before choosing a venue or after clicking "Cambiar
+   establecimiento"), **When** they click "Cerrar sesión", **Then** the system
+   clears their server-persisted active establishment before terminating the
+   local session and navigating to `/login`, so that upon signing in again no
+   establishment is selected and they land on `/establishments`. If clearing the
+   server selection fails with a `5xx` or network error, the diner stays on
+   `/establishments` with a Spanish error notice to retry.
 
 ### Edge Cases
 
@@ -278,21 +321,24 @@ deactivation of the saved establishment before reloading or signing back in.
   is saved.
 - **FR-008**: System MUST block non-Diner accounts (`CHEF`, `COUNTER_MANAGER`,
   `ADMIN`) and inactive/suspended accounts from signing in through the Diner
-  Portal, returning the exact same generic Spanish invalid-credentials message
-  used for wrong passwords or unknown emails. If an authenticated Diner account
-  is suspended mid-session, subsequent protected requests MUST reject access
-  and redirect the user to Diner sign-in.
+  Portal, returning ONLY the exact same single generic Spanish
+  invalid-credentials message (`"Credenciales inválidas."`) used for wrong
+  passwords or unknown emails, without triggering any expired-session notice. If
+  an authenticated Diner account is suspended mid-session, subsequent protected
+  requests MUST reject access and redirect the user to Diner sign-in.
 - **FR-009**: Registration and sign-in forms MUST provide field-level inline
   error feedback in Spanish and a toggle to show or hide password input.
 - **FR-010**: System MUST restrict establishment search and selection to
   authenticated Diner sessions and redirect unauthenticated access to Diner
   sign-in.
-- **FR-011**: System MUST display a loading state while retrieving enabled
-  establishments, list all enabled venues (both open and closed, excluding only
-  platform-deactivated venues), display a Spanish status badge (`"Abierto"` or
-  `"Cerrado"`) on each venue, and filter results in real time using
-  case-insensitive and accent-insensitive partial name matching (ignoring
-  leading/trailing whitespace).
+- **FR-011**: System MUST display table-row loading skeletons while retrieving
+  enabled establishments, render all enabled venues (both open and closed,
+  excluding only platform-deactivated venues) in a 2-column editorial table
+  (`Establecimiento`, `Estado`) with full-row clickable/keyboard selection,
+  display a Spanish status badge (`"Abierto"` or `"Cerrado"`) per row plus a
+  subtle `"Actual"` tag on the currently active venue when switching, and filter
+  rows in real time using case-insensitive and accent-insensitive partial name
+  matching (ignoring leading/trailing whitespace).
 - **FR-012**: System MUST display a clear Spanish empty state when zero enabled
   establishments exist and a Spanish no-results state with a clear-search
   action when a search query matches no enabled establishments.
@@ -311,13 +357,21 @@ deactivation of the saved establishment before reloading or signing back in.
   establishment.
 - **FR-016**: All user-visible UI labels, placeholders, validation feedback,
   empty states, and error messages MUST be presented in Spanish.
-- **FR-017**: System MUST provide an explicit sign-out action for authenticated
-  diners that terminates the current session without erasing their
-  server-persisted active establishment selection.
-- **FR-018**: System MUST redirect expired sessions to Diner sign-in with a
-  Spanish notice and redirect already-authenticated diners away from Diner
-  sign-in and registration views to their active venue or establishment
-  selection.
+- **FR-017**: System MUST provide an explicit sign-out action (`"Cerrar sesión"`)
+  on both the active establishment home view (`/`) and the establishment
+  selection view (`/establishments`). Signing out from `/` terminates the
+  current session without erasing the server-persisted active establishment
+  selection. Signing out from `/establishments` MUST first clear the diner's
+  server-persisted active establishment (`DELETE /api/v1/diner/active-establishment`)
+  so that signing in again lands on `/establishments` with no venue selected; if
+  clearing fails due to a `5xx` or network error, the diner remains on
+  `/establishments` with a Spanish error notice to retry (whereas `401` clears
+  the expired local session and redirects to `/login`).
+- **FR-018**: System MUST redirect expired sessions (HTTP `401` on protected
+  requests only, never on public `/login` failures) to Diner sign-in with a
+  Spanish notice (`"Tu sesión expiró. Inicia sesión nuevamente."`) and redirect
+  already-authenticated diners away from Diner sign-in and registration views to
+  their active venue or establishment selection.
 - **FR-019**: System MUST display a clear Spanish error state with an explicit
   retry action ("Reintentar") when fetching establishments or persisting a
   selection fails temporarily, without clearing the diner's session or search

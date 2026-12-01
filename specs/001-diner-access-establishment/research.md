@@ -27,9 +27,15 @@
   `Authorization: Bearer <token>`. Store the token in browser `localStorage`
   wrapped by `AuthContext`, validate token signature/expiration plus database
   account active status (`active = true` and `deleted_at IS NULL`) and `DINER`
-  role on every protected request, and treat sign-out as immediate client-side
-  token removal while keeping `active_establishment_id` persisted in the
-  database.
+  role on every protected request, and treat sign-out from `/` as immediate
+  client-side token removal while keeping `active_establishment_id` persisted in
+  the database. When signing out from `/establishments`, the SPA first invokes
+  `DELETE /api/v1/diner/active-establishment` (`204 No Content`, idempotent) so
+  the diner starts without a selected venue on next sign-in; if that server call
+  fails (`5xx`/network), sign-out is halted with a Spanish error notice so the
+  invariant holds. Global `401` expired-session handling is restricted strictly
+  to protected requests so failed public `/login` `401` responses display only
+  `"Credenciales inválidas."`.
 - **Rationale**: Avoids cross-origin cookie/CSRF complexity between Vite
   (`localhost:5173`) and Spring Boot (`localhost:8080`), integrates cleanly with
   future WebSocket/STOMP `CONNECT` headers in Sprint 4, and enforces real-time
