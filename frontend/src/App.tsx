@@ -73,6 +73,14 @@ export const App: React.FC = () => {
                 }
               />
               <Route
+                path="/counter"
+                element={
+                  <RequireStaffRole allowedRole="COUNTER_MANAGER">
+                    <StaffLandingShell role="COUNTER_MANAGER" contextEndpoint="/counter/context" />
+                  </RequireStaffRole>
+                }
+              />
+              <Route
                 path="/establishments"
                 element={
                   <RequireDinerAuth>
