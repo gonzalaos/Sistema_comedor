@@ -221,23 +221,23 @@ verify manual URL navigation to `/admin` or `/counter` redirects back to
 
 ### Backend TDD (`US2`)
 
-- [ ] T031 [US2] Expand `StaffRbacIntegrationTest` to cover
+- [X] T031 [US2] Expand `StaffRbacIntegrationTest` to cover
   `GET /api/v1/kitchen/context` (`200` for `CHEF`, `403` for `ADMIN`,
   `COUNTER_MANAGER`, and `DINER`) per `contracts/api-v1.md` in
   <!-- markdownlint-disable-next-line MD013 -->
   `backend/src/test/java/com/comedor/auth/controller/StaffRbacIntegrationTest.java`
-- [ ] T032 [US2] Add `GET /api/v1/kitchen/context` endpoint to
+- [X] T032 [US2] Add `GET /api/v1/kitchen/context` endpoint to
   `StaffContextController` satisfying `T031` in
   <!-- markdownlint-disable-next-line MD013 -->
   `backend/src/main/java/com/comedor/auth/controller/StaffContextController.java`
 
 ### Frontend TDD (`US2`)
 
-- [ ] T033 [US2] Expand `StaffLandingShell.test.tsx` and `StaffLoginPage.test.tsx`
+- [X] T033 [US2] Expand `StaffLandingShell.test.tsx` and `StaffLoginPage.test.tsx`
   to cover `CHEF` login redirect to `/kitchen`, `"Chef"` role label, kitchen
   placeholder, and `CHEF` cross-role redirection from `/admin` and `/counter`
   back to `/kitchen` in `frontend/src/staff/StaffLandingShell.test.tsx`
-- [ ] T034 [US2] Update `frontend/src/App.tsx` to wire `/kitchen`
+- [X] T034 [US2] Update `frontend/src/App.tsx` to wire `/kitchen`
   (`RequireStaffRole` for `CHEF`)
 
 **Checkpoint**: User Stories 1 and 2 (`ADMIN` + `CHEF`) are complete and
