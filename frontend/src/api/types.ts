@@ -1,4 +1,5 @@
 export type UserRole = 'DINER' | 'CHEF' | 'COUNTER_MANAGER' | 'ADMIN';
+export type StaffRole = 'CHEF' | 'COUNTER_MANAGER' | 'ADMIN';
 
 export interface EstablishmentSummary {
   id: string;
@@ -9,16 +10,32 @@ export interface EstablishmentSummary {
 export interface DinerProfile {
   id: string;
   email: string;
-  role: UserRole;
+  role: 'DINER' | UserRole;
   activeEstablishment: EstablishmentSummary | null;
   staleEstablishmentCleared: boolean;
 }
+
+export interface StaffProfile {
+  id: string;
+  email: string;
+  role: StaffRole;
+  establishment: EstablishmentSummary;
+}
+
+export type AuthUserProfile = DinerProfile | StaffProfile;
 
 export interface AuthResponse {
   accessToken: string;
   tokenType: string;
   expiresAt: string;
   diner: DinerProfile;
+}
+
+export interface StaffAuthResponse {
+  accessToken: string;
+  tokenType: string;
+  expiresAt: string;
+  staff: StaffProfile;
 }
 
 export interface ApiErrorPayload {
