@@ -301,7 +301,7 @@ cross-portal navigation between `/login` and `/staff/login`.
 
 ### Backend TDD (`US4`)
 
-- [ ] T039 [US4] Expand `StaffRbacIntegrationTest` to verify reload
+- [X] T039 [US4] Expand `StaffRbacIntegrationTest` to verify reload
   persistence via `GET /api/v1/staff/me`, mid-session `User.active = false` ->
   `401`, and mid-session `Establishment.enabled = false` -> `401` on `/staff/me`
   and `/{admin|kitchen|counter}/context` in
@@ -310,19 +310,19 @@ cross-portal navigation between `/login` and `/staff/login`.
 
 ### Frontend TDD (`US4`)
 
-- [ ] T040 [US4] Update `LoginPage.test.tsx` to verify the subtle navigation
+- [X] T040 [US4] Update `LoginPage.test.tsx` to verify the subtle navigation
   link to `/staff/login` clears any active form error state when switching
   portals in `frontend/src/auth/LoginPage.test.tsx`
-- [ ] T041 [US4] Add subtle navigation link to `/staff/login` (`"¿Eres personal
+- [X] T041 [US4] Add subtle navigation link to `/staff/login` (`"¿Eres personal
   del comedor? Ingresá aquí"`) in `frontend/src/auth/LoginPage.tsx` satisfying
   `T040`
-- [ ] T042 [US4] Expand `RouteGuards.test.tsx` and `StaffLandingShell.test.tsx`
+- [X] T042 [US4] Expand `RouteGuards.test.tsx` and `StaffLandingShell.test.tsx`
   to verify mid-session `401` revocation redirects from `/admin`/`/kitchen`/
   `/counter` to `/staff/login` with `"Tu sesión expiró. Inicia sesión
   nuevamente."`, explicit `"Cerrar sesión"` redirects to `/staff/login`, and `*`
   fallback routes authenticated Staff and Diners without loops in
   `frontend/src/routes/RouteGuards.test.tsx`
-- [ ] T043 [US4] Update `frontend/src/App.tsx` fallback `*` route handling if
+- [X] T043 [US4] Update `frontend/src/App.tsx` fallback `*` route handling if
   needed to satisfy `T042`
 
 **Checkpoint**: All 4 User Stories (`US1`–`US4`) are complete and verified.
