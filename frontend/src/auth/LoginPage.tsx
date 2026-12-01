@@ -112,7 +112,7 @@ export const LoginPage: React.FC = () => {
             </p>
           </div>
 
-          {expiredNotice && <AlertBanner variant="info" message={expiredNotice} />}
+          {expiredNotice && <AlertBanner variant="warning" message={expiredNotice} />}
 
           {generalError && <AlertBanner variant="error" message={generalError} />}
 

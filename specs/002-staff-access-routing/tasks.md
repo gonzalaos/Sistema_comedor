@@ -335,19 +335,19 @@ cross-portal navigation between `/login` and `/staff/login`.
 code formatting conventions, automated test suites, and `quickstart.md` E2E
 validation.
 
-- [ ] T044 Audit `frontend/src/` against
+- [X] T044 Audit `frontend/src/` against
   `.agents/skills/design-taste-frontend-v1/SKILL.md` Section 10 pre-flight
   checklist, `checklists/review.md`, and Constitution Principle VI (zero emojis,
   zero perpetual animations on Staff operational views, `Outfit` + `Plus Jakarta
   Sans`, `min-h-[100dvh]`, Spanish copy)
-- [ ] T045 Audit comment and formatting conventions across `backend/` and
+- [X] T045 Audit comment and formatting conventions across `backend/` and
   `frontend/` (`//` single-line English comments only in Java/TS without
   `/* */` or `/** */`, `--` in SQL, no CSS comments, 4-space Java / 2-space
   TS/TSX/CSS)
-- [ ] T046 Run full backend suite (`./mvnw -B test` inside `backend/`) and full
+- [X] T046 Run full backend suite (`./mvnw -B test` inside `backend/`) and full
   frontend suite + build (`npm test -- --run && npm run build` inside
   `frontend/`)
-- [ ] T047 Execute end-to-end validation scenarios against Docker Compose
+- [X] T047 Execute end-to-end validation scenarios against Docker Compose
   (`docker compose up -d`, `dev` backend + Vite frontend) per
   `specs/002-staff-access-routing/quickstart.md`
 
