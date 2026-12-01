@@ -23,18 +23,26 @@ public class JwtService {
     }
 
     public String generateToken(UUID userId, String email, UserRole role) {
+        return generateToken(userId, email, role, null);
+    }
+
+    public String generateToken(UUID userId, String email, UserRole role, UUID establishmentId) {
         long nowMillis = System.currentTimeMillis();
         Date now = new Date(nowMillis);
         Date expiry = new Date(nowMillis + (jwtProperties.getExpirationSeconds() * 1000L));
 
-        return Jwts.builder()
+        var builder = Jwts.builder()
                 .subject(userId.toString())
                 .claim("email", email)
                 .claim("role", role.name())
                 .issuedAt(now)
-                .expiration(expiry)
-                .signWith(key)
-                .compact();
+                .expiration(expiry);
+
+        if (establishmentId != null) {
+            builder.claim("establishmentId", establishmentId.toString());
+        }
+
+        return builder.signWith(key).compact();
     }
 
     public boolean isTokenValid(String token) {
@@ -59,6 +67,12 @@ public class JwtService {
     public UserRole extractRole(String token) {
         Claims claims = extractAllClaims(token);
         return UserRole.valueOf(claims.get("role", String.class));
+    }
+
+    public UUID extractEstablishmentId(String token) {
+        Claims claims = extractAllClaims(token);
+        String raw = claims.get("establishmentId", String.class);
+        return raw != null ? UUID.fromString(raw) : null;
     }
 
     public Date extractExpiration(String token) {

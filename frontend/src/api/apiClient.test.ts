@@ -87,6 +87,33 @@ describe('apiClient', () => {
     expect(onUnauthorized).not.toHaveBeenCalled();
   });
 
+  it('does not trigger unauthorizedHandler on public staff login 401', async () => {
+    const onUnauthorized = vi.fn();
+    setUnauthorizedHandler(onUnauthorized);
+
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 401,
+      json: async () => ({
+        code: 'UNAUTHORIZED',
+        message: 'Credenciales inválidas.',
+        timestamp: '2026-12-01T17:00:00Z',
+      }),
+    });
+
+    await expect(
+      apiClient.post('/staff/auth/login', {
+        email: 'diner@mail.com',
+        password: 'Password123',
+      })
+    ).rejects.toMatchObject({
+      status: 401,
+      message: 'Credenciales inválidas.',
+    });
+
+    expect(onUnauthorized).not.toHaveBeenCalled();
+  });
+
   it('falls back to default Spanish error on network/parse failure', async () => {
     global.fetch = vi.fn().mockRejectedValue(new Error('Network failure'));
 

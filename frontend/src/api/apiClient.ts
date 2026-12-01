@@ -24,7 +24,11 @@ export function setUnauthorizedHandler(handler: UnauthorizedHandler | null): voi
 }
 
 const BASE_URL = '/api/v1';
-const PUBLIC_AUTH_ENDPOINTS = new Set(['/diner/auth/login', '/diner/auth/register']);
+const PUBLIC_AUTH_ENDPOINTS = new Set([
+  '/diner/auth/login',
+  '/diner/auth/register',
+  '/staff/auth/login',
+]);
 
 function isPublicAuthEndpoint(endpoint: string): boolean {
   const normalized = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;

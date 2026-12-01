@@ -5,9 +5,16 @@ import { AuthProvider } from './auth/AuthContext';
 import { AppLayout } from './components/AppLayout';
 import { RegisterPage } from './auth/RegisterPage';
 import { LoginPage } from './auth/LoginPage';
+import { StaffLoginPage } from './auth/StaffLoginPage';
 import { EstablishmentSelectPage } from './establishments/EstablishmentSelectPage';
 import { DinerHomePage } from './establishments/DinerHomePage';
-import { PublicOnlyRoute, RequireDinerAuth, RequireEstablishment } from './routes/RouteGuards';
+import { StaffLandingShell } from './staff/StaffLandingShell';
+import {
+  PublicOnlyRoute,
+  RequireDinerAuth,
+  RequireEstablishment,
+  RequireStaffRole,
+} from './routes/RouteGuards';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -39,6 +46,38 @@ export const App: React.FC = () => {
                   <PublicOnlyRoute>
                     <LoginPage />
                   </PublicOnlyRoute>
+                }
+              />
+              <Route
+                path="/staff/login"
+                element={
+                  <PublicOnlyRoute>
+                    <StaffLoginPage />
+                  </PublicOnlyRoute>
+                }
+              />
+              <Route
+                path="/admin"
+                element={
+                  <RequireStaffRole allowedRole="ADMIN">
+                    <StaffLandingShell role="ADMIN" contextEndpoint="/admin/context" />
+                  </RequireStaffRole>
+                }
+              />
+              <Route
+                path="/kitchen"
+                element={
+                  <RequireStaffRole allowedRole="CHEF">
+                    <StaffLandingShell role="CHEF" contextEndpoint="/kitchen/context" />
+                  </RequireStaffRole>
+                }
+              />
+              <Route
+                path="/counter"
+                element={
+                  <RequireStaffRole allowedRole="COUNTER_MANAGER">
+                    <StaffLandingShell role="COUNTER_MANAGER" contextEndpoint="/counter/context" />
+                  </RequireStaffRole>
                 }
               />
               <Route

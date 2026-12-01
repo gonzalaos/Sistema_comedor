@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import React from 'react';
-import { AuthProvider, useAuth } from './AuthContext';
+import { AuthProvider, useAuth, getHomeRouteForUser } from './AuthContext';
+import { StaffProfile, DinerProfile } from '../api/types';
 
 describe('AuthContext', () => {
   beforeEach(() => {
@@ -70,5 +71,37 @@ describe('AuthContext', () => {
     });
 
     expect(result.current.staleNotice).toBe('El establecimiento seleccionado ya no está disponible.');
+  });
+
+  it('hydrates staff profile in sessionUser and maps role home routes', async () => {
+    const staffProfile: StaffProfile = {
+      id: 'staff-1',
+      email: 'chef.dev@comedor.local',
+      role: 'CHEF',
+      establishment: { id: 'est-1', name: 'Comedor Central', open: true },
+    };
+
+    const { result } = renderHook(() => useAuth(), { wrapper });
+
+    act(() => {
+      result.current.login('staff-jwt', staffProfile);
+    });
+
+    expect(result.current.isAuthenticated).toBe(true);
+    expect(result.current.sessionUser).toEqual(staffProfile);
+    expect(result.current.diner).toBeNull();
+    expect(getHomeRouteForUser(staffProfile)).toBe('/kitchen');
+    expect(getHomeRouteForUser({ ...staffProfile, role: 'ADMIN' })).toBe('/admin');
+    expect(getHomeRouteForUser({ ...staffProfile, role: 'COUNTER_MANAGER' })).toBe('/counter');
+
+    const dinerWithVenue: DinerProfile = {
+      id: 'diner-1',
+      email: 'diner@mail.com',
+      role: 'DINER',
+      activeEstablishment: { id: 'est-1', name: 'Comedor Central', open: true },
+      staleEstablishmentCleared: false,
+    };
+    expect(getHomeRouteForUser(dinerWithVenue)).toBe('/');
+    expect(getHomeRouteForUser({ ...dinerWithVenue, activeEstablishment: null })).toBe('/establishments');
   });
 });

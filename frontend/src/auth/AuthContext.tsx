@@ -1,8 +1,31 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { DinerProfile, EstablishmentSummary } from '../api/types';
+import { AuthUserProfile, DinerProfile, EstablishmentSummary } from '../api/types';
 import { setUnauthorizedHandler } from '../api/apiClient';
 
+export function isDinerProfile(user: AuthUserProfile | null): user is DinerProfile {
+  return user !== null && user.role === 'DINER';
+}
+
+export function getHomeRouteForUser(user: AuthUserProfile | null): string {
+  if (!user) {
+    return '/login';
+  }
+  switch (user.role) {
+    case 'ADMIN':
+      return '/admin';
+    case 'CHEF':
+      return '/kitchen';
+    case 'COUNTER_MANAGER':
+      return '/counter';
+    case 'DINER':
+      return (user as DinerProfile).activeEstablishment ? '/' : '/establishments';
+    default:
+      return '/login';
+  }
+}
+
 interface AuthContextType {
+  sessionUser: AuthUserProfile | null;
   diner: DinerProfile | null;
   activeEstablishment: EstablishmentSummary | null;
   token: string | null;
@@ -10,7 +33,7 @@ interface AuthContextType {
   isLoading: boolean;
   staleNotice: string | null;
   expiredNotice: string | null;
-  login: (token: string, profile: DinerProfile) => void;
+  login: (token: string, profile: AuthUserProfile) => void;
   logout: () => void;
   clearStaleNotice: () => void;
   clearExpiredNotice: () => void;
@@ -20,11 +43,11 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{
-  initialProfile?: DinerProfile | null;
+  initialProfile?: AuthUserProfile | null;
   children: React.ReactNode;
 }> = ({ initialProfile = null, children }) => {
   const [token, setToken] = useState<string | null>(() => localStorage.getItem('auth_token'));
-  const [diner, setDiner] = useState<DinerProfile | null>(() => {
+  const [sessionUser, setSessionUser] = useState<AuthUserProfile | null>(() => {
     if (initialProfile) return initialProfile;
     const stored = localStorage.getItem('auth_profile');
     if (stored) {
@@ -36,12 +59,15 @@ export const AuthProvider: React.FC<{
     }
     return null;
   });
-  const [activeEstablishment, setActiveEstablishmentState] = useState<EstablishmentSummary | null>(
-    () => diner?.activeEstablishment || null
-  );
+  const [activeEstablishment, setActiveEstablishmentState] = useState<EstablishmentSummary | null>(() => {
+    if (!sessionUser) return null;
+    return isDinerProfile(sessionUser) ? sessionUser.activeEstablishment : sessionUser.establishment;
+  });
   const [isLoading] = useState<boolean>(false);
-  const [staleNotice, setStaleNotice] = useState<string | null>(
-    () => (diner?.staleEstablishmentCleared ? 'El establecimiento seleccionado ya no está disponible.' : null)
+  const [staleNotice, setStaleNotice] = useState<string | null>(() =>
+    isDinerProfile(sessionUser) && sessionUser.staleEstablishmentCleared
+      ? 'El establecimiento seleccionado ya no está disponible.'
+      : null
   );
   const [expiredNotice, setExpiredNotice] = useState<string | null>(null);
 
@@ -49,18 +75,23 @@ export const AuthProvider: React.FC<{
     localStorage.removeItem('auth_token');
     localStorage.removeItem('auth_profile');
     setToken(null);
-    setDiner(null);
+    setSessionUser(null);
     setActiveEstablishmentState(null);
   }, []);
 
-  const login = useCallback((newToken: string, profile: DinerProfile) => {
+  const login = useCallback((newToken: string, profile: AuthUserProfile) => {
     localStorage.setItem('auth_token', newToken);
     localStorage.setItem('auth_profile', JSON.stringify(profile));
     setToken(newToken);
-    setDiner(profile);
-    setActiveEstablishmentState(profile.activeEstablishment);
-    if (profile.staleEstablishmentCleared) {
-      setStaleNotice('El establecimiento seleccionado ya no está disponible.');
+    setSessionUser(profile);
+    if (isDinerProfile(profile)) {
+      setActiveEstablishmentState(profile.activeEstablishment);
+      if (profile.staleEstablishmentCleared) {
+        setStaleNotice('El establecimiento seleccionado ya no está disponible.');
+      }
+    } else {
+      setActiveEstablishmentState(profile.establishment);
+      setStaleNotice(null);
     }
   }, []);
 
@@ -77,9 +108,9 @@ export const AuthProvider: React.FC<{
 
   const clearStaleNotice = useCallback(() => {
     setStaleNotice(null);
-    setDiner((prev) => {
-      if (!prev) return null;
-      const updated = { ...prev, staleEstablishmentCleared: false };
+    setSessionUser((prev) => {
+      if (!prev || !isDinerProfile(prev)) return prev;
+      const updated: DinerProfile = { ...prev, staleEstablishmentCleared: false };
       localStorage.setItem('auth_profile', JSON.stringify(updated));
       return updated;
     });
@@ -91,19 +122,22 @@ export const AuthProvider: React.FC<{
 
   const setActiveEstablishment = useCallback((establishment: EstablishmentSummary | null) => {
     setActiveEstablishmentState(establishment);
-    setDiner((prev) => {
-      if (!prev) return null;
-      const updated = { ...prev, activeEstablishment: establishment };
+    setSessionUser((prev) => {
+      if (!prev || !isDinerProfile(prev)) return prev;
+      const updated: DinerProfile = { ...prev, activeEstablishment: establishment };
       localStorage.setItem('auth_profile', JSON.stringify(updated));
       return updated;
     });
   }, []);
 
+  const diner = isDinerProfile(sessionUser) ? sessionUser : null;
+
   const value: AuthContextType = {
+    sessionUser,
     diner,
     activeEstablishment,
     token,
-    isAuthenticated: Boolean(token && diner),
+    isAuthenticated: Boolean(token && sessionUser),
     isLoading,
     staleNotice,
     expiredNotice,

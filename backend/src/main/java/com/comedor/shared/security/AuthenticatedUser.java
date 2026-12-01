@@ -11,8 +11,13 @@ import org.springframework.security.core.userdetails.UserDetails;
 public record AuthenticatedUser(
         UUID userId,
         String email,
-        UserRole role
+        UserRole role,
+        UUID establishmentId
 ) implements UserDetails {
+
+    public AuthenticatedUser(UUID userId, String email, UserRole role) {
+        this(userId, email, role, null);
+    }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

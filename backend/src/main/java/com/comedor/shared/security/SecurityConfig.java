@@ -48,8 +48,16 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/v1/diner/auth/register", "/api/v1/diner/auth/login").permitAll()
+                        .requestMatchers(
+                                "/api/v1/diner/auth/register",
+                                "/api/v1/diner/auth/login",
+                                "/api/v1/staff/auth/login"
+                        ).permitAll()
                         .requestMatchers("/api/v1/diner/**", "/api/v1/establishments/**").hasRole("DINER")
+                        .requestMatchers("/api/v1/staff/**").hasAnyRole("ADMIN", "CHEF", "COUNTER_MANAGER")
+                        .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/api/v1/kitchen/**").hasRole("CHEF")
+                        .requestMatchers("/api/v1/counter/**").hasRole("COUNTER_MANAGER")
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(exceptions -> exceptions

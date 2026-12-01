@@ -34,29 +34,32 @@ public class DevSeedInitializer implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
-        seedEstablishment("Comedor Central", true, true);
+        Establishment central = seedEstablishment("Comedor Central", true, true);
         seedEstablishment("Comedor Norte", true, false);
         seedEstablishment("Comedor Unión", true, true);
         seedEstablishment("Comedor Suspendido", false, true);
 
-        seedDevStaffUser("chef.dev@comedor.local", "DevPass2026", UserRole.CHEF);
+        seedDevStaffUser("admin.dev@comedor.local", "DevPass2026", UserRole.ADMIN, central.getId());
+        seedDevStaffUser("chef.dev@comedor.local", "DevPass2026", UserRole.CHEF, central.getId());
+        seedDevStaffUser("counter.dev@comedor.local", "DevPass2026", UserRole.COUNTER_MANAGER, central.getId());
     }
 
-    private void seedEstablishment(String name, boolean enabled, boolean open) {
+    private Establishment seedEstablishment(String name, boolean enabled, boolean open) {
         String normalized = TextNormalizer.normalizeForSearch(name);
-        boolean exists = establishmentRepository.findAll().stream()
-                .anyMatch(e -> e.getNormalizedName().equalsIgnoreCase(normalized));
-
-        if (!exists) {
-            Establishment establishment = new Establishment(UUID.randomUUID(), name, normalized, enabled, open);
-            establishmentRepository.save(establishment);
-        }
+        return establishmentRepository.findAll().stream()
+                .filter(e -> e.getNormalizedName().equalsIgnoreCase(normalized))
+                .findFirst()
+                .orElseGet(() -> {
+                    Establishment establishment = new Establishment(UUID.randomUUID(), name, normalized, enabled, open);
+                    return establishmentRepository.save(establishment);
+                });
     }
 
-    private void seedDevStaffUser(String email, String rawPassword, UserRole role) {
+    private void seedDevStaffUser(String email, String rawPassword, UserRole role, UUID establishmentId) {
         String normalizedEmail = TextNormalizer.normalizeEmail(email);
         if (!userRepository.existsByEmail(normalizedEmail)) {
             User user = new User(UUID.randomUUID(), normalizedEmail, passwordEncoder.encode(rawPassword), role);
+            user.setEstablishmentId(establishmentId);
             userRepository.save(user);
         }
     }

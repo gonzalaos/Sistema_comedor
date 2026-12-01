@@ -287,7 +287,7 @@ export const EstablishmentSelectPage: React.FC = () => {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-100">
+              <tbody>
                 {filteredEstablishments.map((est) => {
                   const isCurrent = activeEstablishment?.id === est.id;
                   const isSelectingThis =
@@ -297,7 +297,7 @@ export const EstablishmentSelectPage: React.FC = () => {
                     <tr
                       key={est.id}
                       onClick={() => handleSelectRow(est.id)}
-                      className={`group transition-colors hover:bg-[#FAF9F6] active:bg-amber-50/40 ${
+                      className={`group border-b border-stone-100 last:border-b-0 transition-colors hover:bg-[#FAF9F6] active:bg-amber-50/40 ${
                         isBusy ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
                       }`}
                     >

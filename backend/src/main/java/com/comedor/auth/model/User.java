@@ -39,6 +39,9 @@ public class User {
     @Column(name = "active_establishment_id")
     private UUID activeEstablishmentId;
 
+    @Column(name = "establishment_id")
+    private UUID establishmentId;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -129,6 +132,14 @@ public class User {
 
     public void setActiveEstablishmentId(UUID activeEstablishmentId) {
         this.activeEstablishmentId = activeEstablishmentId;
+    }
+
+    public UUID getEstablishmentId() {
+        return establishmentId;
+    }
+
+    public void setEstablishmentId(UUID establishmentId) {
+        this.establishmentId = establishmentId;
     }
 
     public Instant getCreatedAt() {
