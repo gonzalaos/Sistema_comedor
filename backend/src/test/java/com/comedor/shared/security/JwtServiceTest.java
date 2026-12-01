@@ -35,7 +35,21 @@ class JwtServiceTest {
         assertThat(jwtService.extractUserId(token)).isEqualTo(userId);
         assertThat(jwtService.extractEmail(token)).isEqualTo(email);
         assertThat(jwtService.extractRole(token)).isEqualTo(role);
+        assertThat(jwtService.extractEstablishmentId(token)).isNull();
         assertThat(jwtService.isTokenValid(token)).isTrue();
+    }
+
+    @Test
+    @DisplayName("Generates staff token and correctly extracts establishmentId claim")
+    void testGenerateAndExtractStaffEstablishmentClaim() {
+        UUID userId = UUID.randomUUID();
+        UUID establishmentId = UUID.randomUUID();
+
+        String token = jwtService.generateToken(userId, "chef.dev@comedor.local", UserRole.CHEF, establishmentId);
+
+        assertThat(jwtService.extractUserId(token)).isEqualTo(userId);
+        assertThat(jwtService.extractRole(token)).isEqualTo(UserRole.CHEF);
+        assertThat(jwtService.extractEstablishmentId(token)).isEqualTo(establishmentId);
     }
 
     @Test
