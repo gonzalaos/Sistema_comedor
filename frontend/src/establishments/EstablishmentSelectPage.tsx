@@ -1,8 +1,16 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { MagnifyingGlass, XCircle, ArrowRight, WarningCircle, Storefront, ArrowClockwise } from '@phosphor-icons/react';
-import { apiClient } from '../api/apiClient';
+import {
+  MagnifyingGlass,
+  XCircle,
+  ArrowRight,
+  WarningCircle,
+  Storefront,
+  ArrowClockwise,
+  SignOut,
+} from '@phosphor-icons/react';
+import { apiClient, ApiError } from '../api/apiClient';
 import { EstablishmentSummary } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import { normalizeForSearch } from './normalizeText';
@@ -10,8 +18,16 @@ import { normalizeForSearch } from './normalizeText';
 export const EstablishmentSelectPage: React.FC = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { setActiveEstablishment, staleNotice, clearStaleNotice } = useAuth();
+  const {
+    isAuthenticated,
+    activeEstablishment,
+    setActiveEstablishment,
+    logout,
+    staleNotice,
+    clearStaleNotice,
+  } = useAuth();
 
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -23,18 +39,23 @@ export const EstablishmentSelectPage: React.FC = () => {
   } = useQuery<EstablishmentSummary[]>({
     queryKey: ['establishments'],
     queryFn: () => apiClient.get<EstablishmentSummary[]>('/establishments'),
+    enabled: isAuthenticated,
   });
 
   const selectMutation = useMutation({
     mutationFn: (establishmentId: string) =>
       apiClient.put<EstablishmentSummary>('/diner/active-establishment', { establishmentId }),
+    onMutate: () => {
+      setErrorMessage(null);
+    },
     onSuccess: (updatedVenue) => {
       clearStaleNotice();
       setActiveEstablishment(updatedVenue);
       navigate('/');
     },
-    onError: (err: any) => {
-      if (err?.code === 'ESTABLISHMENT_UNAVAILABLE') {
+    onError: (err: unknown) => {
+      const apiErr = err as ApiError;
+      if (apiErr?.code === 'ESTABLISHMENT_UNAVAILABLE') {
         setErrorMessage('El establecimiento seleccionado ya no está disponible.');
         queryClient.invalidateQueries({ queryKey: ['establishments'] });
       } else {
@@ -42,6 +63,29 @@ export const EstablishmentSelectPage: React.FC = () => {
       }
     },
   });
+
+  const logoutMutation = useMutation({
+    mutationFn: () => apiClient.delete('/diner/active-establishment'),
+    onMutate: () => {
+      setErrorMessage(null);
+    },
+    onSuccess: () => {
+      logout();
+      queryClient.clear();
+      navigate('/login');
+    },
+    onError: (err: unknown) => {
+      const apiErr = err as ApiError;
+      if (apiErr?.status === 401) {
+        queryClient.clear();
+        navigate('/login');
+        return;
+      }
+      setErrorMessage('No pudimos completar la solicitud. Intenta nuevamente.');
+    },
+  });
+
+  const isBusy = selectMutation.isPending || logoutMutation.isPending;
 
   const filteredEstablishments = useMemo(() => {
     if (!searchQuery.trim()) return establishments;
@@ -51,20 +95,42 @@ export const EstablishmentSelectPage: React.FC = () => {
     );
   }, [establishments, searchQuery]);
 
+  const handleClearSearch = () => {
+    setSearchQuery('');
+    searchInputRef.current?.focus();
+  };
+
+  const handleSelectRow = (establishmentId: string) => {
+    if (isBusy) return;
+    selectMutation.mutate(establishmentId);
+  };
+
   return (
     <div className="min-h-[100dvh] bg-[#FAF9F6] text-[#18181B] py-10 px-4 sm:px-6 lg:px-8 selection:bg-[#B45309]/20 selection:text-[#B45309]">
       <div className="max-w-4xl mx-auto space-y-8">
-        <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-600/20 text-xs uppercase tracking-widest text-[#B45309] font-semibold mb-3">
-            <Storefront size={16} weight="bold" />
-            <span>Selección de Comedor</span>
+        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+          <div>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-600/20 text-xs uppercase tracking-widest text-[#B45309] font-semibold mb-3">
+              <Storefront size={16} weight="bold" />
+              <span>Selección de Comedor</span>
+            </div>
+            <h1 className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-stone-900">
+              Selecciona tu establecimiento
+            </h1>
+            <p className="mt-2 text-stone-600 text-sm sm:text-base font-sans">
+              Elige el comedor donde realizarás tus consumos. Puedes cambiar de establecimiento en cualquier momento.
+            </p>
           </div>
-          <h1 className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-stone-900">
-            Selecciona tu establecimiento
-          </h1>
-          <p className="mt-2 text-stone-600 text-sm sm:text-base font-sans">
-            Elige el comedor donde realizarás tus consumos. Puedes cambiar de establecimiento en cualquier momento.
-          </p>
+
+          <button
+            type="button"
+            disabled={isBusy}
+            onClick={() => logoutMutation.mutate()}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-stone-100 border border-stone-200/80 text-stone-700 text-xs font-semibold shadow-sm transition active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer self-start shrink-0"
+          >
+            <SignOut size={15} weight="bold" />
+            <span>{logoutMutation.isPending ? 'Cerrando sesión...' : 'Cerrar sesión'}</span>
+          </button>
         </div>
 
         {staleNotice && (
@@ -103,6 +169,7 @@ export const EstablishmentSelectPage: React.FC = () => {
             className="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400"
           />
           <input
+            ref={searchInputRef}
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -112,9 +179,9 @@ export const EstablishmentSelectPage: React.FC = () => {
           {searchQuery && (
             <button
               type="button"
-              onClick={() => setSearchQuery('')}
+              onClick={handleClearSearch}
               aria-label="Limpiar búsqueda"
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 p-1 rounded-lg"
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 p-1 rounded-lg cursor-pointer"
             >
               <XCircle size={18} weight="fill" />
             </button>
@@ -122,13 +189,40 @@ export const EstablishmentSelectPage: React.FC = () => {
         </div>
 
         {isLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {[1, 2, 3, 4].map((i) => (
-              <div
-                key={i}
-                className="h-28 rounded-[2rem] bg-stone-200/60 animate-pulse border border-stone-200"
-              />
-            ))}
+          <div className="overflow-hidden rounded-[2rem] bg-white border border-stone-200/80 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)]">
+            <table className="w-full border-collapse text-left">
+              <thead>
+                <tr className="border-b border-stone-200/80 bg-[#FAF9F6]/60">
+                  <th
+                    scope="col"
+                    className="py-4 px-6 text-xs font-semibold uppercase tracking-wider text-stone-500"
+                  >
+                    Establecimiento
+                  </th>
+                  <th
+                    scope="col"
+                    className="py-4 px-6 text-right text-xs font-semibold uppercase tracking-wider text-stone-500"
+                  >
+                    Estado
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-stone-100">
+                {[1, 2, 3, 4].map((row) => (
+                  <tr key={row} data-testid="table-skeleton-row">
+                    <td className="py-5 px-6">
+                      <div className="space-y-2">
+                        <div className="h-4 w-44 rounded-lg bg-stone-200/70 animate-pulse" />
+                        <div className="h-3 w-32 rounded-lg bg-stone-100 animate-pulse" />
+                      </div>
+                    </td>
+                    <td className="py-5 px-6">
+                      <div className="h-6 w-20 rounded-full bg-stone-200/70 animate-pulse ml-auto" />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         ) : isError ? (
           <div className="p-8 text-center rounded-[2rem] bg-white border border-stone-200/80 shadow-sm space-y-4">
@@ -159,62 +253,104 @@ export const EstablishmentSelectPage: React.FC = () => {
             </p>
             <button
               type="button"
-              onClick={() => setSearchQuery('')}
+              onClick={handleClearSearch}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-stone-300 hover:bg-stone-50 text-stone-700 text-sm font-medium transition cursor-pointer active:scale-[0.98]"
             >
               <span>Limpiar búsqueda</span>
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {filteredEstablishments.map((est) => (
-              <div
-                key={est.id}
-                className="group p-6 rounded-[2rem] bg-white border border-stone-200/80 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.04)] hover:shadow-[0_20px_40px_-10px_rgba(0,0,0,0.08)] transition-all flex flex-col justify-between"
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <h2 className="text-lg font-semibold text-stone-900 group-hover:text-[#B45309] transition-colors">
-                      {est.name}
-                    </h2>
-                    <p className="mt-1 text-xs text-stone-500">
-                      {est.open ? 'Servicio disponible actualmente' : 'Horario fuera de servicio'}
-                    </p>
-                  </div>
-                  <span
-                    className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold tracking-wide ${
-                      est.open
-                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/70'
-                        : 'bg-stone-100 text-stone-600 border border-stone-200/70'
-                    }`}
+          <div className="overflow-hidden rounded-[2rem] bg-white border border-stone-200/80 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)]">
+            <table className="w-full border-collapse text-left">
+              <thead>
+                <tr className="border-b border-stone-200/80 bg-[#FAF9F6]/60">
+                  <th
+                    scope="col"
+                    className="py-4 px-6 text-xs font-semibold uppercase tracking-wider text-stone-500"
                   >
-                    <span
-                      className={`w-1.5 h-1.5 rounded-full mr-1.5 ${
-                        est.open ? 'bg-emerald-500 animate-pulse' : 'bg-stone-400'
-                      }`}
-                    />
-                    {est.open ? 'Abierto' : 'Cerrado'}
-                  </span>
-                </div>
+                    Establecimiento
+                  </th>
+                  <th
+                    scope="col"
+                    className="py-4 px-6 text-right text-xs font-semibold uppercase tracking-wider text-stone-500"
+                  >
+                    Estado
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-stone-100">
+                {filteredEstablishments.map((est) => {
+                  const isCurrent = activeEstablishment?.id === est.id;
+                  const isSelectingThis =
+                    selectMutation.isPending && selectMutation.variables === est.id;
 
-                <div className="mt-6 pt-4 border-t border-stone-100 flex items-center justify-end">
-                  <button
-                    type="button"
-                    disabled={selectMutation.isPending}
-                    onClick={() => selectMutation.mutate(est.id)}
-                    aria-label={`Seleccionar ${est.name}`}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#B45309] hover:bg-[#92400e] text-white text-xs font-semibold transition-all shadow-sm active:scale-[0.98] disabled:opacity-50 cursor-pointer"
-                  >
-                    <span>
-                      {selectMutation.isPending && selectMutation.variables === est.id
-                        ? 'Seleccionando...'
-                        : 'Seleccionar'}
-                    </span>
-                    <ArrowRight size={14} weight="bold" />
-                  </button>
-                </div>
-              </div>
-            ))}
+                  return (
+                    <tr
+                      key={est.id}
+                      onClick={() => handleSelectRow(est.id)}
+                      className={`group transition-colors hover:bg-[#FAF9F6] active:bg-amber-50/40 ${
+                        isBusy ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
+                      }`}
+                    >
+                      <td className="py-5 px-6">
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleSelectRow(est.id);
+                          }}
+                          aria-label={`Seleccionar ${est.name}`}
+                          className="w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] focus-visible:ring-offset-2 rounded-xl cursor-pointer disabled:cursor-not-allowed"
+                        >
+                          <div className="flex flex-wrap items-center gap-2.5">
+                            <span className="text-base font-semibold text-stone-900 group-hover:text-[#B45309] transition-colors">
+                              {est.name}
+                            </span>
+                            {isCurrent && (
+                              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wide bg-amber-500/10 text-[#B45309] border border-amber-600/20">
+                                Actual
+                              </span>
+                            )}
+                          </div>
+                          <p className="mt-1 text-xs text-stone-500">
+                            {isSelectingThis
+                              ? 'Seleccionando...'
+                              : est.open
+                              ? 'Servicio disponible actualmente'
+                              : 'Horario fuera de servicio'}
+                          </p>
+                        </button>
+                      </td>
+                      <td className="py-5 px-6 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center justify-end gap-3">
+                          <span
+                            className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold tracking-wide ${
+                              est.open
+                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/70'
+                                : 'bg-stone-100 text-stone-600 border border-stone-200/70'
+                            }`}
+                          >
+                            <span
+                              className={`w-1.5 h-1.5 rounded-full mr-1.5 ${
+                                est.open ? 'bg-emerald-500 animate-pulse' : 'bg-stone-400'
+                              }`}
+                            />
+                            {est.open ? 'Abierto' : 'Cerrado'}
+                          </span>
+                          <ArrowRight
+                            size={16}
+                            weight="bold"
+                            aria-hidden="true"
+                            className="text-stone-300 group-hover:text-[#B45309] group-hover:translate-x-0.5 transition-all"
+                          />
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         )}
       </div>
