@@ -125,6 +125,27 @@ class StaffRbacIntegrationTest {
                 .andExpect(status().isForbidden());
     }
 
+    @Test
+    @DisplayName("Allows COUNTER_MANAGER on /api/v1/counter/context and denies ADMIN, CHEF, and DINER with 403")
+    void testCounterContextRbac() throws Exception {
+        mockMvc.perform(get("/api/v1/counter/context")
+                        .header("Authorization", "Bearer " + counterToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.role").value("COUNTER_MANAGER"));
+
+        mockMvc.perform(get("/api/v1/counter/context")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(get("/api/v1/counter/context")
+                        .header("Authorization", "Bearer " + chefToken))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(get("/api/v1/counter/context")
+                        .header("Authorization", "Bearer " + dinerToken))
+                .andExpect(status().isForbidden());
+    }
+
     private String mockUserAndToken(String email, UserRole role, UUID estId, Establishment central) {
         UUID userId = UUID.randomUUID();
         User user = new User(userId, email, "hashed", role);
