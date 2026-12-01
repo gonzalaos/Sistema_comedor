@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import { MemoryRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from '../auth/AuthContext';
 import { PublicOnlyRoute, RequireDinerAuth, RequireEstablishment, RequireStaffRole } from './RouteGuards';
 
@@ -320,6 +320,40 @@ describe('RouteGuards', () => {
       );
 
       expect(screen.getByText('Panel Mostrador')).toBeInTheDocument();
+    });
+
+    it('routes unknown paths (*) for authenticated Staff to their role home without loops', () => {
+      localStorage.setItem('auth_token', 'staff-jwt');
+      localStorage.setItem(
+        'auth_profile',
+        JSON.stringify({
+          id: 'staff-1',
+          email: 'chef.dev@comedor.local',
+          role: 'CHEF',
+          establishment: { id: 'est-1', name: 'Comedor Central', open: true },
+        })
+      );
+
+      render(
+        <AuthProvider>
+          <MemoryRouter initialEntries={['/ruta-inexistente']}>
+            <Routes>
+              <Route
+                path="/"
+                element={
+                  <RequireDinerAuth>
+                    <div>Home del Comedor</div>
+                  </RequireDinerAuth>
+                }
+              />
+              <Route path="/kitchen" element={<div>Panel Cocina</div>} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </MemoryRouter>
+        </AuthProvider>
+      );
+
+      expect(screen.getByText('Panel Cocina')).toBeInTheDocument();
     });
   });
 });
