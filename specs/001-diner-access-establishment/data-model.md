@@ -100,6 +100,12 @@ Represents any authenticated platform account (`DINER`, `CHEF`,
     persists the update, and returns `activeEstablishment: null` plus
     `staleEstablishmentCleared: true` so the client notifies the diner in
     Spanish and routes to `/establishments`.
+  - **Explicit sign-out from `/establishments` (`FR-017`)**: clicking
+    `"Cerrar sesión"` while on `/establishments` invokes
+    `DELETE /api/v1/diner/active-establishment`, which atomically resets
+    `users.active_establishment_id = NULL` (`204 No Content`, idempotent) so
+    that subsequent sign-ins start without a pre-selected venue. Signing out
+    from `/` leaves `active_establishment_id` intact.
 
 ## Dev Seed Dataset (`@Profile("dev")` only)
 

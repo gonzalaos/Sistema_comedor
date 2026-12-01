@@ -1,2 +1,15 @@
 # Local user story map CSV exports (must never be tracked or committed)
 Documentos/User_Story_Map_*.csv
+
+# Build artifacts and dependencies
+backend/target/
+frontend/node_modules/
+frontend/dist/
+frontend/tsconfig.tsbuildinfo
+
+# Local environment and OS files
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log

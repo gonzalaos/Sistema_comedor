@@ -1,0 +1,71 @@
+package com.comedor.establishment.service;
+
+import com.comedor.auth.model.User;
+import com.comedor.auth.repository.UserRepository;
+import com.comedor.establishment.dto.EstablishmentSummaryDto;
+import com.comedor.establishment.model.Establishment;
+import com.comedor.establishment.repository.EstablishmentRepository;
+import com.comedor.shared.exception.ApiException;
+import com.comedor.shared.text.TextNormalizer;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class EstablishmentService {
+
+    private final EstablishmentRepository establishmentRepository;
+    private final UserRepository userRepository;
+
+    public EstablishmentService(EstablishmentRepository establishmentRepository, UserRepository userRepository) {
+        this.establishmentRepository = establishmentRepository;
+        this.userRepository = userRepository;
+    }
+
+    @Transactional(readOnly = true)
+    public List<EstablishmentSummaryDto> listEstablishments(String query) {
+        List<Establishment> establishments;
+
+        if (query == null || query.trim().isEmpty()) {
+            establishments = establishmentRepository.findByEnabledTrueOrderByNameAsc();
+        } else {
+            String normalizedQuery = TextNormalizer.normalizeForSearch(query.trim());
+            establishments = establishmentRepository.searchEnabledByNormalizedName(normalizedQuery);
+        }
+
+        return establishments.stream()
+                .map(e -> new EstablishmentSummaryDto(e.getId(), e.getName(), e.isOpen()))
+                .toList();
+    }
+
+    @Transactional
+    public EstablishmentSummaryDto selectEstablishment(UUID userId, UUID establishmentId) {
+        if (establishmentId == null) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "Por favor revisa los datos ingresados.",
+                    Map.of("establishmentId", "El identificador del establecimiento es obligatorio."));
+        }
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", "Credenciales inválidas."));
+
+        Establishment venue = establishmentRepository.findByIdAndEnabledTrue(establishmentId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "ESTABLISHMENT_UNAVAILABLE", "El establecimiento seleccionado no está disponible."));
+
+        user.setActiveEstablishmentId(venue.getId());
+        userRepository.save(user);
+
+        return new EstablishmentSummaryDto(venue.getId(), venue.getName(), venue.isOpen());
+    }
+
+    @Transactional
+    public void clearActiveEstablishment(UUID userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", "Credenciales inválidas."));
+
+        user.setActiveEstablishmentId(null);
+        userRepository.save(user);
+    }
+}

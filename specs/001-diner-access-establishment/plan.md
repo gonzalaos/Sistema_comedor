@@ -1,6 +1,6 @@
 # Implementation Plan: Diner Access and Establishment Selection
 
-**Branch**: `001-diner-access-establishment` | **Date**: 2026-11-29
+**Branch**: `spec-001-diner-access-establishment` | **Date**: 2026-11-29
 **Spec**: [spec.md](./spec.md)
 
 **Input**: Feature specification from
@@ -73,7 +73,7 @@ selection, switching, and deactivated-venue recovery
 | **IV. Transactional Integrity & Soft Lifecycle** | PASS | Global normalized email uniqueness constraint; `users.active`/`deleted_at` and `establishments.enabled` columns included; stale deactivated venue cleared atomically |
 | **V. Real-Time & Fault Resilience** | N/A (Deferred to Sprints 4–5) | No WebSocket/STOMP or receipt emails in `001`; Mailpit provisioned in `docker-compose.yml` for upcoming sprints |
 | **VI. Frontend Design Governance** | PASS | Applies `design-taste-frontend-v1` adapted to Vite SPA (no Next.js/RSC); warm editorial Diner Portal theme (`Outfit`, `#FAF9F6`, `#B45309`, `@phosphor-icons/react`, zero emojis) |
-| **VII. Incremental Pedagogical Workflow** | PASS (Enforced at Task/Impl Phase) | Downstream `/speckit-tasks` and implementation MUST enforce 1 file per turn (Test turn -> pause; Impl turn -> pause), 3-point Spanish explanation, and `"Entendido, continuemos"` gate |
+| **VII. Autonomous Milestone Workflow** | PASS (Enforced at Task/Impl Phase) | Implementation executes TDD tasks sequentially across vertical slices/phases with atomic commits, pausing for confirmation and consolidated reporting at phase/story milestones |
 | **Language & Code Style** | PASS | English code/SQL/tests/docs + `//` (Java/TS) / `--` (SQL) single-line comments; Spanish UI copy and API error messages; Flyway SQL migrations (`ddl-auto=validate`) |
 
 <!-- markdownlint-enable MD013 -->
@@ -175,8 +175,9 @@ shared UI primitives).
   (`POST /api/v1/diner/auth/register`), sign-in
   (`POST /api/v1/diner/auth/login`), and current session inspection
   (`GET /api/v1/diner/me`); `establishment` handles listing/search
-  (`GET /api/v1/establishments`) and selection
-  (`PUT /api/v1/diner/active-establishment`). Default JWT TTL is `24 hours`
+  (`GET /api/v1/establishments`), selection
+  (`PUT /api/v1/diner/active-establishment`), and clearing
+  (`DELETE /api/v1/diner/active-establishment`). Default JWT TTL is `24 hours`
   (`86400s`, configurable via `application.yml`). Email normalization,
   concurrent `uk_users_email` collision mapping (`409 EMAIL_ALREADY_EXISTS`),
   BCrypt 72-byte password cap, uniform `401` rejection for Staff/inactive
@@ -184,9 +185,13 @@ shared UI primitives).
 - **Frontend SPA & Visual Governance**: Detailed in
   [contracts/frontend-routes.md](./contracts/frontend-routes.md). Enforces
   `design-taste-frontend-v1` (Diner Portal editorial light theme), `AuthContext`
-  with Bearer JWT + global `401` expiry redirect, `@tanstack/react-query`
-  queries/mutations with `"Reintentar"` recovery (`FR-019`), and instant NFD
-  in-memory filtering on `/establishments`.
+  with Bearer JWT + protected-only `401` expiry redirect (never triggered by
+  public `/login` `401` responses), `@tanstack/react-query` queries/mutations
+  with `"Reintentar"` recovery (`FR-019`), a 2-column clickable editorial table
+  (`Establecimiento`, `Estado`) with row skeletons and `"Actual"` badge on
+  `/establishments`, `"Cerrar sesión"` from `/establishments` clearing the
+  server active venue before local logout, and instant NFD in-memory filtering
+  on `/establishments`.
 - **Testing Matrix (TDD)**:
   - *Backend Unit (`JUnit 5 + Mockito`)*: email normalization, password policy
     boundaries (8–72 bytes, verbatim whitespace), NFD text normalizer,

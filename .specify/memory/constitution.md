@@ -40,7 +40,7 @@ and user interactions.
 
 Rationale: Writing tests directly from the `Given / When / Then`
 acceptance criteria in `Documentos/Backlog_*.md` prevents regressions
-and pairs cleanly with the one-file-per-turn workflow.
+and pairs cleanly with the autonomous vertical slice TDD workflow.
 
 ### III. Strict RBAC, Dual Access Portals & Multi-Establishment Isolation
 
@@ -114,10 +114,10 @@ checkout reliable when external SMTP providers fail.
 ### VI. Frontend Design Governance (`design-taste-frontend-v1`)
 
 Every frontend planning and implementation task MUST explicitly invoke
-and apply the `design-taste-frontend-v1` skill
-(`~/.agents/skills/design-taste-frontend-v1/SKILL.md`), verifying
-installed packages in `package.json` before importing any third-party
-library.
+and apply the `design-taste-frontend-v1` skill tracked in
+`.agents/skills/design-taste-frontend-v1/SKILL.md` and the rules in
+`.agents/rules/frontend.md` and `AGENTS.md`, verifying installed
+packages in `package.json` before importing any third-party library.
 
 - **Vite SPA Override:** Because `frontend/` is a standalone React +
   Vite SPA, rules exclusive to Next.js or React Server Components
@@ -132,39 +132,44 @@ library.
 - **Dual Visual Identity:**
   - **Diner Portal:** warm, fluid editorial light aesthetic highlighting
     dish photography and the establishment's configurable primary brand
-    color.
+    color (`#FAF9F6` surface, `#18181B` text, `#B45309` singular accent).
   - **Staff Portal (`ADMIN`, `CHEF`, `COUNTER_MANAGER`):** clean,
     high-readability operational light aesthetic optimized for rapid
     scanning of tickets, timers, pickup codes, and tables, with zero
     distracting perpetual animations in kitchen or counter views.
+- **Pre-Flight Verification:** All frontend implementations MUST pass
+  the Section 10 pre-flight checklist from `design-taste-frontend-v1`
+  prior to task completion.
 
 Rationale: Separating editorial customer engagement from calm,
 high-legibility operational screens prevents visual fatigue and
 distraction during live kitchen and counter service.
 
-### VII. Incremental Pedagogical Implementation Workflow (NON-NEGOTIABLE)
+### VII. Autonomous Vertical Slice & Milestone TDD Workflow (NON-NEGOTIABLE)
 
-Every implementation task affecting source files (Java, TypeScript, TSX,
-CSS), automated tests, Flyway SQL migrations, or configuration files
-MUST obey three non-negotiable gates:
+Every implementation phase and user story vertical slice MUST obey
+three non-negotiable workflow gates:
 
-1. **Strict Granularity (1 File Per Turn):** Creating or modifying more
-   than one (1) file in a single turn is strictly prohibited. Combined
-   with Principle II (TDD), each cycle step occupies an independent
-   turn: Turn 1 writes only the test file (Red) and pauses; Turn 2
-   writes only the implementation file (Green) and pauses.
-2. **Mandatory 3-Point Explanation:** Before or after writing each file,
-   the agent MUST explain in Spanish: (1) what problem this file solves
-   in the architecture, (2) why this design decision was chosen and
-   which alternative was discarded, and (3) key syntax details of the
-   language or framework used.
-3. **Human-in-the-Loop Confirmation Gate:** Execution MUST stop at the
-   end of every file and wait for the explicit confirmation
-   `"Entendido, continuemos"` before advancing to the next file or task.
+1. **Autonomous Sequential TDD Execution:** Developers and coding agents
+   MUST execute tasks sequentially adhering strictly to Test-Driven
+   Development (writing tests first, verifying failure in Red, then
+   implementing production code to reach Green). Execution proceeds
+   autonomously through all tasks of a phase or user story without
+   artificial pauses after every individual file.
+2. **Atomic 1:1 Git Commit Discipline:** Every completed task MUST
+   produce an immediate 1:1 atomic Git commit referencing its
+   corresponding GitHub Issue (e.g., `ref #2`), preserving granular
+   history and traceability.
+3. **Milestone Gate & Consolidated Reporting:** Execution MUST pause
+   exclusively upon completing a full phase or user story milestone. The
+   agent MUST present a consolidated pedagogical report in Spanish
+   summarizing completed tasks, automated test suite results
+   (Maven/Vitest), created commits, and next steps, awaiting human
+   confirmation before advancing to the next milestone.
 
-Rationale: One-file-per-turn execution with mandatory architectural and
-syntactic explanations ensures full developer comprehension,
-reviewability, and control throughout the 6-sprint build.
+Rationale: Autonomous vertical execution with milestone confirmation
+gates eliminates interactive turn latency while preserving strict TDD
+rigor, atomic commit traceability, and full architectural oversight.
 
 ## Additional Constraints: Technology Stack, Language & Code Conventions
 
@@ -184,8 +189,8 @@ reviewability, and control throughout the 6-sprint build.
     documentation MUST be written in **English**.
   - User-facing UI copy, user-visible validation/error messages, and
     transactional emails MUST be written in **Spanish**.
-  - Pedagogical 3-point explanations to the developer during
-    implementation MUST be written in **Spanish**.
+  - Consolidated pedagogical reports to the developer at phase/story
+    milestones MUST be written in **Spanish**.
 - **Code Formatting & Comment Conventions:**
   - Always use single-line comments in English: `//` in Java,
     TypeScript, and TSX (block comments `/* */` and Javadoc `/** */`
@@ -245,4 +250,4 @@ reviewability, and control throughout the 6-sprint build.
   `~/.agents/skills/design-taste-frontend-v1/SKILL.md` for frontend
   design rules.
 
-**Version**: 1.1.1 | **Ratified**: 2026-11-29 | **Last Amended**: 2026-11-30
+**Version**: 1.2.0 | **Ratified**: 2026-11-29 | **Last Amended**: 2026-11-30
