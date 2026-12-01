@@ -28,4 +28,9 @@ public class StaffContextController {
     public ResponseEntity<StaffProfileDto> getAdminContext(@AuthenticationPrincipal AuthenticatedUser user) {
         return ResponseEntity.ok(staffAuthService.getCurrentStaff(user.userId()));
     }
+
+    @GetMapping("/kitchen/context")
+    public ResponseEntity<StaffProfileDto> getKitchenContext(@AuthenticationPrincipal AuthenticatedUser user) {
+        return ResponseEntity.ok(staffAuthService.getCurrentStaff(user.userId()));
+    }
 }
