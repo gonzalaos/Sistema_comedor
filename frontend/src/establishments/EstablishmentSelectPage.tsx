@@ -203,7 +203,10 @@ export const EstablishmentSelectPage: React.FC = () => {
                     scope="col"
                     className="py-4 px-6 text-right text-xs font-semibold uppercase tracking-wider text-stone-500"
                   >
-                    Estado
+                    <div className="inline-flex items-center justify-end gap-3">
+                      <span className="inline-block min-w-[5.25rem] text-center">Estado</span>
+                      <span className="w-4 shrink-0" aria-hidden="true" />
+                    </div>
                   </th>
                 </tr>
               </thead>
@@ -216,8 +219,11 @@ export const EstablishmentSelectPage: React.FC = () => {
                         <div className="h-3 w-32 rounded-lg bg-stone-100 animate-pulse" />
                       </div>
                     </td>
-                    <td className="py-5 px-6">
-                      <div className="h-6 w-20 rounded-full bg-stone-200/70 animate-pulse ml-auto" />
+                    <td className="py-5 px-6 text-right">
+                      <div className="inline-flex items-center justify-end gap-3">
+                        <div className="h-6 w-[5.25rem] rounded-full bg-stone-200/70 animate-pulse" />
+                        <span className="w-4 shrink-0" aria-hidden="true" />
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -274,7 +280,10 @@ export const EstablishmentSelectPage: React.FC = () => {
                     scope="col"
                     className="py-4 px-6 text-right text-xs font-semibold uppercase tracking-wider text-stone-500"
                   >
-                    Estado
+                    <div className="inline-flex items-center justify-end gap-3">
+                      <span className="inline-block min-w-[5.25rem] text-center">Estado</span>
+                      <span className="w-4 shrink-0" aria-hidden="true" />
+                    </div>
                   </th>
                 </tr>
               </thead>
@@ -325,7 +334,7 @@ export const EstablishmentSelectPage: React.FC = () => {
                       <td className="py-5 px-6 text-right whitespace-nowrap">
                         <div className="inline-flex items-center justify-end gap-3">
                           <span
-                            className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold tracking-wide ${
+                            className={`inline-flex items-center justify-center min-w-[5.25rem] px-2.5 py-1 rounded-full text-xs font-semibold tracking-wide ${
                               est.open
                                 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/70'
                                 : 'bg-stone-100 text-stone-600 border border-stone-200/70'
@@ -342,7 +351,7 @@ export const EstablishmentSelectPage: React.FC = () => {
                             size={16}
                             weight="bold"
                             aria-hidden="true"
-                            className="text-stone-300 group-hover:text-[#B45309] group-hover:translate-x-0.5 transition-all"
+                            className="w-4 shrink-0 text-stone-300 group-hover:text-[#B45309] group-hover:translate-x-0.5 transition-all"
                           />
                         </div>
                       </td>
