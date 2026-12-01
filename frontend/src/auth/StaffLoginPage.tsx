@@ -132,7 +132,7 @@ export const StaffLoginPage: React.FC = () => {
                 setBannerError(null);
                 if (expiredNotice) clearExpiredNotice();
               }}
-              className="text-xs font-medium text-[#52525B] hover:text-[#B45309] transition-colors"
+              className="text-xs font-medium text-[#52525B] hover:text-[#B45309] transition-colors underline underline-offset-4"
             >
               ¿Eres comensal? Volver al portal de comensales
             </Link>
