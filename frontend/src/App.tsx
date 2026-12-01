@@ -9,6 +9,7 @@ import { StaffLoginPage } from './auth/StaffLoginPage';
 import { EstablishmentSelectPage } from './establishments/EstablishmentSelectPage';
 import { DinerHomePage } from './establishments/DinerHomePage';
 import { StaffLandingShell } from './staff/StaffLandingShell';
+import { DesignSystemPage } from './design-system/DesignSystemPage';
 import {
   PublicOnlyRoute,
   RequireDinerAuth,
@@ -98,6 +99,9 @@ export const App: React.FC = () => {
                   </RequireDinerAuth>
                 }
               />
+              {(import.meta as unknown as { env?: { DEV?: boolean } }).env?.DEV && (
+                <Route path="/design-system" element={<DesignSystemPage />} />
+              )}
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </AppLayout>

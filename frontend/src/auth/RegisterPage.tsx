@@ -1,9 +1,13 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Eye, EyeSlash, WarningCircle, ArrowRight } from '@phosphor-icons/react';
+import { ArrowRight } from '@phosphor-icons/react';
 import { apiClient } from '../api/apiClient';
 import { AuthResponse, ApiErrorPayload } from '../api/types';
 import { useAuth } from './AuthContext';
+import { AlertBanner } from '../components/ui/AlertBanner';
+import { FormInput } from '../components/ui/FormInput';
+import { PasswordInput } from '../components/ui/PasswordInput';
+import { PrimaryButton } from '../components/ui/PrimaryButton';
 
 export const RegisterPage: React.FC = () => {
   const navigate = useNavigate();
@@ -12,9 +16,6 @@ export const RegisterPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [generalError, setGeneralError] = useState<string | null>(null);
@@ -123,108 +124,43 @@ export const RegisterPage: React.FC = () => {
             </p>
           </div>
 
-          {generalError && (
-            <div
-              role="alert"
-              className="flex items-start gap-3 p-4 rounded-xl bg-amber-50 border border-amber-200/70 text-amber-900 text-sm shadow-sm"
-            >
-              <WarningCircle size={20} className="shrink-0 text-[#B45309] mt-0.5" weight="fill" />
-              <span>{generalError}</span>
-            </div>
-          )}
+          {generalError && <AlertBanner variant="error" message={generalError} />}
 
           <form onSubmit={handleSubmit} noValidate className="space-y-5">
-            <div>
-              <label htmlFor="email" className="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5">
-                Correo electrónico
-              </label>
-              <input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                aria-invalid={!!fieldErrors.email}
-                aria-describedby={fieldErrors.email ? 'email-error' : undefined}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-[#FAF9F6]/50 text-stone-900 placeholder-stone-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#B45309] focus:border-transparent transition-all"
-                placeholder="tu.nombre@institucion.com"
-              />
-              {fieldErrors.email && (
-                <p id="email-error" className="mt-1.5 text-xs text-red-600 font-medium">
-                  {fieldErrors.email}
-                </p>
-              )}
-            </div>
+            <FormInput
+              id="email"
+              type="email"
+              label="Correo electrónico"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              error={fieldErrors.email}
+              placeholder="tu.nombre@institucion.com"
+            />
 
-            <div>
-              <label htmlFor="password" className="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5">
-                Contraseña
-              </label>
-              <div className="relative">
-                <input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  aria-invalid={!!fieldErrors.password}
-                  aria-describedby={fieldErrors.password ? 'password-error' : undefined}
-                  className="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-stone-300 bg-[#FAF9F6]/50 text-stone-900 placeholder-stone-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#B45309] focus:border-transparent transition-all"
-                  placeholder="Mínimo 8 caracteres, letra y número"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-500 hover:text-stone-700 p-1.5 rounded-lg hover:bg-stone-100 transition-colors"
-                >
-                  {showPassword ? <EyeSlash size={18} /> : <Eye size={18} />}
-                </button>
-              </div>
-              {fieldErrors.password && (
-                <p id="password-error" className="mt-1.5 text-xs text-red-600 font-medium">
-                  {fieldErrors.password}
-                </p>
-              )}
-            </div>
+            <PasswordInput
+              id="password"
+              label="Contraseña"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              error={fieldErrors.password}
+              placeholder="Mínimo 8 caracteres, letra y número"
+            />
 
-            <div>
-              <label htmlFor="confirmPassword" className="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5">
-                Confirmar contraseña
-              </label>
-              <div className="relative">
-                <input
-                  id="confirmPassword"
-                  type={showConfirmPassword ? 'text' : 'password'}
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  aria-invalid={!!fieldErrors.confirmPassword}
-                  aria-describedby={fieldErrors.confirmPassword ? 'confirm-password-error' : undefined}
-                  className="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-stone-300 bg-[#FAF9F6]/50 text-stone-900 placeholder-stone-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#B45309] focus:border-transparent transition-all"
-                  placeholder="Repite tu contraseña exactamente"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  aria-label={showConfirmPassword ? 'Ocultar confirmación' : 'Mostrar confirmación'}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-500 hover:text-stone-700 p-1.5 rounded-lg hover:bg-stone-100 transition-colors"
-                >
-                  {showConfirmPassword ? <EyeSlash size={18} /> : <Eye size={18} />}
-                </button>
-              </div>
-              {fieldErrors.confirmPassword && (
-                <p id="confirm-password-error" className="mt-1.5 text-xs text-red-600 font-medium">
-                  {fieldErrors.confirmPassword}
-                </p>
-              )}
-            </div>
+            <PasswordInput
+              id="confirmPassword"
+              label="Confirmar contraseña"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              error={fieldErrors.confirmPassword}
+              showLabel="Mostrar confirmación"
+              hideLabel="Ocultar confirmación"
+              placeholder="Repite tu contraseña exactamente"
+            />
 
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full mt-4 flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#B45309] hover:bg-[#92400e] text-white font-medium text-sm transition-all shadow-sm hover:shadow active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
-            >
+            <PrimaryButton type="submit" disabled={isSubmitting} className="mt-4">
               <span>{isSubmitting ? 'Creando cuenta...' : 'Crear cuenta'}</span>
               <ArrowRight size={16} weight="bold" />
-            </button>
+            </PrimaryButton>
           </form>
         </div>
       </div>

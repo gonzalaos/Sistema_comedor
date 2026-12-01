@@ -5,12 +5,16 @@ interface PasswordInputProps extends Omit<React.InputHTMLAttributes<HTMLInputEle
   id: string;
   label: string;
   error?: string;
+  showLabel?: string;
+  hideLabel?: string;
 }
 
 export const PasswordInput: React.FC<PasswordInputProps> = ({
   id,
   label,
   error,
+  showLabel = 'Mostrar contraseña',
+  hideLabel = 'Ocultar contraseña',
   className = '',
   ...props
 }) => {
@@ -36,7 +40,7 @@ export const PasswordInput: React.FC<PasswordInputProps> = ({
         <button
           type="button"
           onClick={() => setShowPassword((prev) => !prev)}
-          aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+          aria-label={showPassword ? hideLabel : showLabel}
           className="absolute inset-y-0 right-0 flex items-center px-3 text-stone-500 hover:text-stone-900"
         >
           {showPassword ? <EyeSlash size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}

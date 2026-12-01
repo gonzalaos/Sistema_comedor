@@ -42,4 +42,17 @@ All frontend work in this repository (`frontend/src/**`) MUST strictly adhere to
    - Before completing any frontend task, verify the implementation against Section 10 of `design-taste-frontend-v1/SKILL.md`.
 
 9. **Shared UI Primitives (`frontend/src/components/ui/`)**:
-   - All form inputs (`FormInput`, `PasswordInput`), primary buttons (`PrimaryButton`), and alert/status banners (`AlertBanner`) MUST use the shared primitives in `frontend/src/components/ui/` rather than duplicating Tailwind class strings across Diner Portal and Staff Portal pages. This guarantees uniform borders, focus rings, shadows, and error states across both portals while keeping portal-level layout/motion distinct.
+   - All form inputs (`FormInput`, `PasswordInput`), buttons (`PrimaryButton`, `SecondaryButton`), status pills (`StatusBadge`), surface containers (`SurfaceCard`), and alert/status banners (`AlertBanner`) MUST use the shared primitives in `frontend/src/components/ui/` rather than duplicating Tailwind class strings across Diner Portal and Staff Portal pages.
+   - Live visual reference: in development (`import.meta.env.DEV`), all tokens and primitives are rendered at `/design-system`.
+
+10. **Iconography, Button Matrix & View Modes**:
+   - **Icon Library**: `@phosphor-icons/react` exclusively (zero emojis).
+   - **Button Icon Rules**:
+     - Primary submit/navigation CTAs (e.g., `"Ingresar"`, `"Crear cuenta"`): `ArrowRight` (`size={16}`, `weight="bold"`) on the right.
+     - Retry / refresh actions (e.g., `"Reintentar"`): `ArrowClockwise` (`size={16}`) on the left.
+     - Sign-out actions (`"Cerrar sesión"`): `SignOut` (`size={16}`) on the left.
+     - Password visibility toggle: `Eye` / `EyeSlash` (`size={18}`).
+     - Cancel / secondary text-only actions: no icon required unless clarifying direction (`ArrowLeft`).
+   - **View Modes**:
+     - **Standard / Management / Form Views** (`/login`, `/register`, `/staff/login`, `/establishments`, `/admin`, dish creation): uniform warm editorial tokens (`#FAF9F6`, `#18181B`, `#B45309`, `rounded-xl`, `rounded-[2rem]`).
+     - **Real-Time Operational Views** (Chef KDS `/kitchen`, Counter Dispatch `/counter`): reuse the exact same `components/ui/` primitives, while allowing higher-density layouts and subtle role-specific status accents without perpetual animations.

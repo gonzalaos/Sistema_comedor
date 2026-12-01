@@ -1,10 +1,15 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Buildings, ChefHat, ClipboardText, SignOut, SlidersHorizontal, WarningCircle } from '@phosphor-icons/react';
+import { ArrowClockwise, Buildings, ChefHat, ClipboardText, SignOut, SlidersHorizontal } from '@phosphor-icons/react';
 import { apiClient, ApiError } from '../api/apiClient';
 import { StaffProfile, StaffRole } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
+import { AlertBanner } from '../components/ui/AlertBanner';
+import { PrimaryButton } from '../components/ui/PrimaryButton';
+import { SecondaryButton } from '../components/ui/SecondaryButton';
+import { StatusBadge } from '../components/ui/StatusBadge';
+import { SurfaceCard } from '../components/ui/SurfaceCard';
 
 interface RoleConfig {
   label: string;
@@ -79,28 +84,19 @@ export const StaffLandingShell: React.FC<{
 
     return (
       <div className="min-h-[100dvh] bg-[#FAF9F6] flex items-center justify-center px-4">
-        <div className="w-full max-w-md rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
-          <div role="alert" className="flex items-start gap-3 text-sm text-red-900">
-            <WarningCircle size={20} weight="fill" className="shrink-0 mt-0.5 text-red-600" aria-hidden="true" />
-            <span>{errorMessage}</span>
-          </div>
+        <SurfaceCard className="w-full max-w-md p-6">
+          <AlertBanner variant="error" message={errorMessage} />
           <div className="mt-5 flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => refetch()}
-              className="rounded-xl bg-[#B45309] px-4 py-2 text-sm font-semibold text-white hover:bg-[#92400E]"
-            >
-              Reintentar
-            </button>
-            <button
-              type="button"
-              onClick={handleSignOut}
-              className="rounded-xl border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-[#18181B] hover:bg-stone-50"
-            >
-              Cerrar sesión
-            </button>
+            <PrimaryButton type="button" onClick={() => refetch()} className="w-auto px-4 py-2.5">
+              <ArrowClockwise size={16} aria-hidden="true" />
+              <span>Reintentar</span>
+            </PrimaryButton>
+            <SecondaryButton type="button" onClick={handleSignOut}>
+              <SignOut size={16} aria-hidden="true" />
+              <span>Cerrar sesión</span>
+            </SecondaryButton>
           </div>
-        </div>
+        </SurfaceCard>
       </div>
     );
   }
@@ -108,54 +104,46 @@ export const StaffLandingShell: React.FC<{
   return (
     <div className="min-h-[100dvh] bg-[#FAF9F6] px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-4xl space-y-6">
-        <header className="flex flex-col gap-4 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-[#B45309] border border-amber-200">
-                {config.label}
-              </span>
-              {data && (
-                <span
-                  className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                    data.establishment.open
-                      ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                      : 'bg-stone-100 text-stone-700 border border-stone-200'
-                  }`}
-                >
-                  {data.establishment.open ? 'Abierto' : 'Cerrado'}
-                </span>
-              )}
+        <SurfaceCard className="p-6">
+          <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <StatusBadge variant="accent">{config.label}</StatusBadge>
+                {data && (
+                  <StatusBadge variant={data.establishment.open ? 'success' : 'neutral'}>
+                    {data.establishment.open ? 'Abierto' : 'Cerrado'}
+                  </StatusBadge>
+                )}
+              </div>
+              <div className="flex items-center gap-2 text-[#18181B]">
+                <Buildings size={18} weight="duotone" className="text-stone-500" aria-hidden="true" />
+                <h1 className="font-['Outfit'] text-2xl font-semibold tracking-tight">
+                  {data?.establishment.name}
+                </h1>
+              </div>
+              <p className="text-sm text-[#52525B]">{data?.email}</p>
             </div>
-            <div className="flex items-center gap-2 text-[#18181B]">
-              <Buildings size={18} weight="duotone" className="text-stone-500" aria-hidden="true" />
-              <h1 className="font-['Outfit'] text-2xl font-semibold tracking-tight">
-                {data?.establishment.name}
-              </h1>
+
+            <SecondaryButton type="button" onClick={handleSignOut}>
+              <SignOut size={16} aria-hidden="true" />
+              <span>Cerrar sesión</span>
+            </SecondaryButton>
+          </header>
+        </SurfaceCard>
+
+        <SurfaceCard className="p-8">
+          <main>
+            <div className="flex items-center gap-3">
+              {config.icon}
+              <h2 className="font-['Outfit'] text-xl font-semibold text-[#18181B]">
+                {config.title}
+              </h2>
             </div>
-            <p className="text-sm text-[#52525B]">{data?.email}</p>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleSignOut}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm font-medium text-[#18181B] hover:bg-stone-50 active:scale-[0.99]"
-          >
-            <SignOut size={18} aria-hidden="true" />
-            <span>Cerrar sesión</span>
-          </button>
-        </header>
-
-        <main className="rounded-2xl border border-stone-200 bg-white p-8 shadow-sm">
-          <div className="flex items-center gap-3">
-            {config.icon}
-            <h2 className="font-['Outfit'] text-xl font-semibold text-[#18181B]">
-              {config.title}
-            </h2>
-          </div>
-          <p className="mt-3 text-sm leading-relaxed text-[#52525B]">
-            {config.description}
-          </p>
-        </main>
+            <p className="mt-3 text-sm leading-relaxed text-[#52525B]">
+              {config.description}
+            </p>
+          </main>
+        </SurfaceCard>
       </div>
     </div>
   );

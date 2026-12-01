@@ -14,6 +14,9 @@ import { apiClient, ApiError } from '../api/apiClient';
 import { EstablishmentSummary } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import { normalizeForSearch } from './normalizeText';
+import { SecondaryButton } from '../components/ui/SecondaryButton';
+import { StatusBadge } from '../components/ui/StatusBadge';
+import { SurfaceCard } from '../components/ui/SurfaceCard';
 
 export const EstablishmentSelectPage: React.FC = () => {
   const navigate = useNavigate();
@@ -122,15 +125,15 @@ export const EstablishmentSelectPage: React.FC = () => {
             </p>
           </div>
 
-          <button
+          <SecondaryButton
             type="button"
             disabled={isBusy}
             onClick={() => logoutMutation.mutate()}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-stone-100 border border-stone-200/80 text-stone-700 text-xs font-semibold shadow-sm transition active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer self-start shrink-0"
+            className="text-xs font-semibold self-start shrink-0"
           >
-            <SignOut size={15} weight="bold" />
+            <SignOut size={16} />
             <span>{logoutMutation.isPending ? 'Cerrando sesión...' : 'Cerrar sesión'}</span>
-          </button>
+          </SecondaryButton>
         </div>
 
         {staleNotice && (
@@ -253,20 +256,16 @@ export const EstablishmentSelectPage: React.FC = () => {
             </p>
           </div>
         ) : filteredEstablishments.length === 0 ? (
-          <div className="p-10 text-center rounded-[2rem] bg-white border border-stone-200/80 shadow-sm space-y-4">
+          <SurfaceCard className="p-10 text-center space-y-4">
             <p className="text-stone-600 text-sm">
               No encontramos ningún establecimiento que coincida con &quot;{searchQuery}&quot;.
             </p>
-            <button
-              type="button"
-              onClick={handleClearSearch}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-stone-300 hover:bg-stone-50 text-stone-700 text-sm font-medium transition cursor-pointer active:scale-[0.98]"
-            >
+            <SecondaryButton type="button" onClick={handleClearSearch}>
               <span>Limpiar búsqueda</span>
-            </button>
-          </div>
+            </SecondaryButton>
+          </SurfaceCard>
         ) : (
-          <div className="overflow-hidden rounded-[2rem] bg-white border border-stone-200/80 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)]">
+          <SurfaceCard className="overflow-hidden">
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr className="border-b border-stone-200/80 bg-[#FAF9F6]/60">
@@ -317,9 +316,7 @@ export const EstablishmentSelectPage: React.FC = () => {
                               {est.name}
                             </span>
                             {isCurrent && (
-                              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wide bg-amber-500/10 text-[#B45309] border border-amber-600/20">
-                                Actual
-                              </span>
+                              <StatusBadge variant="accent">Actual</StatusBadge>
                             )}
                           </div>
                           <p className="mt-1 text-xs text-stone-500">
@@ -333,20 +330,17 @@ export const EstablishmentSelectPage: React.FC = () => {
                       </td>
                       <td className="py-5 px-6 text-right whitespace-nowrap">
                         <div className="inline-flex items-center justify-end gap-3">
-                          <span
-                            className={`inline-flex items-center justify-center min-w-[5.25rem] px-2.5 py-1 rounded-full text-xs font-semibold tracking-wide ${
-                              est.open
-                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/70'
-                                : 'bg-stone-100 text-stone-600 border border-stone-200/70'
-                            }`}
+                          <StatusBadge
+                            variant={est.open ? 'success' : 'neutral'}
+                            className="justify-center min-w-[5.25rem] py-1 text-xs"
                           >
                             <span
-                              className={`w-1.5 h-1.5 rounded-full mr-1.5 ${
+                              className={`w-1.5 h-1.5 rounded-full ${
                                 est.open ? 'bg-emerald-500 animate-pulse' : 'bg-stone-400'
                               }`}
                             />
                             {est.open ? 'Abierto' : 'Cerrado'}
-                          </span>
+                          </StatusBadge>
                           <ArrowRight
                             size={16}
                             weight="bold"
@@ -360,7 +354,7 @@ export const EstablishmentSelectPage: React.FC = () => {
                 })}
               </tbody>
             </table>
-          </div>
+          </SurfaceCard>
         )}
       </div>
     </div>
