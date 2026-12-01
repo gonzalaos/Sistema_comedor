@@ -146,6 +146,61 @@ class StaffRbacIntegrationTest {
                 .andExpect(status().isForbidden());
     }
 
+    @Test
+    @DisplayName("Returns 200 on /api/v1/staff/me for active staff reload persistence")
+    void testStaffMeReloadPersistence() throws Exception {
+        mockMvc.perform(get("/api/v1/staff/me")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.role").value("ADMIN"))
+                .andExpect(jsonPath("$.email").value("admin.dev@comedor.local"));
+    }
+
+    @Test
+    @DisplayName("Returns 401 on /staff/me and /admin/context when user is deactivated mid-session")
+    void testMidSessionUserDeactivationReturns401() throws Exception {
+        UUID userId = UUID.randomUUID();
+        UUID estId = UUID.randomUUID();
+        User deactivatedUser = new User(userId, "suspended@comedor.local", "hashed", UserRole.ADMIN);
+        deactivatedUser.setActive(false);
+        deactivatedUser.setEstablishmentId(estId);
+        when(userRepository.findById(userId)).thenReturn(Optional.of(deactivatedUser));
+
+        String token = jwtService.generateToken(userId, "suspended@comedor.local", UserRole.ADMIN, estId);
+
+        mockMvc.perform(get("/api/v1/staff/me")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(get("/api/v1/admin/context")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @DisplayName("Returns 401 on /staff/me and /kitchen/context when establishment is disabled mid-session")
+    void testMidSessionEstablishmentDeactivationReturns401() throws Exception {
+        UUID userId = UUID.randomUUID();
+        UUID estId = UUID.randomUUID();
+        User activeChef = new User(userId, "chef.disabled@comedor.local", "hashed", UserRole.CHEF);
+        activeChef.setActive(true);
+        activeChef.setEstablishmentId(estId);
+        when(userRepository.findById(userId)).thenReturn(Optional.of(activeChef));
+
+        Establishment disabledEst = new Establishment(estId, "Comedor Cerrado", "Dirección", false, false);
+        when(establishmentRepository.findById(estId)).thenReturn(Optional.of(disabledEst));
+
+        String token = jwtService.generateToken(userId, "chef.disabled@comedor.local", UserRole.CHEF, estId);
+
+        mockMvc.perform(get("/api/v1/staff/me")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(get("/api/v1/kitchen/context")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isUnauthorized());
+    }
+
     private String mockUserAndToken(String email, UserRole role, UUID estId, Establishment central) {
         UUID userId = UUID.randomUUID();
         User user = new User(userId, email, "hashed", role);
