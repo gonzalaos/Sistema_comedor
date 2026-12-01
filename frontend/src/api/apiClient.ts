@@ -24,8 +24,15 @@ export function setUnauthorizedHandler(handler: UnauthorizedHandler | null): voi
 }
 
 const BASE_URL = '/api/v1';
+const PUBLIC_AUTH_ENDPOINTS = new Set(['/diner/auth/login', '/diner/auth/register']);
+
+function isPublicAuthEndpoint(endpoint: string): boolean {
+  const normalized = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+  return PUBLIC_AUTH_ENDPOINTS.has(normalized.split('?')[0]);
+}
 
 async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+  const isPublicAuth = isPublicAuthEndpoint(endpoint);
   const token = localStorage.getItem('auth_token');
   const headers = new Headers(options.headers);
 
@@ -33,7 +40,7 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
     headers.set('Content-Type', 'application/json');
   }
 
-  if (token) {
+  if (token && !isPublicAuth) {
     headers.set('Authorization', `Bearer ${token}`);
   }
 
@@ -51,7 +58,7 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
   }
 
   if (!response.ok) {
-    if (response.status === 401 && unauthorizedHandler) {
+    if (response.status === 401 && unauthorizedHandler && !isPublicAuth) {
       unauthorizedHandler();
     }
 
