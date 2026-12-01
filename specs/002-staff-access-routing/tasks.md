@@ -45,14 +45,14 @@ and route guard core required before any Staff User Story.
 
 ### Database Schema, Domain Model & Dev Seed
 
-- [ ] T001 Create Flyway PostgreSQL migration defining `users.establishment_id`
+- [X] T001 Create Flyway PostgreSQL migration defining `users.establishment_id`
   (`fk_users_establishment`, `chk_users_staff_establishment`,
   `idx_users_establishment_role`) per `data-model.md` (`User.establishmentId`,
   `User.role`, `User.activeEstablishmentId`) in
   `backend/src/main/resources/db/migration/V2__add_staff_establishment_assignment.sql`
-- [ ] T002 Add `User.establishmentId` field and accessors per `data-model.md` in
+- [X] T002 Add `User.establishmentId` field and accessors per `data-model.md` in
   `backend/src/main/java/com/comedor/auth/model/User.java`
-- [ ] T003 Update `@Profile("dev")` `DevSeedInitializer` to assign
+- [X] T003 Update `@Profile("dev")` `DevSeedInitializer` to assign
   `chef.dev@comedor.local` (`CHEF`) and seed `admin.dev@comedor.local`
   (`ADMIN`) and `counter.dev@comedor.local` (`COUNTER_MANAGER`) on
   `"Comedor Central"` per `data-model.md` (`User.establishmentId`, `User.role`,
@@ -61,29 +61,29 @@ and route guard core required before any Staff User Story.
 
 ### Backend Security & RBAC Infrastructure (Strict TDD)
 
-- [ ] T004 Add `establishmentId` field to `AuthenticatedUser` principal record
+- [X] T004 Add `establishmentId` field to `AuthenticatedUser` principal record
   per `data-model.md` (`AuthenticatedUser.establishmentId`) in
   `backend/src/main/java/com/comedor/shared/security/AuthenticatedUser.java`
-- [ ] T005 Update `JwtServiceTest` to verify `establishmentId` claim signing and
+- [X] T005 Update `JwtServiceTest` to verify `establishmentId` claim signing and
   extraction (nullable for `DINER`, mandatory UUID for Staff) in
   `backend/src/test/java/com/comedor/shared/security/JwtServiceTest.java`
-- [ ] T006 Update `JwtService` to embed and extract `establishmentId` claim per
+- [X] T006 Update `JwtService` to embed and extract `establishmentId` claim per
   `data-model.md` (`AuthenticatedUser.establishmentId`) satisfying `T005` in
   `backend/src/main/java/com/comedor/shared/security/JwtService.java`
-- [ ] T007 Update `JwtAuthenticationFilterTest` to verify Staff token acceptance
+- [X] T007 Update `JwtAuthenticationFilterTest` to verify Staff token acceptance
   when `User.active`, `User.deletedAt`, `User.establishmentId`, and
   `Establishment.enabled` are valid, and rejection (`401`) when Staff
   `establishmentId` is null or assigned `Establishment.enabled = false` in
   <!-- markdownlint-disable-next-line MD013 -->
   `backend/src/test/java/com/comedor/shared/security/JwtAuthenticationFilterTest.java`
-- [ ] T008 Update `JwtAuthenticationFilter` to populate
+- [X] T008 Update `JwtAuthenticationFilter` to populate
   `AuthenticatedUser.establishmentId` and reject Staff requests if
   `User.establishmentId` is null or `Establishment.enabled` is false per
   `data-model.md` (`User.active`, `User.deletedAt`, `User.establishmentId`,
   `Establishment.enabled`) satisfying `T007` in
   <!-- markdownlint-disable-next-line MD013 -->
   `backend/src/main/java/com/comedor/shared/security/JwtAuthenticationFilter.java`
-- [ ] T009 Update `SecurityConfig` to permit `POST /api/v1/staff/auth/login`
+- [X] T009 Update `SecurityConfig` to permit `POST /api/v1/staff/auth/login`
   and enforce `ROLE_ADMIN` on `/api/v1/admin/**`, `ROLE_CHEF` on
   `/api/v1/kitchen/**`, `ROLE_COUNTER_MANAGER` on `/api/v1/counter/**`, and
   Staff-only roles on `/api/v1/staff/**` while keeping Diner routes
@@ -92,27 +92,27 @@ and route guard core required before any Staff User Story.
 
 ### Shared Frontend Session & Loop-Free Guards (Strict TDD)
 
-- [ ] T010 Update TypeScript API types (`StaffProfile`, `StaffAuthResponse`,
+- [X] T010 Update TypeScript API types (`StaffProfile`, `StaffAuthResponse`,
   `AuthUserProfile`) per `contracts/api-v1.md` and `contracts/frontend-routes.md`
   in `frontend/src/api/types.ts`
-- [ ] T011 Update `apiClient.test.ts` to verify `/staff/auth/login` `401`
+- [X] T011 Update `apiClient.test.ts` to verify `/staff/auth/login` `401`
   responses do not trigger `unauthorizedHandler` in
   `frontend/src/api/apiClient.test.ts`
-- [ ] T012 Add `/staff/auth/login` to `PUBLIC_AUTH_ENDPOINTS` in
+- [X] T012 Add `/staff/auth/login` to `PUBLIC_AUTH_ENDPOINTS` in
   `frontend/src/api/apiClient.ts` satisfying `T011`
-- [ ] T013 Update `AuthContext.test.tsx` to verify unified `sessionUser`
+- [X] T013 Update `AuthContext.test.tsx` to verify unified `sessionUser`
   hydration for both `DINER` and Staff profiles, `getHomeRouteForUser` role
   mapping, and portal-aware `expiredNotice` handling in
   `frontend/src/auth/AuthContext.test.tsx`
-- [ ] T014 Generalize `AuthContext` and `useAuth` (`sessionUser`,
+- [X] T014 Generalize `AuthContext` and `useAuth` (`sessionUser`,
   `getHomeRouteForUser`, backward-compatible `diner` helper) satisfying `T013`
   in `frontend/src/auth/AuthContext.tsx`
-- [ ] T015 Update `RouteGuards.test.tsx` to verify loop-free `PublicOnlyRoute`
+- [X] T015 Update `RouteGuards.test.tsx` to verify loop-free `PublicOnlyRoute`
   for authenticated Staff (`ADMIN` -> `/admin`, `CHEF` -> `/kitchen`,
   `COUNTER_MANAGER` -> `/counter`), `RequireStaffRole` unauthenticated redirect
   to `/staff/login`, cross-role redirect to own home route, and Staff rejection
   from `RequireDinerAuth` in `frontend/src/routes/RouteGuards.test.tsx`
-- [ ] T016 Update `RouteGuards` (`PublicOnlyRoute`, `RequireDinerAuth`,
+- [X] T016 Update `RouteGuards` (`PublicOnlyRoute`, `RequireDinerAuth`,
   `RequireStaffRole`) satisfying `T015` in
   `frontend/src/routes/RouteGuards.tsx`
 
