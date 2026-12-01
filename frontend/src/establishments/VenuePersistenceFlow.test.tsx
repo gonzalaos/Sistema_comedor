@@ -16,6 +16,7 @@ vi.mock('../api/apiClient', async (importOriginal) => {
       ...actual.apiClient,
       get: vi.fn(),
       put: vi.fn(),
+      delete: vi.fn(),
     },
   };
 });
@@ -82,6 +83,7 @@ describe('VenuePersistenceFlow', () => {
     await waitFor(() => {
       expect(screen.getByText('Comedor Norte')).toBeInTheDocument();
     });
+    expect(screen.getByText('Actual')).toBeInTheDocument();
 
     const selectNorteButton = screen.getByRole('button', { name: /Seleccionar Comedor Norte/i });
     await user.click(selectNorteButton);
@@ -159,5 +161,57 @@ describe('VenuePersistenceFlow', () => {
     );
 
     expect(screen.getByRole('heading', { name: 'Comedor Central' })).toBeInTheDocument();
+  });
+
+  it('clears server active establishment when switching to /establishments and signing out', async () => {
+    const user = userEvent.setup();
+    const mockGet = vi.mocked(apiClientModule.apiClient.get);
+    const mockDelete = vi.mocked(apiClientModule.apiClient.delete);
+
+    mockGet.mockResolvedValueOnce([
+      { id: 'est-1', name: 'Comedor Central', open: true },
+      { id: 'est-2', name: 'Comedor Norte', open: false },
+    ]);
+    mockDelete.mockResolvedValueOnce({});
+
+    localStorage.setItem('auth_token', 'valid-jwt');
+    localStorage.setItem(
+      'auth_profile',
+      JSON.stringify({
+        id: 'user-1',
+        email: 'diner@mail.com',
+        role: 'DINER',
+        activeEstablishment: { id: 'est-1', name: 'Comedor Central', open: true },
+        staleEstablishmentCleared: false,
+      })
+    );
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <MemoryRouter initialEntries={['/']}>
+            <Routes>
+              <Route path="/" element={<DinerHomePage />} />
+              <Route path="/establishments" element={<EstablishmentSelectPage />} />
+              <Route path="/login" element={<div>Login View</div>} />
+            </Routes>
+          </MemoryRouter>
+        </AuthProvider>
+      </QueryClientProvider>
+    );
+
+    await user.click(screen.getByRole('button', { name: /Cambiar establecimiento/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('table')).toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole('button', { name: /Cerrar sesión/i }));
+
+    await waitFor(() => {
+      expect(mockDelete).toHaveBeenCalledWith('/diner/active-establishment');
+      expect(screen.getByText('Login View')).toBeInTheDocument();
+    });
+    expect(localStorage.getItem('auth_token')).toBeNull();
   });
 });
