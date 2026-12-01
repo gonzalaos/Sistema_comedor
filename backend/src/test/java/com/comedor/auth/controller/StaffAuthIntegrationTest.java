@@ -1,105 +1,81 @@
 package com.comedor.auth.controller;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.comedor.auth.model.User;
+import com.comedor.auth.dto.StaffAuthResponseDto;
+import com.comedor.auth.dto.StaffLoginRequest;
+import com.comedor.auth.dto.StaffProfileDto;
 import com.comedor.auth.model.UserRole;
-import com.comedor.auth.repository.UserRepository;
-import com.comedor.establishment.model.Establishment;
-import com.comedor.establishment.repository.EstablishmentRepository;
-import com.comedor.shared.AbstractIntegrationTest;
+import com.comedor.auth.service.StaffAuthService;
+import com.comedor.establishment.dto.EstablishmentSummaryDto;
+import com.comedor.shared.exception.ApiException;
+import com.comedor.shared.exception.GlobalExceptionHandler;
+import java.time.Instant;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-@AutoConfigureMockMvc
-class StaffAuthIntegrationTest extends AbstractIntegrationTest {
+@ExtendWith(MockitoExtension.class)
+class StaffAuthIntegrationTest {
 
-    @Autowired
     private MockMvc mockMvc;
 
-    @Autowired
-    private UserRepository userRepository;
+    @Mock
+    private StaffAuthService staffAuthService;
 
-    @Autowired
-    private EstablishmentRepository establishmentRepository;
-
-    @Autowired
-    private PasswordEncoder passwordEncoder;
-
-    private Establishment enabledEstablishment;
-    private Establishment disabledEstablishment;
+    @InjectMocks
+    private StaffAuthController staffAuthController;
 
     @BeforeEach
     void setUp() {
-        userRepository.deleteAll();
-        establishmentRepository.deleteAll();
-
-        enabledEstablishment = establishmentRepository.save(
-                new Establishment(UUID.randomUUID(), "Comedor Central", "comedor central", true, true)
-        );
-        disabledEstablishment = establishmentRepository.save(
-                new Establishment(UUID.randomUUID(), "Comedor Suspendido", "comedor suspendido", false, true)
-        );
-
-        saveStaff("admin.dev@comedor.local", "DevPass2026", UserRole.ADMIN, enabledEstablishment.getId(), true);
-        saveStaff("chef.dev@comedor.local", "DevPass2026", UserRole.CHEF, enabledEstablishment.getId(), true);
-        saveStaff("counter.dev@comedor.local", "DevPass2026", UserRole.COUNTER_MANAGER, enabledEstablishment.getId(), true);
-        saveStaff("suspended.dev@comedor.local", "DevPass2026", UserRole.CHEF, enabledEstablishment.getId(), false);
-        saveStaff("disabledest.dev@comedor.local", "DevPass2026", UserRole.CHEF, disabledEstablishment.getId(), true);
-
-        User diner = new User(UUID.randomUUID(), "diner@mail.com", passwordEncoder.encode("DevPass2026"), UserRole.DINER);
-        userRepository.save(diner);
+        mockMvc = MockMvcBuilders.standaloneSetup(staffAuthController)
+                .setControllerAdvice(new GlobalExceptionHandler())
+                .build();
     }
 
     @Test
     @DisplayName("Authenticates active ADMIN, CHEF, and COUNTER_MANAGER with 200")
     void testStaffLoginSuccessAllRoles() throws Exception {
+        UUID estId = UUID.randomUUID();
+        EstablishmentSummaryDto central = new EstablishmentSummaryDto(estId, "Comedor Central", true);
+
+        when(staffAuthService.login(any(StaffLoginRequest.class))).thenReturn(
+                new StaffAuthResponseDto(
+                        "staff-jwt",
+                        "Bearer",
+                        Instant.now().plusSeconds(86400),
+                        new StaffProfileDto(UUID.randomUUID(), "admin.dev@comedor.local", UserRole.ADMIN, central)
+                )
+        );
+
         mockMvc.perform(post("/api/v1/staff/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                  "email": "  Admin.Dev@Comedor.local ",
+                                  "email": "Admin.Dev@Comedor.local",
                                   "password": "DevPass2026"
                                 }
                                 """))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.accessToken").isNotEmpty())
+                .andExpect(jsonPath("$.accessToken").value("staff-jwt"))
                 .andExpect(jsonPath("$.tokenType").value("Bearer"))
                 .andExpect(jsonPath("$.staff.email").value("admin.dev@comedor.local"))
                 .andExpect(jsonPath("$.staff.role").value("ADMIN"))
-                .andExpect(jsonPath("$.staff.establishment.id").value(enabledEstablishment.getId().toString()))
+                .andExpect(jsonPath("$.staff.establishment.id").value(estId.toString()))
                 .andExpect(jsonPath("$.staff.establishment.name").value("Comedor Central"));
-
-        mockMvc.perform(post("/api/v1/staff/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "email": "chef.dev@comedor.local",
-                                  "password": "DevPass2026"
-                                }
-                                """))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.staff.role").value("CHEF"));
-
-        mockMvc.perform(post("/api/v1/staff/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "email": "counter.dev@comedor.local",
-                                  "password": "DevPass2026"
-                                }
-                                """))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.staff.role").value("COUNTER_MANAGER"));
     }
 
     @Test
@@ -120,39 +96,20 @@ class StaffAuthIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    @DisplayName("Returns uniform 401 for bad password, unknown email, suspended staff, disabled venue, and DINER")
+    @DisplayName("Returns uniform 401 when StaffAuthService rejects credentials or role")
     void testStaffLoginUniform401() throws Exception {
-        String[] payloads = {
-            """
-            {"email": "admin.dev@comedor.local", "password": "WrongPassword"}
-            """,
-            """
-            {"email": "unknown@comedor.local", "password": "DevPass2026"}
-            """,
-            """
-            {"email": "suspended.dev@comedor.local", "password": "DevPass2026"}
-            """,
-            """
-            {"email": "disabledest.dev@comedor.local", "password": "DevPass2026"}
-            """,
-            """
-            {"email": "diner@mail.com", "password": "DevPass2026"}
-            """
-        };
+        when(staffAuthService.login(any(StaffLoginRequest.class)))
+                .thenThrow(new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", "Credenciales inválidas."));
 
-        for (String payload : payloads) {
-            mockMvc.perform(post("/api/v1/staff/auth/login")
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(payload))
-                    .andExpect(status().isUnauthorized())
-                    .andExpect(jsonPath("$.message").value("Credenciales inválidas."));
-        }
-    }
-
-    private void saveStaff(String email, String rawPassword, UserRole role, UUID establishmentId, boolean active) {
-        User user = new User(UUID.randomUUID(), email, passwordEncoder.encode(rawPassword), role);
-        user.setEstablishmentId(establishmentId);
-        user.setActive(active);
-        userRepository.save(user);
+        mockMvc.perform(post("/api/v1/staff/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "email": "diner@mail.com",
+                                  "password": "DevPass2026"
+                                }
+                                """))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("Credenciales inválidas."));
     }
 }

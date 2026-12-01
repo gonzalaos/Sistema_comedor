@@ -1,44 +1,53 @@
 package com.comedor.auth.controller;
 
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.comedor.auth.dto.StaffProfileDto;
 import com.comedor.auth.model.User;
 import com.comedor.auth.model.UserRole;
 import com.comedor.auth.repository.UserRepository;
+import com.comedor.auth.service.StaffAuthService;
+import com.comedor.establishment.dto.EstablishmentSummaryDto;
 import com.comedor.establishment.model.Establishment;
 import com.comedor.establishment.repository.EstablishmentRepository;
-import com.comedor.shared.AbstractIntegrationTest;
+import com.comedor.shared.security.JwtAuthenticationFilter;
+import com.comedor.shared.security.JwtProperties;
 import com.comedor.shared.security.JwtService;
+import com.comedor.shared.security.SecurityConfig;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-@AutoConfigureMockMvc
-class StaffRbacIntegrationTest extends AbstractIntegrationTest {
+@WebMvcTest(controllers = StaffContextController.class)
+@Import({SecurityConfig.class, JwtService.class, JwtAuthenticationFilter.class, JwtProperties.class})
+class StaffRbacIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;
 
     @Autowired
-    private UserRepository userRepository;
-
-    @Autowired
-    private EstablishmentRepository establishmentRepository;
-
-    @Autowired
-    private PasswordEncoder passwordEncoder;
-
-    @Autowired
     private JwtService jwtService;
 
-    private Establishment central;
+    @MockitoBean
+    private UserRepository userRepository;
+
+    @MockitoBean
+    private EstablishmentRepository establishmentRepository;
+
+    @MockitoBean
+    private StaffAuthService staffAuthService;
+
+    private UUID centralId;
     private String adminToken;
     private String chefToken;
     private String counterToken;
@@ -46,21 +55,14 @@ class StaffRbacIntegrationTest extends AbstractIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        userRepository.deleteAll();
-        establishmentRepository.deleteAll();
+        centralId = UUID.randomUUID();
+        Establishment central = new Establishment(centralId, "Comedor Central", "comedor central", true, true);
+        when(establishmentRepository.findById(centralId)).thenReturn(Optional.of(central));
 
-        central = establishmentRepository.save(
-                new Establishment(UUID.randomUUID(), "Comedor Central", "comedor central", true, true)
-        );
-
-        adminToken = createStaffAndToken("admin.dev@comedor.local", UserRole.ADMIN, central.getId());
-        chefToken = createStaffAndToken("chef.dev@comedor.local", UserRole.CHEF, central.getId());
-        counterToken = createStaffAndToken("counter.dev@comedor.local", UserRole.COUNTER_MANAGER, central.getId());
-
-        User diner = userRepository.save(
-                new User(UUID.randomUUID(), "diner@mail.com", passwordEncoder.encode("DevPass2026"), UserRole.DINER)
-        );
-        dinerToken = jwtService.generateToken(diner.getId(), diner.getEmail(), diner.getRole());
+        adminToken = mockUserAndToken("admin.dev@comedor.local", UserRole.ADMIN, centralId, central);
+        chefToken = mockUserAndToken("chef.dev@comedor.local", UserRole.CHEF, centralId, central);
+        counterToken = mockUserAndToken("counter.dev@comedor.local", UserRole.COUNTER_MANAGER, centralId, central);
+        dinerToken = mockUserAndToken("diner@mail.com", UserRole.DINER, null, central);
     }
 
     @Test
@@ -71,7 +73,7 @@ class StaffRbacIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.email").value("admin.dev@comedor.local"))
                 .andExpect(jsonPath("$.role").value("ADMIN"))
-                .andExpect(jsonPath("$.establishment.id").value(central.getId().toString()));
+                .andExpect(jsonPath("$.establishment.id").value(centralId.toString()));
 
         mockMvc.perform(get("/api/v1/staff/me")
                         .header("Authorization", "Bearer " + dinerToken))
@@ -102,10 +104,24 @@ class StaffRbacIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(status().isForbidden());
     }
 
-    private String createStaffAndToken(String email, UserRole role, UUID establishmentId) {
-        User user = new User(UUID.randomUUID(), email, passwordEncoder.encode("DevPass2026"), role);
-        user.setEstablishmentId(establishmentId);
-        user = userRepository.save(user);
-        return jwtService.generateToken(user.getId(), user.getEmail(), user.getRole(), establishmentId);
+    private String mockUserAndToken(String email, UserRole role, UUID estId, Establishment central) {
+        UUID userId = UUID.randomUUID();
+        User user = new User(userId, email, "hashed", role);
+        user.setActive(true);
+        user.setEstablishmentId(estId);
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+
+        if (role != UserRole.DINER) {
+            when(staffAuthService.getCurrentStaff(userId)).thenReturn(
+                    new StaffProfileDto(
+                            userId,
+                            email,
+                            role,
+                            new EstablishmentSummaryDto(central.getId(), central.getName(), central.isOpen())
+                    )
+            );
+        }
+
+        return jwtService.generateToken(userId, email, role, estId);
     }
 }
