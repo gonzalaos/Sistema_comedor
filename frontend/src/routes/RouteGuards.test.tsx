@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from '../auth/AuthContext';
-import { PublicOnlyRoute, RequireDinerAuth, RequireEstablishment } from './RouteGuards';
+import { PublicOnlyRoute, RequireDinerAuth, RequireEstablishment, RequireStaffRole } from './RouteGuards';
 
 describe('RouteGuards', () => {
   beforeEach(() => {
@@ -229,6 +229,97 @@ describe('RouteGuards', () => {
       );
 
       expect(screen.getByText('Home del Comedor')).toBeInTheDocument();
+    });
+  });
+
+  describe('Staff RouteGuards', () => {
+    it('redirects authenticated Staff from /staff/login to their role home route', () => {
+      localStorage.setItem('auth_token', 'staff-jwt');
+      localStorage.setItem(
+        'auth_profile',
+        JSON.stringify({
+          id: 'staff-1',
+          email: 'chef.dev@comedor.local',
+          role: 'CHEF',
+          establishment: { id: 'est-1', name: 'Comedor Central', open: true },
+        })
+      );
+
+      render(
+        <AuthProvider>
+          <MemoryRouter initialEntries={['/staff/login']}>
+            <Routes>
+              <Route
+                path="/staff/login"
+                element={
+                  <PublicOnlyRoute>
+                    <div>Login Personal</div>
+                  </PublicOnlyRoute>
+                }
+              />
+              <Route path="/kitchen" element={<div>Panel Cocina</div>} />
+            </Routes>
+          </MemoryRouter>
+        </AuthProvider>
+      );
+
+      expect(screen.getByText('Panel Cocina')).toBeInTheDocument();
+      expect(screen.queryByText('Login Personal')).not.toBeInTheDocument();
+    });
+
+    it('redirects unauthenticated visitors from RequireStaffRole to /staff/login', () => {
+      render(
+        <AuthProvider>
+          <MemoryRouter initialEntries={['/admin']}>
+            <Routes>
+              <Route
+                path="/admin"
+                element={
+                  <RequireStaffRole allowedRole="ADMIN">
+                    <div>Panel Admin</div>
+                  </RequireStaffRole>
+                }
+              />
+              <Route path="/staff/login" element={<div>Login Personal</div>} />
+            </Routes>
+          </MemoryRouter>
+        </AuthProvider>
+      );
+
+      expect(screen.getByText('Login Personal')).toBeInTheDocument();
+    });
+
+    it('redirects cross-role Staff and Diners from RequireStaffRole to their own home route', () => {
+      localStorage.setItem('auth_token', 'staff-jwt');
+      localStorage.setItem(
+        'auth_profile',
+        JSON.stringify({
+          id: 'staff-2',
+          email: 'counter.dev@comedor.local',
+          role: 'COUNTER_MANAGER',
+          establishment: { id: 'est-1', name: 'Comedor Central', open: true },
+        })
+      );
+
+      render(
+        <AuthProvider>
+          <MemoryRouter initialEntries={['/admin']}>
+            <Routes>
+              <Route
+                path="/admin"
+                element={
+                  <RequireStaffRole allowedRole="ADMIN">
+                    <div>Panel Admin</div>
+                  </RequireStaffRole>
+                }
+              />
+              <Route path="/counter" element={<div>Panel Mostrador</div>} />
+            </Routes>
+          </MemoryRouter>
+        </AuthProvider>
+      );
+
+      expect(screen.getByText('Panel Mostrador')).toBeInTheDocument();
     });
   });
 });
