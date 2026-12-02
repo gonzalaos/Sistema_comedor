@@ -34,7 +34,7 @@ A diferencia de apps genéricas de delivery o menú digital, Sistema Comedor int
 - **Integridad transaccional**: Integración con Mercado Pago; el stock de ingredientes por receta se descuenta únicamente en transacción ACID tras pago aprobado.
 - **Calidad y pruebas**: TDD obligatorio (Vitest + React Testing Library en frontend; JUnit 5 + Mockito en backend).
 - **Cero emojis**: Prohibido el uso de emojis en UI, markup o código.
-- **Decisión abierta**: Se reemplazará el sistema visual actual (`design-taste-frontend-v1`) por un nuevo mundo visual y `DESIGN.md` en la siguiente fase.
+- **Sistema visual vigente**: Sistema de diseño **Porcelana & Azul Real** documentado en `DESIGN.md` y gobernado mediante la skill `impeccable` (`.agent/skills/impeccable/SKILL.md`).
 
 ## Brand Commitments
 
