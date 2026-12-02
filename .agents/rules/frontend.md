@@ -1,58 +1,50 @@
-# Frontend Design & Implementation Rules: design-taste-frontend-v1
+# Frontend Design & Implementation Rules: impeccable ("Credencial de Comedor")
 
-All frontend work in this repository (`frontend/src/**`) MUST strictly adhere to the guidelines established in [.agents/skills/design-taste-frontend-v1/SKILL.md](../../.agents/skills/design-taste-frontend-v1/SKILL.md).
+All frontend work in this repository (`frontend/src/**`) MUST strictly adhere to [.agent/skills/impeccable/SKILL.md](../../.agent/skills/impeccable/SKILL.md), [PRODUCT.md](../../PRODUCT.md), the active direction contracts in `.impeccable/surfaces/`, and `DESIGN.md` (once generated).
 
 ## Mandatory Directives for Agents
 
-1. **Active Baseline Calibration**:
-   - `DESIGN_VARIANCE: 8` (Asymmetric layout on desktop, split screens 50/50, clean white-space; aggressive collapse to single column `w-full px-4` on `< 768px`).
-   - `MOTION_INTENSITY: 6` (Fluid micro-physics, spring physics `type: "spring", stiffness: 100, damping: 20`, perpetual micro-interactions).
-   - `VISUAL_DENSITY: 4` (Generous padding, clean borders, airy presentation).
+1. **Visual World ("Credencial de Comedor")**:
+   - Operate-first institutional dining identity: every establishment and active session renders a clear, scannable **Credencial de Comedor** (establishment code, live service status, quick switch) in the shell header.
+   - Surface background: `#F7F8FA` (mineral white); card surface: `#FFFFFF` with `1px solid #E2E8F0` borders.
+   - Shell & structural header: `#16325B` (Cobalt Ink) with `#2563EB` accent border/focus.
+   - Primary text: `#0F172A` (`slate-900`, pure `#000000` is banned).
+   - Semantic status tokens: `#059669` (active/open), `#D97706` (high demand/delay), `#DC2626` (error/closed).
+   - Neon, generic AI purple/blue gradients, and decorative glassmorphism are banned.
 
 2. **Vite SPA Environment Adaptation**:
    - This project is a standalone React 19 + Vite 6 SPA (`frontend/`).
    - Omit Next.js-exclusive directives (`"use client"`, React Server Components `RSC`).
    - Never assume libraries exist: always check `frontend/package.json` before importing.
 
-3. **Color Palette & Visual Tokens**:
-   - Surface background: `#FAF9F6` (warm stone/cream).
-   - Primary text: `#18181B` (`zinc-900`, pure black `#000000` is banned).
-   - Primary accent: `#B45309` (warm terracotta/amber, saturation strictly `< 80%`).
-   - Neon, AI-purple/blue gradients, and generic glowing boxes are banned.
-   - Use Bento 2.0 surfaces: `rounded-[2rem]` to `rounded-[2.5rem]` with wide-spreading diffusion shadows (`shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)]`).
-
-4. **Typography Standards**:
-   - Headings & Titles: `Outfit` (`font-serif` or `font-heading`).
-   - Body & Paragraphs: `Plus Jakarta Sans` (`font-sans`).
+3. **Typography Standards**:
+   - UI & Headings: `IBM Plex Sans`.
+   - Codes, Prices, Order Numbers & Timers: `IBM Plex Mono` with `font-variant-numeric: tabular-nums`.
    - `Inter` is strictly banned.
 
-5. **Iconography & Anti-Emoji Policy**:
-   - Use exclusively `@phosphor-icons/react` or `@radix-ui/react-icons`.
+4. **Iconography & Anti-Emoji Policy**:
+   - Use exclusively `@phosphor-icons/react`.
    - Emojis are strictly banned anywhere in UI, code, or comments.
+   - Button Icon Rules:
+     - Primary submit/navigation CTAs: `ArrowRight` (`size={16}`, `weight="bold"`) on the right.
+     - Retry / refresh actions: `ArrowClockwise` (`size={16}`) on the left.
+     - Sign-out actions: `SignOut` (`size={16}`) on the left.
+     - Password visibility toggle: `Eye` / `EyeSlash` (`size={18}`).
 
-6. **Viewport Stability & Layout**:
+5. **Viewport Stability & Layout**:
    - Full-height containers MUST use `min-h-[100dvh]` (never `h-screen`).
-   - Grid over Flex-Math: use CSS Grid (`grid grid-cols-1 md:grid-cols-2 gap-6`).
+   - Grid over Flex-Math: use CSS Grid (`grid grid-cols-1 md:grid-cols-2 ...`) with strict vertical baseline alignment.
 
-7. **Complete State Coverage & Tactile Feedback**:
+6. **Complete State Coverage & Tactile Feedback**:
    - Implement loading skeletons, empty states with clear recovery actions, and inline Spanish error messages.
    - Interactive buttons must provide tactile feedback on `:active` (`active:scale-[0.98]`).
+   - Zero distracting perpetual animations in operational views (`/kitchen`, `/counter`).
 
-8. **Pre-Flight Verification**:
-   - Before completing any frontend task, verify the implementation against Section 10 of `design-taste-frontend-v1/SKILL.md`.
-
-9. **Shared UI Primitives (`frontend/src/components/ui/`)**:
+7. **Shared UI Primitives (`frontend/src/components/ui/`)**:
    - All form inputs (`FormInput`, `PasswordInput`), buttons (`PrimaryButton`, `SecondaryButton`), status pills (`StatusBadge`), surface containers (`SurfaceCard`), and alert/status banners (`AlertBanner`) MUST use the shared primitives in `frontend/src/components/ui/` rather than duplicating Tailwind class strings across Diner Portal and Staff Portal pages.
    - Live visual reference: in development (`import.meta.env.DEV`), all tokens and primitives are rendered at `/design-system`.
 
-10. **Iconography, Button Matrix & View Modes**:
-   - **Icon Library**: `@phosphor-icons/react` exclusively (zero emojis).
-   - **Button Icon Rules**:
-     - Primary submit/navigation CTAs (e.g., `"Ingresar"`, `"Crear cuenta"`): `ArrowRight` (`size={16}`, `weight="bold"`) on the right.
-     - Retry / refresh actions (e.g., `"Reintentar"`): `ArrowClockwise` (`size={16}`) on the left.
-     - Sign-out actions (`"Cerrar sesión"`): `SignOut` (`size={16}`) on the left.
-     - Password visibility toggle: `Eye` / `EyeSlash` (`size={18}`).
-     - Cancel / secondary text-only actions: no icon required unless clarifying direction (`ArrowLeft`).
-   - **View Modes**:
-     - **Standard / Management / Form Views** (`/login`, `/register`, `/staff/login`, `/establishments`, `/admin`, dish creation): uniform warm editorial tokens (`#FAF9F6`, `#18181B`, `#B45309`, `rounded-xl`, `rounded-[2rem]`).
-     - **Real-Time Operational Views** (Chef KDS `/kitchen`, Counter Dispatch `/counter`): reuse the exact same `components/ui/` primitives, while allowing higher-density layouts and subtle role-specific status accents without perpetual animations.
+8. **Verification & Quality Gate**:
+   - Read `.agent/skills/impeccable/reference/craft-floor.md` before any UI edit.
+   - Keep `impeccable hooks` enabled and resolve findings.
+   - Close each surface with `impeccable critique`, `audit`, and `polish`, and keep `DESIGN.md` updated.
