@@ -7,11 +7,16 @@
   --font-mono: 'IBM Plex Mono', monospace;
 
   --color-porcelain: #F8FAFC;
+  --color-surface-card: #FFFFFF;
   --color-slate-ink: #0F172A;
   --color-slate-muted: #475569;
   --color-royal: #2563EB;
   --color-royal-deep: #1D4ED8;
   --color-border-cool: #E2E8F0;
+  --color-border-input: #CBD5E1;
+  --color-status-open: #166534;
+  --color-status-warning: #92400E;
+  --color-status-error: #DC2626;
 }
 
 :root {

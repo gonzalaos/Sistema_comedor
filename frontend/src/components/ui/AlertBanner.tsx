@@ -29,7 +29,7 @@ export const AlertBanner: React.FC<AlertBannerProps> = ({
   return (
     <div
       role={role}
-      className={`flex items-start justify-between gap-3 p-3.5 rounded-xl border text-sm ${styles} ${className}`.trim()}
+      className={`flex items-center justify-between gap-3 p-3.5 rounded-xl border text-sm ${styles} ${className}`.trim()}
     >
       <div className="flex items-start gap-3">
         <Icon size={20} weight="fill" className={`shrink-0 mt-0.5 ${iconColor}`} aria-hidden="true" />
@@ -40,7 +40,7 @@ export const AlertBanner: React.FC<AlertBannerProps> = ({
           type="button"
           onClick={onDismiss}
           aria-label={dismissLabel}
-          className="p-1.5 -m-1 rounded-md opacity-80 hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] cursor-pointer shrink-0"
+          className="min-h-[44px] min-w-[44px] -my-2 -mr-2 inline-flex items-center justify-center rounded-lg opacity-80 hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] cursor-pointer shrink-0"
         >
           <XCircle size={18} weight="fill" aria-hidden="true" />
         </button>

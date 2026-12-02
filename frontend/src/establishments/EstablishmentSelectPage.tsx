@@ -1,14 +1,14 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   MagnifyingGlass,
   XCircle,
   ArrowRight,
+  ArrowLeft,
   Storefront,
   ArrowClockwise,
   SignOut,
-  ForkKnife,
 } from '@phosphor-icons/react';
 import { apiClient, ApiError } from '../api/apiClient';
 import { EstablishmentSummary } from '../api/types';
@@ -19,6 +19,7 @@ import { PrimaryButton } from '../components/ui/PrimaryButton';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { SurfaceCard } from '../components/ui/SurfaceCard';
 import { AlertBanner } from '../components/ui/AlertBanner';
+import { TopBar } from '../components/ui/TopBar';
 
 export const EstablishmentSelectPage: React.FC = () => {
   const navigate = useNavigate();
@@ -35,6 +36,21 @@ export const EstablishmentSelectPage: React.FC = () => {
   const searchInputRef = useRef<HTMLInputElement>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (
+        e.key === '/' &&
+        document.activeElement?.tagName !== 'INPUT' &&
+        document.activeElement?.tagName !== 'TEXTAREA'
+      ) {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const {
     data: establishments = [],
@@ -112,27 +128,41 @@ export const EstablishmentSelectPage: React.FC = () => {
 
   return (
     <div className="min-h-[100dvh] bg-[#F8FAFC] text-[#0F172A] flex flex-col">
-      <header className="h-16 bg-[#0F172A] text-[#F8FAFC] px-4 sm:px-8 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3 min-w-0">
-          <ForkKnife size={22} weight="bold" className="text-[#60A5FA] shrink-0" aria-hidden="true" />
-          <span className="font-bold tracking-tight text-base shrink-0">Sistema Comedor</span>
-          {activeEstablishment && (
+      <TopBar
+        leftExtra={
+          activeEstablishment && (
             <span className="hidden md:inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/10 text-xs text-[#E2E8F0]">
               Cambiando de comedor
             </span>
-          )}
-        </div>
-
-        <SecondaryButton
-          type="button"
-          disabled={isBusy}
-          onClick={() => logoutMutation.mutate()}
-          className="text-xs font-semibold shrink-0 bg-white/10 border-white/20 text-[#F8FAFC] hover:bg-white/20"
-        >
-          <SignOut size={16} aria-hidden="true" />
-          <span>{logoutMutation.isPending ? 'Cerrando sesión...' : 'Cerrar sesión'}</span>
-        </SecondaryButton>
-      </header>
+          )
+        }
+        rightContent={
+          <>
+            {activeEstablishment && (
+              <SecondaryButton
+                type="button"
+                variant="ghost-dark"
+                disabled={isBusy}
+                onClick={() => navigate('/')}
+                className="text-xs font-semibold"
+              >
+                <ArrowLeft size={16} aria-hidden="true" />
+                <span className="hidden sm:inline">Volver al comedor</span>
+              </SecondaryButton>
+            )}
+            <SecondaryButton
+              type="button"
+              variant="ghost-dark"
+              disabled={isBusy}
+              onClick={() => logoutMutation.mutate()}
+              className="text-xs font-semibold"
+            >
+              <SignOut size={16} aria-hidden="true" />
+              <span>{logoutMutation.isPending ? 'Cerrando sesión...' : 'Cerrar sesión'}</span>
+            </SecondaryButton>
+          </>
+        }
+      />
 
       <main className="flex-1 w-full max-w-4xl mx-auto py-8 px-4 sm:px-6 lg:px-8 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
@@ -183,7 +213,7 @@ export const EstablishmentSelectPage: React.FC = () => {
               type="button"
               onClick={handleClearSearch}
               aria-label="Limpiar búsqueda"
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#0F172A] p-2 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] cursor-pointer"
+              className="absolute right-1 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-[#64748B] hover:text-[#0F172A] rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] cursor-pointer"
             >
               <XCircle size={18} weight="fill" aria-hidden="true" />
             </button>
@@ -292,12 +322,13 @@ export const EstablishmentSelectPage: React.FC = () => {
                   const isCurrent = activeEstablishment?.id === est.id;
                   const isSelectingThis =
                     selectMutation.isPending && selectMutation.variables === est.id;
+                  const statusLabel = est.open ? 'Abierto' : 'Cerrado';
 
                   return (
                     <tr
                       key={est.id}
                       onClick={() => handleSelectRow(est.id)}
-                      className={`group border-b border-[#E2E8F0] last:border-b-0 transition-colors hover:bg-[#EFF6FF]/60 active:bg-[#DBEAFE] ${
+                      className={`group border-b border-[#E2E8F0] last:border-b-0 transition-colors hover:bg-[#EFF6FF]/60 active:bg-[#DBEAFE] focus-within:bg-[#EFF6FF]/60 focus-within:ring-2 focus-within:ring-inset focus-within:ring-[#2563EB] ${
                         isBusy ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
                       }`}
                     >
@@ -309,8 +340,8 @@ export const EstablishmentSelectPage: React.FC = () => {
                             e.stopPropagation();
                             handleSelectRow(est.id);
                           }}
-                          aria-label={`Seleccionar ${est.name}`}
-                          className="w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 rounded-lg cursor-pointer disabled:cursor-not-allowed"
+                          aria-label={`Seleccionar ${est.name}, ${statusLabel}${isCurrent ? ', Actual' : ''}`}
+                          className="w-full text-left focus:outline-none rounded-lg cursor-pointer disabled:cursor-not-allowed"
                         >
                           <div className="flex flex-wrap items-center gap-2.5">
                             <span className="text-base font-semibold text-[#0F172A] group-hover:text-[#2563EB] transition-colors">
@@ -333,14 +364,10 @@ export const EstablishmentSelectPage: React.FC = () => {
                         <div className="inline-flex items-center justify-end gap-3">
                           <StatusBadge
                             variant={est.open ? 'success' : 'neutral'}
+                            dot
                             className="justify-center min-w-[5.25rem] py-1 text-xs"
                           >
-                            <span
-                              className={`w-1.5 h-1.5 rounded-full ${
-                                est.open ? 'bg-[#16A34A]' : 'bg-[#64748B]'
-                              }`}
-                            />
-                            {est.open ? 'Abierto' : 'Cerrado'}
+                            {statusLabel}
                           </StatusBadge>
                           <ArrowRight
                             size={16}

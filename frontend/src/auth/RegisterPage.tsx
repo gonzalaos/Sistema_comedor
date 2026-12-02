@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { ArrowRight } from '@phosphor-icons/react';
+import { ArrowRight, CheckCircle } from '@phosphor-icons/react';
 import { apiClient } from '../api/apiClient';
 import { AuthResponse, ApiErrorPayload } from '../api/types';
 import { useAuth } from './AuthContext';
@@ -8,6 +8,8 @@ import { AlertBanner } from '../components/ui/AlertBanner';
 import { FormInput } from '../components/ui/FormInput';
 import { PasswordInput } from '../components/ui/PasswordInput';
 import { PrimaryButton } from '../components/ui/PrimaryButton';
+import { SurfaceCard } from '../components/ui/SurfaceCard';
+import { TopBar } from '../components/ui/TopBar';
 
 export const RegisterPage: React.FC = () => {
   const navigate = useNavigate();
@@ -90,80 +92,110 @@ export const RegisterPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-[100dvh] flex flex-col md:flex-row bg-[#FAF9F6] text-[#18181B] selection:bg-[#B45309]/20 selection:text-[#B45309]">
-      <div className="hidden md:flex md:w-1/2 bg-stone-900 text-stone-100 flex-col justify-between p-12 lg:p-16 border-r border-stone-800 relative overflow-hidden">
-        <div className="absolute inset-0 bg-radial from-amber-500/5 via-transparent to-transparent pointer-events-none" />
-        <div className="relative z-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-stone-800/80 border border-stone-700/60 text-xs uppercase tracking-widest text-amber-500 font-semibold backdrop-blur-sm">
-            <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-            Sistema Comedor
-          </div>
-          <h1 className="mt-8 font-serif text-4xl lg:text-5xl font-medium tracking-tight text-stone-100 leading-tight">
-            Acceso a comedores institucionales y selección ágil.
+    <div className="min-h-[100dvh] flex flex-col bg-[#F8FAFC] text-[#0F172A]">
+      <TopBar
+        rightContent={
+          <span className="hidden sm:inline text-xs text-[#CBD5E1]">
+            Tu almuerzo, sin filas
+          </span>
+        }
+      />
+
+      <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-8 py-8 md:py-16 grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
+        <section aria-labelledby="register-hero-heading" className="hidden md:block md:order-1 md:col-span-6 space-y-6">
+          <h1 id="register-hero-heading" className="text-3xl sm:text-4xl font-bold tracking-tight text-[#0F172A] leading-tight">
+            Crea tu cuenta y ordena en minutos.
           </h1>
-          <p className="mt-4 text-stone-400 text-base max-w-md font-sans leading-relaxed">
-            Regístrate para consultar el estado en tiempo real de los establecimientos y acceder a tu servicio gastronómico institucional.
+          <p className="text-base text-[#475569] leading-relaxed max-w-md">
+            Regístrate para elegir tu comedor, consultar los platos disponibles del día y retirar tu pedido sin demoras.
           </p>
-        </div>
-        <div className="relative z-10 text-xs text-stone-500 font-sans tracking-wide">
-          © 2026 Sistema Comedor. Calidad y transparencia en cada servicio.
-        </div>
-      </div>
+          <ul className="space-y-3 pt-2 text-sm text-[#334155]">
+            <li className="flex items-center gap-2.5">
+              <CheckCircle size={18} weight="fill" className="text-[#2563EB] shrink-0" aria-hidden="true" />
+              <span>Acceso a todos los comedores habilitados</span>
+            </li>
+            <li className="flex items-center gap-2.5">
+              <CheckCircle size={18} weight="fill" className="text-[#2563EB] shrink-0" aria-hidden="true" />
+              <span>Menú del turno actualizado en tiempo real</span>
+            </li>
+            <li className="flex items-center gap-2.5">
+              <CheckCircle size={18} weight="fill" className="text-[#2563EB] shrink-0" aria-hidden="true" />
+              <span>Aviso inmediato cuando tu pedido esté listo</span>
+            </li>
+          </ul>
+        </section>
 
-      <div className="w-full md:w-1/2 flex items-center justify-center p-6 sm:p-10 lg:p-16">
-        <div className="w-full max-w-md space-y-8 bg-white p-8 sm:p-10 rounded-[2rem] border border-stone-200/80 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)]">
-          <div>
-            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-stone-900">
-              Crear cuenta
-            </h2>
-            <p className="mt-2 text-sm text-stone-600">
-              ¿Ya tienes una cuenta registrada?{' '}
-              <Link to="/login" className="font-medium text-[#B45309] hover:text-[#92400e] transition-colors underline underline-offset-4">
-                Inicia sesión aquí
-              </Link>
-            </p>
-          </div>
+        <section aria-labelledby="register-form-heading" className="order-1 md:order-2 md:col-span-6">
+          <SurfaceCard className="p-6 sm:p-8 space-y-6">
+            <div>
+              <h2 id="register-form-heading" className="text-2xl font-bold tracking-tight text-[#0F172A]">
+                Crear cuenta
+              </h2>
+              <p className="mt-1.5 text-sm text-[#475569]">
+                ¿Ya tienes una cuenta registrada?{' '}
+                <Link
+                  to="/login"
+                  className="font-semibold text-[#2563EB] hover:text-[#1D4ED8] transition-colors underline underline-offset-4"
+                >
+                  Inicia sesión aquí
+                </Link>
+              </p>
+            </div>
 
-          {generalError && <AlertBanner variant="error" message={generalError} />}
+            {generalError && <AlertBanner variant="error" message={generalError} />}
 
-          <form onSubmit={handleSubmit} noValidate className="space-y-5">
-            <FormInput
-              id="email"
-              type="email"
-              label="Correo electrónico"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              error={fieldErrors.email}
-              placeholder="tu.nombre@institucion.com"
-            />
+            <form onSubmit={handleSubmit} noValidate className="space-y-4">
+              <FormInput
+                id="email"
+                type="email"
+                label="Correo electrónico"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                error={fieldErrors.email}
+                placeholder="tu.nombre@correo.com"
+              />
 
-            <PasswordInput
-              id="password"
-              label="Contraseña"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              error={fieldErrors.password}
-              placeholder="Mínimo 8 caracteres, letra y número"
-            />
+              <div>
+                <PasswordInput
+                  id="password"
+                  label="Contraseña"
+                  autoComplete="new-password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  error={fieldErrors.password}
+                  placeholder="Mínimo 8 caracteres, letra y número"
+                />
+                {!fieldErrors.password && (
+                  <p className="mt-1.5 text-xs text-[#475569]">
+                    Debe tener entre 8 y 72 caracteres, al menos una letra y un número.
+                  </p>
+                )}
+              </div>
 
-            <PasswordInput
-              id="confirmPassword"
-              label="Confirmar contraseña"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              error={fieldErrors.confirmPassword}
-              showLabel="Mostrar confirmación"
-              hideLabel="Ocultar confirmación"
-              placeholder="Repite tu contraseña exactamente"
-            />
+              <PasswordInput
+                id="confirmPassword"
+                label="Confirmar contraseña"
+                autoComplete="new-password"
+                required
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                error={fieldErrors.confirmPassword}
+                showLabel="Mostrar confirmación"
+                hideLabel="Ocultar confirmación"
+                placeholder="Repite tu contraseña exactamente"
+              />
 
-            <PrimaryButton type="submit" disabled={isSubmitting} className="mt-4">
-              <span>{isSubmitting ? 'Creando cuenta...' : 'Crear cuenta'}</span>
-              <ArrowRight size={16} weight="bold" />
-            </PrimaryButton>
-          </form>
-        </div>
-      </div>
+              <PrimaryButton type="submit" disabled={isSubmitting} className="mt-2 gap-2">
+                <span>{isSubmitting ? 'Creando cuenta...' : 'Crear cuenta'}</span>
+                <ArrowRight size={16} weight="bold" aria-hidden="true" />
+              </PrimaryButton>
+            </form>
+          </SurfaceCard>
+        </section>
+      </main>
     </div>
   );
 };

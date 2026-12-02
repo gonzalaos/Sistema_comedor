@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { ArrowRight, ForkKnife, CheckCircle } from '@phosphor-icons/react';
+import { ArrowRight, CheckCircle } from '@phosphor-icons/react';
 import { apiClient } from '../api/apiClient';
 import { AuthResponse, ApiErrorPayload } from '../api/types';
 import { useAuth } from './AuthContext';
@@ -9,6 +9,7 @@ import { FormInput } from '../components/ui/FormInput';
 import { PasswordInput } from '../components/ui/PasswordInput';
 import { PrimaryButton } from '../components/ui/PrimaryButton';
 import { SurfaceCard } from '../components/ui/SurfaceCard';
+import { TopBar } from '../components/ui/TopBar';
 
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
@@ -80,18 +81,16 @@ export const LoginPage: React.FC = () => {
 
   return (
     <div className="min-h-[100dvh] flex flex-col bg-[#F8FAFC] text-[#0F172A]">
-      <header className="h-16 bg-[#0F172A] text-[#F8FAFC] px-4 sm:px-8 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <ForkKnife size={22} weight="bold" className="text-[#60A5FA]" aria-hidden="true" />
-          <span className="font-bold tracking-tight text-base">Sistema Comedor</span>
-        </div>
-        <span className="hidden sm:inline text-xs text-[#CBD5E1]">
-          Tu almuerzo, sin filas
-        </span>
-      </header>
+      <TopBar
+        rightContent={
+          <span className="hidden sm:inline text-xs text-[#CBD5E1]">
+            Tu almuerzo, sin filas
+          </span>
+        }
+      />
 
       <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-8 py-8 md:py-16 grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
-        <section aria-labelledby="login-hero-heading" className="order-2 md:order-1 md:col-span-6 space-y-6">
+        <section aria-labelledby="login-hero-heading" className="hidden md:block md:order-1 md:col-span-6 space-y-6">
           <h1 id="login-hero-heading" className="text-3xl sm:text-4xl font-bold tracking-tight text-[#0F172A] leading-tight">
             ¿Dónde almorzamos hoy?
           </h1>
@@ -170,7 +169,7 @@ export const LoginPage: React.FC = () => {
                 to="/staff/login"
                 className="inline-flex items-center min-h-[44px] px-2 hover:text-[#0F172A] transition-colors underline underline-offset-4"
               >
-                ¿Eres personal del comedor? Ingresá aquí
+                ¿Eres personal del comedor? Ingresa aquí
               </Link>
             </div>
           </SurfaceCard>

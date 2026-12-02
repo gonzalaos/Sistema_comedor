@@ -199,7 +199,7 @@ describe('LoginPage', () => {
     await user.click(screen.getByRole('button', { name: /Ingresar/i }));
     expect(screen.getByText(/El correo electrónico es obligatorio/i)).toBeInTheDocument();
 
-    const staffLink = screen.getByRole('link', { name: /¿Eres personal del comedor\? Ingresá aquí/i });
+    const staffLink = screen.getByRole('link', { name: /¿Eres personal del comedor\? Ingresa aquí/i });
     expect(staffLink).toHaveAttribute('href', '/staff/login');
   });
 });
