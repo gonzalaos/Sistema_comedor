@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowClockwise, ArrowRight, SignOut } from '@phosphor-icons/react';
+import { ArrowClockwise, ArrowRight, IdentificationCard, SignOut } from '@phosphor-icons/react';
 import { AlertBanner } from '../components/ui/AlertBanner';
 import { FormInput } from '../components/ui/FormInput';
 import { PasswordInput } from '../components/ui/PasswordInput';
@@ -13,50 +13,68 @@ export const DesignSystemPage: React.FC = () => {
   const [samplePassword, setSamplePassword] = useState('');
 
   return (
-    <div className="min-h-[100dvh] bg-[#FAF9F6] text-[#18181B] px-6 py-10 md:px-12">
-      <div className="max-w-5xl mx-auto space-y-10">
-        <header className="space-y-2 border-b border-stone-200 pb-6">
-          <StatusBadge variant="accent">Solo desarrollo</StatusBadge>
-          <h1 className="font-serif text-3xl md:text-4xl font-semibold tracking-tight text-stone-900">
-            Sistema de Diseño — Sistema Comedor
+    <div className="min-h-[100dvh] bg-[#F7F8FA] text-[#0F172A]">
+      <header className="h-16 bg-[#16325B] text-white border-b-[3px] border-[#2563EB] px-6 md:px-10 flex items-center justify-between">
+        <div className="flex items-center gap-3.5">
+          <IdentificationCard size={22} weight="bold" className="text-[#93C5FD]" aria-hidden="true" />
+          <span className="font-bold tracking-tight text-base">SISTEMA COMEDOR</span>
+          <span className="hidden sm:inline-flex items-center gap-2 px-3 py-1 rounded-md bg-white/10 border border-white/20 text-xs">
+            <span className="font-mono font-semibold tabular-nums">COM-01</span>
+            <span>Comedor Central Campus</span>
+            <span className="px-2 py-0.5 rounded-full bg-[#059669] text-white text-[10px] font-semibold uppercase tracking-wide">
+              Abierto
+            </span>
+          </span>
+        </div>
+        <StatusBadge variant="accent">Solo desarrollo</StatusBadge>
+      </header>
+
+      <div className="max-w-5xl mx-auto px-6 py-10 space-y-10">
+        <div className="space-y-2 border-b border-[#E2E8F0] pb-6">
+          <h1 className="text-3xl font-bold tracking-tight text-[#0F172A]">
+            Sistema de Diseño — Credencial de Comedor
           </h1>
-          <p className="text-sm text-stone-600 max-w-2xl">
-            Catálogo vivo de tokens, tipografía, botones, iconografía y primitivas compartidas en{' '}
-            <code className="px-1.5 py-0.5 rounded bg-stone-200/70 text-xs">frontend/src/components/ui/</code>.
+          <p className="text-sm text-[#475569] max-w-2xl">
+            Catálogo vivo de tokens, tipografía (<span className="font-mono">IBM Plex Sans</span> e{' '}
+            <span className="font-mono">IBM Plex Mono</span>), botones, iconografía y primitivas compartidas en{' '}
+            <code className="px-1.5 py-0.5 rounded bg-[#E2E8F0] font-mono text-xs text-[#0F172A]">
+              frontend/src/components/ui/
+            </code>
+            .
           </p>
-        </header>
+        </div>
 
         <section className="space-y-4">
-          <h2 className="font-serif text-xl font-semibold text-stone-900">1. Tokens de Color y Tipografía</h2>
+          <h2 className="text-xl font-bold text-[#0F172A]">Tokens de Color y Superficies</h2>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <SurfaceCard className="p-4 space-y-2">
-              <div className="h-12 rounded-xl bg-[#FAF9F6] border border-stone-300" />
-              <p className="text-xs font-semibold">Superficie Base</p>
-              <p className="text-xs text-stone-500">#FAF9F6</p>
+              <div className="h-12 rounded-lg bg-[#F7F8FA] border border-[#E2E8F0]" />
+              <p className="text-xs font-semibold text-[#0F172A]">Superficie Mineral</p>
+              <p className="text-xs font-mono text-[#475569] tabular-nums">#F7F8FA</p>
             </SurfaceCard>
             <SurfaceCard className="p-4 space-y-2">
-              <div className="h-12 rounded-xl bg-[#18181B]" />
-              <p className="text-xs font-semibold">Texto Principal</p>
-              <p className="text-xs text-stone-500">#18181B</p>
+              <div className="h-12 rounded-lg bg-[#16325B]" />
+              <p className="text-xs font-semibold text-[#0F172A]">Cobalt Ink (Shell)</p>
+              <p className="text-xs font-mono text-[#475569] tabular-nums">#16325B</p>
             </SurfaceCard>
             <SurfaceCard className="p-4 space-y-2">
-              <div className="h-12 rounded-xl bg-[#B45309]" />
-              <p className="text-xs font-semibold">Acento Terracota</p>
-              <p className="text-xs text-stone-500">#B45309</p>
+              <div className="h-12 rounded-lg bg-[#2563EB]" />
+              <p className="text-xs font-semibold text-[#0F172A]">Acción Primaria</p>
+              <p className="text-xs font-mono text-[#475569] tabular-nums">#2563EB</p>
             </SurfaceCard>
             <SurfaceCard className="p-4 space-y-2">
-              <div className="h-12 rounded-xl bg-white border border-stone-200" />
-              <p className="text-xs font-semibold">Tarjeta / Tabla</p>
-              <p className="text-xs text-stone-500">#FFFFFF · rounded-[2rem]</p>
+              <div className="h-12 rounded-lg bg-[#0F172A]" />
+              <p className="text-xs font-semibold text-[#0F172A]">Texto Principal</p>
+              <p className="text-xs font-mono text-[#475569] tabular-nums">#0F172A</p>
             </SurfaceCard>
           </div>
         </section>
 
         <section className="space-y-4">
-          <h2 className="font-serif text-xl font-semibold text-stone-900">2. Botones e Iconografía</h2>
+          <h2 className="text-xl font-bold text-[#0F172A]">Botones e Iconografía</h2>
           <SurfaceCard className="p-6 flex flex-wrap items-center gap-4">
             <div className="w-48">
-              <PrimaryButton type="button">
+              <PrimaryButton type="button" className="gap-2">
                 <span>Ingresar</span>
                 <ArrowRight size={16} weight="bold" />
               </PrimaryButton>
@@ -74,7 +92,7 @@ export const DesignSystemPage: React.FC = () => {
         </section>
 
         <section className="space-y-4">
-          <h2 className="font-serif text-xl font-semibold text-stone-900">3. Inputs y Alertas</h2>
+          <h2 className="text-xl font-bold text-[#0F172A]">Inputs, Alertas y Estados</h2>
           <SurfaceCard className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-4">
               <FormInput
@@ -83,7 +101,7 @@ export const DesignSystemPage: React.FC = () => {
                 label="Correo electrónico"
                 value={sampleEmail}
                 onChange={(e) => setSampleEmail(e.target.value)}
-                placeholder="nombre@comedor.local"
+                placeholder="usuario@institucion.edu"
               />
               <PasswordInput
                 id="ds-password"
@@ -101,7 +119,7 @@ export const DesignSystemPage: React.FC = () => {
                 <StatusBadge variant="accent">Actual</StatusBadge>
                 <StatusBadge variant="success">Abierto</StatusBadge>
                 <StatusBadge variant="neutral">Cerrado</StatusBadge>
-                <StatusBadge variant="warning">Pendiente</StatusBadge>
+                <StatusBadge variant="warning">Demora</StatusBadge>
               </div>
             </div>
           </SurfaceCard>

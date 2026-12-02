@@ -11,7 +11,7 @@ export const SurfaceCard: React.FC<SurfaceCardProps> = ({
 }) => {
   return (
     <div
-      className={`rounded-[2rem] bg-white border border-stone-200/80 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] ${className}`}
+      className={`rounded-xl bg-white border border-[#E2E8F0] shadow-[0_1px_3px_rgba(15,23,42,0.06)] ${className}`.trim()}
     >
       {children}
     </div>

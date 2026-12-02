@@ -13,7 +13,7 @@ export const PrimaryButton: React.FC<PrimaryButtonProps> = ({
   return (
     <button
       type={type}
-      className={`w-full flex justify-center items-center rounded-xl bg-[#B45309] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#92400E] focus:outline-none focus:ring-2 focus:ring-[#B45309] focus:ring-offset-2 disabled:opacity-60 active:scale-[0.99] transition-all ${className}`.trim()}
+      className={`w-full flex justify-center items-center rounded-lg bg-[#2563EB] px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:ring-offset-2 disabled:opacity-60 active:scale-[0.99] transition-colors cursor-pointer ${className}`.trim()}
       {...props}
     >
       {children}

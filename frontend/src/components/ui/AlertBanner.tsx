@@ -16,16 +16,16 @@ export const AlertBanner: React.FC<AlertBannerProps> = ({
 }) => {
   const styles =
     variant === 'error'
-      ? 'border-red-200 bg-red-50 text-red-900'
-      : 'border-amber-200/70 bg-amber-50 text-amber-900';
+      ? 'border-[#FECACA] bg-[#FEF2F2] text-[#991B1B]'
+      : 'border-[#FDE68A] bg-[#FFFBEB] text-[#92400E]';
 
   const Icon = role === 'status' ? Info : WarningCircle;
-  const iconColor = variant === 'error' ? 'text-red-600' : 'text-[#B45309]';
+  const iconColor = variant === 'error' ? 'text-[#DC2626]' : 'text-[#D97706]';
 
   return (
     <div
       role={role}
-      className={`flex items-start gap-3 p-4 rounded-xl border text-sm shadow-sm ${styles} ${className}`.trim()}
+      className={`flex items-start gap-3 p-3.5 rounded-lg border text-sm ${styles} ${className}`.trim()}
     >
       <Icon size={20} weight="fill" className={`shrink-0 mt-0.5 ${iconColor}`} aria-hidden="true" />
       <span>{message}</span>

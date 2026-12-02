@@ -1,25 +1,30 @@
 @import "tailwindcss";
 
 @theme {
-  --font-heading: 'Outfit', sans-serif;
-  --font-body: 'Plus Jakarta Sans', sans-serif;
+  --font-sans: 'IBM Plex Sans', sans-serif;
+  --font-heading: 'IBM Plex Sans', sans-serif;
+  --font-body: 'IBM Plex Sans', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
 
-  --color-warm-stone: #FAF9F6;
-  --color-zinc-main: #18181B;
-  --color-terracotta: #B45309;
+  --color-mineral: #F7F8FA;
+  --color-cobalt-ink: #16325B;
+  --color-cobalt: #2563EB;
+  --color-ink: #0F172A;
+  --color-border-crisp: #E2E8F0;
 }
 
 :root {
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  color: #18181B;
-  background-color: #FAF9F6;
+  font-family: 'IBM Plex Sans', sans-serif;
+  color: #0F172A;
+  background-color: #F7F8FA;
+  caret-color: #2563EB;
 }
 
 body {
   margin: 0;
   min-height: 100dvh;
-  background-color: #FAF9F6;
-  color: #18181B;
+  background-color: #F7F8FA;
+  color: #0F172A;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -30,5 +35,43 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: 'Outfit', sans-serif;
+  font-family: 'IBM Plex Sans', sans-serif;
+  letter-spacing: -0.02em;
+}
+
+::selection {
+  background-color: rgba(37, 99, 235, 0.16);
+  color: #16325B;
+}
+
+:focus-visible {
+  outline: 2px solid #2563EB;
+  outline-offset: 2px;
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
+.font-mono,
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F1F5F9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
 }
