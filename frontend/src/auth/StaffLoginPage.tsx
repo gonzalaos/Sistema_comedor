@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, ShieldCheck } from '@phosphor-icons/react';
 import { apiClient, ApiError } from '../api/apiClient';
@@ -14,6 +14,9 @@ import { TopBar } from '../components/ui/TopBar';
 export const StaffLoginPage: React.FC = () => {
   const navigate = useNavigate();
   const { login, expiredNotice, clearExpiredNotice } = useAuth();
+
+  const emailRef = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -36,6 +39,13 @@ export const StaffLoginPage: React.FC = () => {
     }
 
     setFieldErrors(errors);
+
+    if (errors.email) {
+      emailRef.current?.focus();
+    } else if (errors.password) {
+      passwordRef.current?.focus();
+    }
+
     return Object.keys(errors).length === 0;
   };
 
@@ -106,6 +116,7 @@ export const StaffLoginPage: React.FC = () => {
 
             <form onSubmit={handleSubmit} noValidate className="space-y-4">
               <FormInput
+                ref={emailRef}
                 id="staff-email"
                 label="Correo electrónico"
                 type="email"
@@ -118,6 +129,7 @@ export const StaffLoginPage: React.FC = () => {
               />
 
               <PasswordInput
+                ref={passwordRef}
                 id="staff-password"
                 label="Contraseña"
                 autoComplete="current-password"
@@ -128,9 +140,9 @@ export const StaffLoginPage: React.FC = () => {
                 placeholder="Ingresa tu contraseña"
               />
 
-              <PrimaryButton type="submit" disabled={isSubmitting} className="mt-2 gap-2">
+              <PrimaryButton type="submit" isLoading={isSubmitting} className="mt-2 gap-2">
                 <span>{isSubmitting ? 'Ingresando...' : 'Ingresar'}</span>
-                <ArrowRight size={16} weight="bold" aria-hidden="true" />
+                {!isSubmitting && <ArrowRight size={16} weight="bold" aria-hidden="true" />}
               </PrimaryButton>
             </form>
 

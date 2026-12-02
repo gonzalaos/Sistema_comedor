@@ -4,6 +4,7 @@ import { AlertBanner } from '../components/ui/AlertBanner';
 import { FormInput } from '../components/ui/FormInput';
 import { PasswordInput } from '../components/ui/PasswordInput';
 import { PrimaryButton } from '../components/ui/PrimaryButton';
+import { SearchInput } from '../components/ui/SearchInput';
 import { SecondaryButton } from '../components/ui/SecondaryButton';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { SurfaceCard } from '../components/ui/SurfaceCard';
@@ -12,6 +13,7 @@ import { TopBar } from '../components/ui/TopBar';
 export const DesignSystemPage: React.FC = () => {
   const [sampleEmail, setSampleEmail] = useState('');
   const [samplePassword, setSamplePassword] = useState('');
+  const [sampleSearch, setSampleSearch] = useState('');
 
   return (
     <div className="min-h-[100dvh] bg-[#F8FAFC] text-[#0F172A] flex flex-col">
@@ -64,7 +66,7 @@ export const DesignSystemPage: React.FC = () => {
               <p className="text-xs font-mono text-[#475569] tabular-nums">#166534</p>
             </SurfaceCard>
             <SurfaceCard className="p-4 space-y-2">
-              <div className="h-12 rounded-xl bg-[#D97706]" />
+              <div className="h-12 rounded-xl bg-[#92400E]" />
               <p className="text-xs font-semibold text-[#0F172A]">Demora (AA)</p>
               <p className="text-xs font-mono text-[#475569] tabular-nums">#92400E</p>
             </SurfaceCard>
@@ -103,7 +105,7 @@ export const DesignSystemPage: React.FC = () => {
               </PrimaryButton>
             </div>
             <div className="w-44">
-              <PrimaryButton type="button" disabled className="gap-2">
+              <PrimaryButton type="button" isLoading className="gap-2">
                 <span>Ingresando...</span>
               </PrimaryButton>
             </div>
@@ -123,12 +125,21 @@ export const DesignSystemPage: React.FC = () => {
           <h2 className="text-xl font-bold text-[#0F172A]">Inputs, Alertas y Estados</h2>
           <SurfaceCard className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-4">
+              <SearchInput
+                aria-label="Buscar ejemplo"
+                value={sampleSearch}
+                onChange={(e) => setSampleSearch(e.target.value)}
+                onClear={() => setSampleSearch('')}
+                shortcutHint="/"
+                placeholder="Buscar por nombre..."
+              />
               <FormInput
                 id="ds-email"
                 type="email"
                 label="Correo electrónico"
                 value={sampleEmail}
                 onChange={(e) => setSampleEmail(e.target.value)}
+                hint="Usa tu correo personal o institucional."
                 placeholder="tu.nombre@correo.com"
               />
               <PasswordInput

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle } from '@phosphor-icons/react';
 import { apiClient } from '../api/apiClient';
@@ -15,6 +15,10 @@ export const RegisterPage: React.FC = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
 
+  const emailRef = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
+  const confirmPasswordRef = useRef<HTMLInputElement>(null);
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -22,6 +26,10 @@ export const RegisterPage: React.FC = () => {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const hasMinLength = password.length >= 8 && new TextEncoder().encode(password).length <= 72;
+  const hasLetter = /\p{L}/u.test(password);
+  const hasDigit = /\p{N}/u.test(password);
 
   const validateForm = (): boolean => {
     const errors: Record<string, string> = {};
@@ -38,8 +46,6 @@ export const RegisterPage: React.FC = () => {
     if (!password) {
       errors.password = 'La contraseña es obligatoria.';
     } else {
-      const hasLetter = /\p{L}/u.test(password);
-      const hasDigit = /\p{N}/u.test(password);
       const byteLength = new TextEncoder().encode(password).length;
 
       if (byteLength > 72) {
@@ -56,6 +62,15 @@ export const RegisterPage: React.FC = () => {
     }
 
     setFieldErrors(errors);
+
+    if (errors.email) {
+      emailRef.current?.focus();
+    } else if (errors.password) {
+      passwordRef.current?.focus();
+    } else if (errors.confirmPassword) {
+      confirmPasswordRef.current?.focus();
+    }
+
     return Object.keys(errors).length === 0;
   };
 
@@ -146,6 +161,7 @@ export const RegisterPage: React.FC = () => {
 
             <form onSubmit={handleSubmit} noValidate className="space-y-4">
               <FormInput
+                ref={emailRef}
                 id="email"
                 type="email"
                 label="Correo electrónico"
@@ -159,6 +175,7 @@ export const RegisterPage: React.FC = () => {
 
               <div>
                 <PasswordInput
+                  ref={passwordRef}
                   id="password"
                   label="Contraseña"
                   autoComplete="new-password"
@@ -166,16 +183,26 @@ export const RegisterPage: React.FC = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   error={fieldErrors.password}
+                  hint="Debe tener entre 8 y 72 caracteres, al menos una letra y un número."
                   placeholder="Mínimo 8 caracteres, letra y número"
                 />
-                {!fieldErrors.password && (
-                  <p className="mt-1.5 text-xs text-[#475569]">
-                    Debe tener entre 8 y 72 caracteres, al menos una letra y un número.
-                  </p>
+                {password.length > 0 && (
+                  <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs" aria-live="polite">
+                    <li className={hasMinLength ? 'text-[#166534] font-medium' : 'text-[#64748B]'}>
+                      {hasMinLength ? '✓ 8-72 caracteres' : '• 8-72 caracteres'}
+                    </li>
+                    <li className={hasLetter ? 'text-[#166534] font-medium' : 'text-[#64748B]'}>
+                      {hasLetter ? '✓ 1 letra' : '• 1 letra'}
+                    </li>
+                    <li className={hasDigit ? 'text-[#166534] font-medium' : 'text-[#64748B]'}>
+                      {hasDigit ? '✓ 1 número' : '• 1 número'}
+                    </li>
+                  </ul>
                 )}
               </div>
 
               <PasswordInput
+                ref={confirmPasswordRef}
                 id="confirmPassword"
                 label="Confirmar contraseña"
                 autoComplete="new-password"
@@ -188,9 +215,9 @@ export const RegisterPage: React.FC = () => {
                 placeholder="Repite tu contraseña exactamente"
               />
 
-              <PrimaryButton type="submit" disabled={isSubmitting} className="mt-2 gap-2">
+              <PrimaryButton type="submit" isLoading={isSubmitting} className="mt-2 gap-2">
                 <span>{isSubmitting ? 'Creando cuenta...' : 'Crear cuenta'}</span>
-                <ArrowRight size={16} weight="bold" aria-hidden="true" />
+                {!isSubmitting && <ArrowRight size={16} weight="bold" aria-hidden="true" />}
               </PrimaryButton>
             </form>
           </SurfaceCard>

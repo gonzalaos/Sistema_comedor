@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle } from '@phosphor-icons/react';
 import { apiClient } from '../api/apiClient';
@@ -14,6 +14,9 @@ import { TopBar } from '../components/ui/TopBar';
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const { login, expiredNotice, clearExpiredNotice } = useAuth();
+
+  const emailRef = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -39,6 +42,13 @@ export const LoginPage: React.FC = () => {
     }
 
     setFieldErrors(errors);
+
+    if (errors.email) {
+      emailRef.current?.focus();
+    } else if (errors.password) {
+      passwordRef.current?.focus();
+    }
+
     return Object.keys(errors).length === 0;
   };
 
@@ -136,6 +146,7 @@ export const LoginPage: React.FC = () => {
 
             <form onSubmit={handleSubmit} noValidate className="space-y-4">
               <FormInput
+                ref={emailRef}
                 id="email"
                 type="email"
                 label="Correo electrónico"
@@ -148,6 +159,7 @@ export const LoginPage: React.FC = () => {
               />
 
               <PasswordInput
+                ref={passwordRef}
                 id="password"
                 label="Contraseña"
                 autoComplete="current-password"
@@ -155,12 +167,13 @@ export const LoginPage: React.FC = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 error={fieldErrors.password}
+                hint="¿Olvidaste tu contraseña? Solicita asistencia en el mostrador o administración de tu comedor."
                 placeholder="Ingresa tu contraseña"
               />
 
-              <PrimaryButton type="submit" disabled={isSubmitting} className="mt-2 gap-2">
+              <PrimaryButton type="submit" isLoading={isSubmitting} className="mt-2 gap-2">
                 <span>{isSubmitting ? 'Ingresando...' : 'Ingresar'}</span>
-                <ArrowRight size={16} weight="bold" aria-hidden="true" />
+                {!isSubmitting && <ArrowRight size={16} weight="bold" aria-hidden="true" />}
               </PrimaryButton>
             </form>
 

@@ -2,8 +2,6 @@ import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  MagnifyingGlass,
-  XCircle,
   ArrowRight,
   ArrowLeft,
   Storefront,
@@ -20,12 +18,14 @@ import { StatusBadge } from '../components/ui/StatusBadge';
 import { SurfaceCard } from '../components/ui/SurfaceCard';
 import { AlertBanner } from '../components/ui/AlertBanner';
 import { TopBar } from '../components/ui/TopBar';
+import { SearchInput } from '../components/ui/SearchInput';
 
 export const EstablishmentSelectPage: React.FC = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const {
     isAuthenticated,
+    diner,
     activeEstablishment,
     setActiveEstablishment,
     logout,
@@ -34,6 +34,7 @@ export const EstablishmentSelectPage: React.FC = () => {
   } = useAuth();
 
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const rowButtonRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -116,6 +117,8 @@ export const EstablishmentSelectPage: React.FC = () => {
     );
   }, [establishments, searchQuery]);
 
+  const allClosed = establishments.length > 0 && establishments.every((e) => !e.open);
+
   const handleClearSearch = () => {
     setSearchQuery('');
     searchInputRef.current?.focus();
@@ -124,6 +127,31 @@ export const EstablishmentSelectPage: React.FC = () => {
   const handleSelectRow = (establishmentId: string) => {
     if (isBusy) return;
     selectMutation.mutate(establishmentId);
+  };
+
+  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' && filteredEstablishments.length === 1 && !isBusy) {
+      e.preventDefault();
+      handleSelectRow(filteredEstablishments[0].id);
+    } else if (e.key === 'ArrowDown' && filteredEstablishments.length > 0) {
+      e.preventDefault();
+      rowButtonRefs.current[0]?.focus();
+    }
+  };
+
+  const handleRowKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      const next = rowButtonRefs.current[index + 1];
+      if (next) next.focus();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (index === 0) {
+        searchInputRef.current?.focus();
+      } else {
+        rowButtonRefs.current[index - 1]?.focus();
+      }
+    }
   };
 
   return (
@@ -138,6 +166,11 @@ export const EstablishmentSelectPage: React.FC = () => {
         }
         rightContent={
           <>
+            {diner?.email && (
+              <span className="hidden lg:inline text-xs text-[#CBD5E1] truncate max-w-[200px]">
+                {diner.email}
+              </span>
+            )}
             {activeEstablishment && (
               <SecondaryButton
                 type="button"
@@ -187,38 +220,24 @@ export const EstablishmentSelectPage: React.FC = () => {
 
         {errorMessage && <AlertBanner variant="error" message={errorMessage} />}
 
-        <div className="relative">
-          <MagnifyingGlass
-            size={18}
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#64748B]"
-            aria-hidden="true"
+        {!isLoading && !isError && allClosed && (
+          <AlertBanner
+            variant="warning"
+            role="status"
+            message="Todos los comedores están cerrados en este momento. Puedes seleccionar uno igualmente para consultar su información."
           />
-          <input
-            ref={searchInputRef}
-            type="text"
-            aria-label="Buscar comedor por nombre"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Escape' && searchQuery) {
-                e.preventDefault();
-                handleClearSearch();
-              }
-            }}
-            placeholder="Buscar por nombre (ej. Central, Ingeniería...)"
-            className="w-full pl-10 pr-12 py-3 rounded-xl border border-[#CBD5E1] bg-white text-[#0F172A] placeholder-[#64748B] text-sm focus:outline-none focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] transition-colors"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={handleClearSearch}
-              aria-label="Limpiar búsqueda"
-              className="absolute right-1 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-[#64748B] hover:text-[#0F172A] rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] cursor-pointer"
-            >
-              <XCircle size={18} weight="fill" aria-hidden="true" />
-            </button>
-          )}
-        </div>
+        )}
+
+        <SearchInput
+          ref={searchInputRef}
+          aria-label="Buscar comedor por nombre"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          onClear={handleClearSearch}
+          onKeyDown={handleSearchKeyDown}
+          shortcutHint="/"
+          placeholder="Buscar por nombre (ej. Central, Ingeniería...)"
+        />
 
         {isLoading ? (
           <SurfaceCard className="overflow-x-auto">
@@ -318,7 +337,7 @@ export const EstablishmentSelectPage: React.FC = () => {
                 </tr>
               </thead>
               <tbody>
-                {filteredEstablishments.map((est) => {
+                {filteredEstablishments.map((est, index) => {
                   const isCurrent = activeEstablishment?.id === est.id;
                   const isSelectingThis =
                     selectMutation.isPending && selectMutation.variables === est.id;
@@ -334,8 +353,12 @@ export const EstablishmentSelectPage: React.FC = () => {
                     >
                       <td className="py-4 px-5">
                         <button
+                          ref={(el) => {
+                            rowButtonRefs.current[index] = el;
+                          }}
                           type="button"
                           disabled={isBusy}
+                          onKeyDown={(e) => handleRowKeyDown(e, index)}
                           onClick={(e) => {
                             e.stopPropagation();
                             handleSelectRow(est.id);
@@ -356,7 +379,7 @@ export const EstablishmentSelectPage: React.FC = () => {
                               ? 'Seleccionando...'
                               : est.open
                               ? 'Abierto para pedidos ahora'
-                              : 'Fuera de horario de atención'}
+                              : 'Fuera de horario (solo consulta)'}
                           </p>
                         </button>
                       </td>
