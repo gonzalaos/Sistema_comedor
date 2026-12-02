@@ -20,6 +20,10 @@ export const PasswordInput: React.FC<PasswordInputProps> = ({
 }) => {
   const [showPassword, setShowPassword] = useState(false);
 
+  const borderClasses = error
+    ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]'
+    : 'border-[#CBD5E1] focus:border-[#2563EB] focus:ring-[#2563EB]';
+
   return (
     <div>
       <label
@@ -34,14 +38,15 @@ export const PasswordInput: React.FC<PasswordInputProps> = ({
           type={showPassword ? 'text' : 'password'}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? `${id}-error` : undefined}
-          className={`w-full px-3.5 py-2.5 pr-11 rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] text-[#0F172A] placeholder-[#64748B] text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-[#2563EB] focus:bg-white transition-colors ${className}`.trim()}
+          className={`w-full px-3.5 py-2.5 pr-11 rounded-xl border bg-[#F8FAFC] text-[#0F172A] placeholder-[#64748B] text-sm focus:outline-none focus:ring-1 focus:bg-white transition-colors ${borderClasses} ${className}`.trim()}
           {...props}
         />
         <button
           type="button"
           onClick={() => setShowPassword((prev) => !prev)}
           aria-label={showPassword ? hideLabel : showLabel}
-          className="absolute inset-y-0 right-0 flex items-center px-3 text-[#64748B] hover:text-[#0F172A] cursor-pointer"
+          aria-pressed={showPassword}
+          className="absolute inset-y-0 right-0 flex items-center px-3 text-[#64748B] hover:text-[#0F172A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded-r-xl cursor-pointer"
         >
           {showPassword ? <EyeSlash size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
         </button>

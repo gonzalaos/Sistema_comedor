@@ -1,34 +1,33 @@
 ---
-name: Sistema Comedor — Credencial de Comedor
-description: Sistema de diseño operativo e institucional para comedores multi-establecimiento.
+name: Sistema Comedor — Porcelana & Azul Real
+description: Sistema de diseño limpio y amigable para comensales, con claridad operativa para cocina y mostrador.
 colors:
-  mineral: "#F7F8FA"
+  porcelain: "#F8FAFC"
   surface-card: "#FFFFFF"
-  cobalt-ink: "#16325B"
-  cobalt-primary: "#2563EB"
-  cobalt-primary-hover: "#1D4ED8"
-  ink-primary: "#0F172A"
-  ink-secondary: "#475569"
-  border-crisp: "#E2E8F0"
+  slate-ink: "#0F172A"
+  slate-muted: "#475569"
+  royal: "#2563EB"
+  royal-deep: "#1D4ED8"
+  border-cool: "#E2E8F0"
   border-input: "#CBD5E1"
-  status-open: "#059669"
-  status-warning: "#D97706"
+  status-open: "#166534"
+  status-warning: "#92400E"
   status-error: "#DC2626"
 typography:
   display:
-    fontFamily: "'IBM Plex Sans', sans-serif"
+    fontFamily: "'DM Sans', sans-serif"
     fontSize: "2.25rem"
     fontWeight: 700
     lineHeight: 1.2
     letterSpacing: "-0.02em"
   heading:
-    fontFamily: "'IBM Plex Sans', sans-serif"
+    fontFamily: "'DM Sans', sans-serif"
     fontSize: "1.5rem"
     fontWeight: 700
     lineHeight: 1.25
     letterSpacing: "-0.02em"
   body:
-    fontFamily: "'IBM Plex Sans', sans-serif"
+    fontFamily: "'DM Sans', sans-serif"
     fontSize: "0.875rem"
     fontWeight: 400
     lineHeight: 1.5
@@ -38,9 +37,9 @@ typography:
     fontWeight: 600
     fontFeature: "tabular-nums"
 rounded:
-  sm: "6px"
-  md: "8px"
-  lg: "12px"
+  sm: "8px"
+  md: "12px"
+  lg: "16px"
   full: "9999px"
 spacing:
   xs: "4px"
@@ -50,71 +49,64 @@ spacing:
   xl: "32px"
 components:
   button-primary:
-    backgroundColor: "{colors.cobalt-primary}"
+    backgroundColor: "{colors.royal}"
     textColor: "{colors.surface-card}"
     rounded: "{rounded.md}"
     padding: "10px 16px"
   button-primary-hover:
-    backgroundColor: "{colors.cobalt-primary-hover}"
+    backgroundColor: "{colors.royal-deep}"
   button-secondary:
     backgroundColor: "{colors.surface-card}"
-    textColor: "{colors.ink-primary}"
+    textColor: "{colors.slate-ink}"
     rounded: "{rounded.md}"
     padding: "10px 16px"
   surface-card:
     backgroundColor: "{colors.surface-card}"
     rounded: "{rounded.lg}"
   form-input:
-    backgroundColor: "#F8FAFC"
-    textColor: "{colors.ink-primary}"
+    backgroundColor: "{colors.porcelain}"
+    textColor: "{colors.slate-ink}"
     rounded: "{rounded.md}"
     padding: "10px 14px"
 ---
 
 ## Overview
 
-Sistema Comedor adopta el lenguaje visual **Credencial de Comedor**: una interfaz operativa diurna inspirada en credenciales y señalética institucional. Prioriza lectura inmediata en hora pico, códigos tabulares claros por sede y separación inequívoca entre el portal de comensales y las vistas de staff.
+Sistema Comedor adopta el lenguaje visual **Porcelana & Azul Real**: un portal luminoso, limpio y cercano para comensales (libre de jerga administrativa), combinado con claridad operativa para cocina, mostrador y administración.
 
 ## Colors
 
-- **Superficie base**: Mineral White (`#F7F8FA`) para evitar deslumbramiento bajo luz de comedor o mostrador.
-- **Shell institucional**: Cobalt Ink (`#16325B`) en el encabezado superior con borde inferior de acento (`3px solid #2563EB`).
-- **Acción primaria**: Electric Cobalt (`#2563EB`, hover `#1D4ED8`).
-- **Texto**: Slate-900 (`#0F172A`) para lectura principal y `#475569` para metadatos y subtítulos. Prohibido `#000000`.
-- **Semántica estricta**: `#059669` (abierto / activo), `#D97706` (demora / advertencia), `#DC2626` (error / cerrado).
+- **Superficie base**: Porcelana (`#F8FAFC`).
+- **Encabezado y tinta principal**: Pizarra (`#0F172A`) y secundario (`#475569`). Prohibido `#000000`.
+- **Acción primaria**: Azul Real (`#2563EB`, hover `#1D4ED8`).
+- **Semántica AA**: `#166534` (abierto / activo), `#92400E` (demora / advertencia), `#DC2626` / `#991B1B` (error / cerrado).
 
 ## Typography
 
-- **UI y títulos**: `IBM Plex Sans` (`400`, `500`, `600`, `700`), con tracking `-0.02em` en encabezados.
-- **Datos tabulares**: `IBM Plex Mono` con `font-variant-numeric: tabular-nums` exclusivamente para códigos de establecimiento (`COM-01`), precios, números de orden, conteos y temporizadores.
+- **UI y títulos**: `DM Sans` (`400`, `500`, `600`, `700`), tracking `-0.02em` en encabezados.
+- **Datos tabulares**: `IBM Plex Mono` con `tabular-nums` únicamente para precios, números de orden y temporizadores.
 - **Prohibiciones**: `Inter` está prohibida.
 
 ## Layout
 
 - Contenedores de altura completa usan `min-h-[100dvh]` (nunca `h-screen`).
-- Encabezado institucional fijo de `64px` (`h-16`) con la Credencial de Comedor activa.
-- Grillas CSS responsive (`grid-cols-1 md:grid-cols-12` en acceso; tabla de ancho completo en selección de sedes) que colapsan a una sola columna en móvil.
+- Grillas CSS responsive (`grid-cols-1 md:grid-cols-12` en acceso, priorizando el formulario arriba en móvil con `order-1 md:order-2`).
 
 ## Elevation & Depth
 
-- Jerarquía basada en contraste de superficie (`#F7F8FA` vs `#FFFFFF`) y bordes nítidos `1px solid #E2E8F0`.
-- Sombra sutil en tarjetas: `0 1px 3px rgba(15, 23, 42, 0.06)`. Prohibidas las sombras de halo neón, glassmorphism decorativo o bordes laterales de un solo lado en cajas redondeadas.
+- Contraste de superficie (`#F8FAFC` vs `#FFFFFF`), bordes nítidos `1px solid #E2E8F0` y sombra suave `0 2px 10px rgba(15, 23, 42, 0.04)`.
 
 ## Shapes
 
-- Botones e inputs: `rounded-lg` (`8px`).
-- Tarjetas y contenedores de tabla: `rounded-xl` (`12px`).
+- Botones e inputs: `rounded-xl` (`12px`).
+- Tarjetas: `rounded-2xl` (`16px`).
 - Badges de estado: `rounded-full` (`9999px`).
 
 ## Components
 
-Todas las pantallas deben consumir las primitivas compartidas en `frontend/src/components/ui/`:
-- `PrimaryButton`, `SecondaryButton`
-- `FormInput`, `PasswordInput`
-- `SurfaceCard`, `StatusBadge`, `AlertBanner`
-- Catálogo vivo en `/design-system` (modo desarrollo).
+Todas las pantallas consumen las primitivas compartidas en `frontend/src/components/ui/`: `PrimaryButton`, `SecondaryButton`, `FormInput`, `PasswordInput`, `SurfaceCard`, `StatusBadge` y `AlertBanner`. Catálogo vivo en `/design-system`.
 
 ## Do's and Don'ts
 
-- **Do**: Usar `@phosphor-icons/react` de forma consistente, mantener `tabular-nums` en códigos y cifras, y cubrir siempre estados de carga (skeleton), vacío y error en español.
-- **Don't**: No usar emojis en UI ni código, no agregar kickers/eyebrows sobre títulos, no duplicar estilos de botones/inputs fuera de `components/ui/`, y no usar animaciones perpetuas en vistas operativas (`/kitchen`, `/counter`).
+- **Do**: Usar `@phosphor-icons/react`, mantener copy cercano y directo en español, y cubrir estados de carga, vacío y error con contraste WCAG AA.
+- **Don't**: No usar códigos administrativos en el Portal Comensal, no usar emojis, no duplicar estilos de UI fuera de `components/ui/`, y no usar animaciones perpetuas en `/kitchen` o `/counter`.

@@ -111,33 +111,33 @@ Rationale: Real-time synchronization removes manual polling delays
 between kitchen, counter, and diners, while fault isolation keeps
 checkout reliable when external SMTP providers fail.
 
-### VI. Frontend Design Governance (`impeccable` — Credencial de Comedor)
+### VI. Frontend Design Governance (`impeccable` — Mesa de Mediodía)
 
 Every frontend planning and implementation task MUST explicitly consult
 and apply the `impeccable` skill tracked in
-`.agent/skills/impeccable/SKILL.md`, `PRODUCT.md`, `DESIGN.md` (once
-documented), and the rules in `.agents/rules/frontend.md` and `AGENTS.md`,
-verifying installed packages in `package.json` before importing any
-third-party library.
+`.agent/skills/impeccable/SKILL.md`, `PRODUCT.md`, `DESIGN.md`, and the
+rules in `.agents/rules/frontend.md` and `AGENTS.md`, verifying
+installed packages in `package.json` before importing any third-party
+library.
 
 - **Vite SPA Override:** Because `frontend/` is a standalone React +
   Vite SPA, rules exclusive to Next.js or React Server Components
   (`RSC`, `"use client"` directives) MUST be omitted.
 - **Core UI Standards:** Interfaces MUST use Tailwind CSS, standardized
   icon primitives (`@phosphor-icons/react`) with zero emojis in code or
-  UI, `IBM Plex Sans` + `IBM Plex Mono` (`tabular-nums`) typography
-  (banning `Inter` and generic purple/neon gradients), full interactive
-  state coverage (`loading` skeletons, `empty`, inline `error`, and
-  tactile `:active` feedback), `min-h-[100dvh]` instead of `h-screen`,
-  and mobile-first responsive CSS Grids.
-- **Unified Operational Identity ("Credencial de Comedor"):**
-  - **Diner Portal:** mineral-white operational clarity (`#F7F8FA`
-    surface, `#16325B` Cobalt Ink shell, `#2563EB` primary action,
-    `#0F172A` text) featuring the live Credencial de Comedor strip for
-    instant establishment context and fast rush-hour selection.
+  UI, `DM Sans` + `IBM Plex Mono` (`tabular-nums`) typography (banning
+  `Inter` and generic purple/neon gradients), full interactive state
+  coverage (`loading` skeletons, `empty`, inline `error`, and tactile
+  `:active` feedback), `min-h-[100dvh]` instead of `h-screen`, and
+  mobile-first responsive CSS Grids.
+- **Diner & Staff Experience ("Mesa de Mediodía"):**
+  - **Diner Portal:** warm, inviting, non-administrative dining
+    experience (`#FAF8F5` linen surface, `#2C2623` espresso shell/text,
+    `#15803D` basil primary action, soft `#EAE4DC` borders) focused on
+    speed and hospitality without bureaucratic jargon.
   - **Staff Portal (`ADMIN`, `CHEF`, `COUNTER_MANAGER`):** shares the
     same `components/ui/` primitives and high-contrast semantic status
-    tokens (`#059669`, `#D97706`, `#DC2626`) optimized for rapid
+    tokens (`#166534`, `#92400E`, `#991B1B`) optimized for rapid
     scanning of tickets, timers, pickup codes, and tables, with zero
     distracting perpetual animations in kitchen or counter views.
 - **Verification Gate:** All frontend implementations MUST satisfy

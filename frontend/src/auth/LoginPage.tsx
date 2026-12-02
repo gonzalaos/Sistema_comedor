@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { ArrowRight, IdentificationCard, CheckCircle } from '@phosphor-icons/react';
+import { ArrowRight, ForkKnife, CheckCircle } from '@phosphor-icons/react';
 import { apiClient } from '../api/apiClient';
 import { AuthResponse, ApiErrorPayload } from '../api/types';
 import { useAuth } from './AuthContext';
@@ -79,51 +79,45 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-[100dvh] flex flex-col bg-[#F7F8FA] text-[#0F172A]">
-      <header className="h-16 bg-[#16325B] text-white border-b-[3px] border-[#2563EB] px-4 sm:px-8 flex items-center justify-between">
+    <div className="min-h-[100dvh] flex flex-col bg-[#F8FAFC] text-[#0F172A]">
+      <header className="h-16 bg-[#0F172A] text-[#F8FAFC] px-4 sm:px-8 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <IdentificationCard size={22} weight="bold" className="text-[#93C5FD]" aria-hidden="true" />
-          <span className="font-bold tracking-tight text-base">SISTEMA COMEDOR</span>
-          <span className="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded bg-white/10 border border-white/20 text-xs font-mono text-[#E2E8F0]">
-            PORTAL COMENSAL
-          </span>
+          <ForkKnife size={22} weight="bold" className="text-[#60A5FA]" aria-hidden="true" />
+          <span className="font-bold tracking-tight text-base">Sistema Comedor</span>
         </div>
-        <Link
-          to="/staff/login"
-          className="text-xs font-medium text-[#CBD5E1] hover:text-white transition-colors underline underline-offset-4"
-        >
-          Acceso personal
-        </Link>
+        <span className="hidden sm:inline text-xs text-[#CBD5E1]">
+          Tu almuerzo, sin filas
+        </span>
       </header>
 
-      <div className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-8 py-10 md:py-16 grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
-        <section className="md:col-span-6 space-y-6">
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#0F172A] leading-tight">
-            Tu credencial institucional para ordenar sin filas.
+      <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-8 py-8 md:py-16 grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
+        <section aria-labelledby="login-hero-heading" className="order-2 md:order-1 md:col-span-6 space-y-6">
+          <h1 id="login-hero-heading" className="text-3xl sm:text-4xl font-bold tracking-tight text-[#0F172A] leading-tight">
+            ¿Dónde almorzamos hoy?
           </h1>
           <p className="text-base text-[#475569] leading-relaxed max-w-md">
-            Ingresa con tu cuenta para seleccionar tu comedor habilitado, consultar el menú del turno y seguir tu pedido en tiempo real.
+            Ingresa con tu cuenta para elegir tu comedor, ver el menú del día y retirar tu pedido listo sin hacer fila.
           </p>
           <ul className="space-y-3 pt-2 text-sm text-[#334155]">
             <li className="flex items-center gap-2.5">
-              <CheckCircle size={18} weight="fill" className="text-[#059669] shrink-0" aria-hidden="true" />
-              <span>Selección directa por sede y estado de turno</span>
+              <CheckCircle size={18} weight="fill" className="text-[#2563EB] shrink-0" aria-hidden="true" />
+              <span>Platos disponibles actualizados en el momento</span>
             </li>
             <li className="flex items-center gap-2.5">
-              <CheckCircle size={18} weight="fill" className="text-[#059669] shrink-0" aria-hidden="true" />
-              <span>Stock actualizado en tiempo real por establecimiento</span>
+              <CheckCircle size={18} weight="fill" className="text-[#2563EB] shrink-0" aria-hidden="true" />
+              <span>Pago simple y seguimiento de tu pedido en vivo</span>
             </li>
             <li className="flex items-center gap-2.5">
-              <CheckCircle size={18} weight="fill" className="text-[#059669] shrink-0" aria-hidden="true" />
-              <span>Retiro ágil en mostrador con número de orden</span>
+              <CheckCircle size={18} weight="fill" className="text-[#2563EB] shrink-0" aria-hidden="true" />
+              <span>Retiro rápido apenas esté listo en mostrador</span>
             </li>
           </ul>
         </section>
 
-        <section className="md:col-span-6">
+        <section aria-labelledby="login-form-heading" className="order-1 md:order-2 md:col-span-6">
           <SurfaceCard className="p-6 sm:p-8 space-y-6">
             <div>
-              <h2 className="text-2xl font-bold tracking-tight text-[#0F172A]">
+              <h2 id="login-form-heading" className="text-2xl font-bold tracking-tight text-[#0F172A]">
                 Iniciar sesión
               </h2>
               <p className="mt-1.5 text-sm text-[#475569]">
@@ -146,15 +140,19 @@ export const LoginPage: React.FC = () => {
                 id="email"
                 type="email"
                 label="Correo electrónico"
+                autoComplete="email"
+                required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 error={fieldErrors.email}
-                placeholder="tu.nombre@institucion.com"
+                placeholder="tu.nombre@correo.com"
               />
 
               <PasswordInput
                 id="password"
                 label="Contraseña"
+                autoComplete="current-password"
+                required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 error={fieldErrors.password}
@@ -170,14 +168,14 @@ export const LoginPage: React.FC = () => {
             <div className="pt-2 border-t border-[#E2E8F0] text-center text-xs text-[#64748B]">
               <Link
                 to="/staff/login"
-                className="hover:text-[#16325B] transition-colors underline underline-offset-4"
+                className="inline-flex items-center min-h-[44px] px-2 hover:text-[#0F172A] transition-colors underline underline-offset-4"
               >
                 ¿Eres personal del comedor? Ingresá aquí
               </Link>
             </div>
           </SurfaceCard>
         </section>
-      </div>
+      </main>
     </div>
   );
 };

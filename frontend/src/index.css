@@ -1,29 +1,30 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: 'IBM Plex Sans', sans-serif;
-  --font-heading: 'IBM Plex Sans', sans-serif;
-  --font-body: 'IBM Plex Sans', sans-serif;
+  --font-sans: 'DM Sans', sans-serif;
+  --font-heading: 'DM Sans', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
   --font-mono: 'IBM Plex Mono', monospace;
 
-  --color-mineral: #F7F8FA;
-  --color-cobalt-ink: #16325B;
-  --color-cobalt: #2563EB;
-  --color-ink: #0F172A;
-  --color-border-crisp: #E2E8F0;
+  --color-porcelain: #F8FAFC;
+  --color-slate-ink: #0F172A;
+  --color-slate-muted: #475569;
+  --color-royal: #2563EB;
+  --color-royal-deep: #1D4ED8;
+  --color-border-cool: #E2E8F0;
 }
 
 :root {
-  font-family: 'IBM Plex Sans', sans-serif;
+  font-family: 'DM Sans', sans-serif;
   color: #0F172A;
-  background-color: #F7F8FA;
+  background-color: #F8FAFC;
   caret-color: #2563EB;
 }
 
 body {
   margin: 0;
   min-height: 100dvh;
-  background-color: #F7F8FA;
+  background-color: #F8FAFC;
   color: #0F172A;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -35,18 +36,24 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: 'IBM Plex Sans', sans-serif;
+  font-family: 'DM Sans', sans-serif;
   letter-spacing: -0.02em;
 }
 
 ::selection {
   background-color: rgba(37, 99, 235, 0.16);
-  color: #16325B;
+  color: #1D4ED8;
 }
 
 :focus-visible {
   outline: 2px solid #2563EB;
   outline-offset: 2px;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
 }
 
 a {

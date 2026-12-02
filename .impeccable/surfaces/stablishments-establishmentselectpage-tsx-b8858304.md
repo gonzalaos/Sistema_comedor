@@ -5,23 +5,23 @@ primary_target: "frontend/src/establishments/EstablishmentSelectPage.tsx"
 related_targets: ["frontend/src/auth/LoginPage.tsx","frontend/src/design-system/DesignSystemPage.tsx"]
 ---
 
-# Surface Brief: Portal Comensal Piloto
+# Surface Brief: Portal Comensal — Mesa de Mediodía
 
 - **Scope**: `frontend/src/establishments/EstablishmentSelectPage.tsx`, `frontend/src/auth/LoginPage.tsx`, `frontend/src/design-system/DesignSystemPage.tsx`, and shared primitives in `frontend/src/components/ui/`.
 - **Mode**: `operate`
-- **Build Path**: `code` (matched against `.impeccable/mocks/decision/assigned.html`)
-- **Audience & Job**: Comensales institucionales, corporativos o universitarios que necesitan iniciar sesión y seleccionar su comedor en segundos durante el horario pico, preservando toda la lógica de autenticación, RBAC y tests actuales.
+- **Build Path**: `code` (matched against `.impeccable/mocks/decision/assigned-r3.html`)
+- **Audience & Job**: Comensales que almuerzan o consumen en comedores institucionales, universitarios o corporativos y buscan un portal cálido, cercano y rápido (menos administrativo), manteniendo intacta la lógica de autenticación, RBAC y tests.
 
 ## Direction contract
 
-THESIS: Cada comedor y sesión opera como una credencial institucional viva ("Credencial de Comedor"), reemplazando los portales genéricos de delivery o estética editorial cálida por señalización clara de código, estado de turno y acceso inmediato.
+THESIS: El Portal Comensal funciona como una "Mesa de Mediodía" cercana y gastronómica, reemplazando la jerga y estética administrativa por un tono hospitalario, lino cálido, espresso suave y verde albahaca.
 
-OWN-WORLD: Superficie mineral clara (`#F7F8FA`), barra superior azul cobalto (`#16325B`) con borde de acento (`#2563EB`), tarjetas blancas (`#FFFFFF`) con bordes `1px solid #E2E8F0` y altura fija escaneable, tipografía `IBM Plex Sans` para interfaz y `IBM Plex Mono` (`tabular-nums`) para códigos de sede, estados y cifras, más colores semánticos estrictos (`#059669` abierto/activo, `#D97706` demora/alta demanda, `#DC2626` error/cerrado). Sin emojis; iconos con `@phosphor-icons/react`.
+OWN-WORLD: Superficie lino cálido (`#FAF8F5`), barra superior espresso (`#2C2623`) sin peso burocrático, tarjetas blancas amplias (`#FFFFFF`, `rounded-2xl`) con bordes suaves (`#EAE4DC`), texto espresso (`#2C2623`) y secundario (`#6B5E57`), acento primario albahaca (`#15803D`, hover `#166534`), tipografía `DM Sans` para interfaz y `IBM Plex Mono` (`tabular-nums`) reservada solo para cifras/precios cuando corresponda. Sin emojis; iconos con `@phosphor-icons/react`.
 
-STORY: El comensal entra, identifica en el acto su sede activa en la Credencial de Comedor del encabezado o busca/filtra su comedor por nombre o código en celdas escaneables, y accede o confirma su turno sin fricción ni pasos decorativos.
+STORY: El comensal entra, siente una bienvenida cercana ("¿Dónde almorzamos hoy?"), inicia sesión o elige su comedor por nombre y estado claro ("Abierto" / "Cerrado") sin códigos fríos ni fricción administrativa.
 
-FIRST VIEWPORT: Encabezado fijo azul cobalto (`64px`) con marca "SISTEMA COMEDOR", la Credencial de Comedor activa (código mono `COM-01`, nombre, badge de estado) y acción de cambio rápido; debajo, área de trabajo centrada con barra de búsqueda de sedes y grilla de celdas escaneables de altura fija (`142px` en desktop, columna única en móvil) o formulario de acceso limpio con borde superior cobalto (`4px solid #16325B`) y botón primario `#2563EB`.
+FIRST VIEWPORT: Encabezado espresso (`68px`) limpio con marca "Sistema Comedor" y sede activa amigable; debajo, en móvil el formulario de acceso aparece primero (`order-1 md:order-2`) junto a una bienvenida cálida y directa, o el listado amplio de comedores en tarjetas suaves.
 
-FORM: Credencial de Comedor (candidate 4, seed:fbd46e2625169e3b). Raised from `ikeda-datamatics` (alineación monospace tabular estricta para códigos y cifras), `pop-culture-shelf-doujin-event-catalog` (celdas de altura fija orientadas a código corto y estado) y `notation-diagram-systems-labanotation` (alineación vertical estricta en controles y filas).
+FORM: Mesa de Mediodía (steered diner direction, seed:73433bd75169fbe7).
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

@@ -5,11 +5,10 @@ import {
   MagnifyingGlass,
   XCircle,
   ArrowRight,
-  WarningCircle,
   Storefront,
   ArrowClockwise,
   SignOut,
-  IdentificationCard,
+  ForkKnife,
 } from '@phosphor-icons/react';
 import { apiClient, ApiError } from '../api/apiClient';
 import { EstablishmentSummary } from '../api/types';
@@ -20,15 +19,6 @@ import { PrimaryButton } from '../components/ui/PrimaryButton';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { SurfaceCard } from '../components/ui/SurfaceCard';
 import { AlertBanner } from '../components/ui/AlertBanner';
-
-function formatVenueCode(id: string, index?: number): string {
-  const clean = id.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
-  if (clean.length >= 4) {
-    return `COM-${clean.slice(0, 4)}`;
-  }
-  const suffix = index !== undefined ? String(index + 1).padStart(2, '0') : '01';
-  return `COM-${suffix}`;
-}
 
 export const EstablishmentSelectPage: React.FC = () => {
   const navigate = useNavigate();
@@ -105,10 +95,8 @@ export const EstablishmentSelectPage: React.FC = () => {
   const filteredEstablishments = useMemo(() => {
     if (!searchQuery.trim()) return establishments;
     const normalizedQuery = normalizeForSearch(searchQuery);
-    return establishments.filter(
-      (e) =>
-        normalizeForSearch(e.name).includes(normalizedQuery) ||
-        normalizeForSearch(formatVenueCode(e.id)).includes(normalizedQuery)
+    return establishments.filter((e) =>
+      normalizeForSearch(e.name).includes(normalizedQuery)
     );
   }, [establishments, searchQuery]);
 
@@ -123,21 +111,14 @@ export const EstablishmentSelectPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-[100dvh] bg-[#F7F8FA] text-[#0F172A] flex flex-col">
-      <header className="h-16 bg-[#16325B] text-white border-b-[3px] border-[#2563EB] px-4 sm:px-8 flex items-center justify-between gap-4">
+    <div className="min-h-[100dvh] bg-[#F8FAFC] text-[#0F172A] flex flex-col">
+      <header className="h-16 bg-[#0F172A] text-[#F8FAFC] px-4 sm:px-8 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
-          <IdentificationCard size={22} weight="bold" className="text-[#93C5FD] shrink-0" aria-hidden="true" />
-          <span className="font-bold tracking-tight text-base shrink-0">SISTEMA COMEDOR</span>
-          {activeEstablishment ? (
-            <div className="hidden md:flex items-center gap-2 px-3 py-1 rounded-md bg-white/10 border border-white/20 text-xs">
-              <span className="text-[#CBD5E1]">Credencial activa</span>
-              <span className="font-mono font-semibold tabular-nums text-[#93C5FD]">
-                {formatVenueCode(activeEstablishment.id)}
-              </span>
-            </div>
-          ) : (
-            <span className="hidden md:inline-flex items-center px-2.5 py-0.5 rounded bg-white/10 border border-white/20 text-xs font-mono text-[#CBD5E1]">
-              SIN SEDE ACTIVA
+          <ForkKnife size={22} weight="bold" className="text-[#60A5FA] shrink-0" aria-hidden="true" />
+          <span className="font-bold tracking-tight text-base shrink-0">Sistema Comedor</span>
+          {activeEstablishment && (
+            <span className="hidden md:inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/10 text-xs text-[#E2E8F0]">
+              Cambiando de comedor
             </span>
           )}
         </div>
@@ -146,48 +127,32 @@ export const EstablishmentSelectPage: React.FC = () => {
           type="button"
           disabled={isBusy}
           onClick={() => logoutMutation.mutate()}
-          className="text-xs font-semibold shrink-0 bg-white/10 border-white/25 text-white hover:bg-white/20"
+          className="text-xs font-semibold shrink-0 bg-white/10 border-white/20 text-[#F8FAFC] hover:bg-white/20"
         >
           <SignOut size={16} aria-hidden="true" />
           <span>{logoutMutation.isPending ? 'Cerrando sesión...' : 'Cerrar sesión'}</span>
         </SecondaryButton>
       </header>
 
-      <div className="flex-1 w-full max-w-4xl mx-auto py-8 px-4 sm:px-6 lg:px-8 space-y-6">
+      <main className="flex-1 w-full max-w-4xl mx-auto py-8 px-4 sm:px-6 lg:px-8 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#0F172A]">
               Selecciona tu establecimiento
             </h1>
             <p className="mt-1.5 text-sm text-[#475569]">
-              Elige el comedor donde realizarás tus consumos. Puedes cambiar de sede en cualquier momento.
+              Elige tu comedor para ver el menú disponible. Puedes cambiar de lugar en cualquier momento.
             </p>
           </div>
           {!isLoading && !isError && establishments.length > 0 && (
-            <span className="font-mono text-xs font-medium text-[#475569] tabular-nums shrink-0">
-              {filteredEstablishments.length} {filteredEstablishments.length === 1 ? 'sede' : 'sedes'}
+            <span aria-live="polite" className="text-xs font-medium text-[#475569] tabular-nums shrink-0">
+              {filteredEstablishments.length} {filteredEstablishments.length === 1 ? 'comedor' : 'comedores'}
             </span>
           )}
         </div>
 
         {staleNotice && (
-          <div
-            role="alert"
-            className="flex items-center justify-between gap-3 p-3.5 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] text-sm"
-          >
-            <div className="flex items-start gap-3">
-              <WarningCircle size={20} className="shrink-0 text-[#D97706] mt-0.5" weight="fill" aria-hidden="true" />
-              <span>{staleNotice}</span>
-            </div>
-            <button
-              type="button"
-              onClick={clearStaleNotice}
-              aria-label="Cerrar aviso"
-              className="text-[#92400E] hover:text-[#0F172A] p-1 rounded transition cursor-pointer"
-            >
-              <XCircle size={18} weight="fill" aria-hidden="true" />
-            </button>
-          </div>
+          <AlertBanner variant="warning" message={staleNotice} onDismiss={clearStaleNotice} />
         )}
 
         {errorMessage && <AlertBanner variant="error" message={errorMessage} />}
@@ -201,17 +166,24 @@ export const EstablishmentSelectPage: React.FC = () => {
           <input
             ref={searchInputRef}
             type="text"
+            aria-label="Buscar comedor por nombre"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Buscar por nombre o código (ej. Central, COM-...)"
-            className="w-full pl-10 pr-10 py-3 rounded-lg border border-[#CBD5E1] bg-white text-[#0F172A] placeholder-[#64748B] text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-[#2563EB] transition-colors"
+            onKeyDown={(e) => {
+              if (e.key === 'Escape' && searchQuery) {
+                e.preventDefault();
+                handleClearSearch();
+              }
+            }}
+            placeholder="Buscar por nombre (ej. Central, Ingeniería...)"
+            className="w-full pl-10 pr-12 py-3 rounded-xl border border-[#CBD5E1] bg-white text-[#0F172A] placeholder-[#64748B] text-sm focus:outline-none focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] transition-colors"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={handleClearSearch}
               aria-label="Limpiar búsqueda"
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#0F172A] p-1 rounded cursor-pointer"
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#0F172A] p-2 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] cursor-pointer"
             >
               <XCircle size={18} weight="fill" aria-hidden="true" />
             </button>
@@ -219,19 +191,19 @@ export const EstablishmentSelectPage: React.FC = () => {
         </div>
 
         {isLoading ? (
-          <SurfaceCard className="overflow-hidden">
+          <SurfaceCard className="overflow-x-auto">
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC]">
                   <th
                     scope="col"
-                    className="py-3.5 px-5 text-xs font-semibold uppercase tracking-wider text-[#475569]"
+                    className="py-3.5 px-5 text-xs font-semibold text-[#475569]"
                   >
                     Establecimiento
                   </th>
                   <th
                     scope="col"
-                    className="py-3.5 px-5 text-right text-xs font-semibold uppercase tracking-wider text-[#475569]"
+                    className="py-3.5 px-5 text-right text-xs font-semibold text-[#475569]"
                   >
                     <div className="inline-flex items-center justify-end gap-3">
                       <span className="inline-block min-w-[5.25rem] text-center">Estado</span>
@@ -245,13 +217,13 @@ export const EstablishmentSelectPage: React.FC = () => {
                   <tr key={row} data-testid="table-skeleton-row">
                     <td className="py-4 px-5">
                       <div className="space-y-2">
-                        <div className="h-4 w-44 rounded bg-[#E2E8F0] animate-pulse" />
-                        <div className="h-3 w-32 rounded bg-[#F1F5F9] animate-pulse" />
+                        <div className="h-4 w-44 rounded bg-[#E2E8F0] animate-pulse motion-reduce:animate-none" />
+                        <div className="h-3 w-32 rounded bg-[#F1F5F9] animate-pulse motion-reduce:animate-none" />
                       </div>
                     </td>
                     <td className="py-4 px-5 text-right">
                       <div className="inline-flex items-center justify-end gap-3">
-                        <div className="h-6 w-[5.25rem] rounded-full bg-[#E2E8F0] animate-pulse" />
+                        <div className="h-6 w-[5.25rem] rounded-full bg-[#E2E8F0] animate-pulse motion-reduce:animate-none" />
                         <span className="w-4 shrink-0" aria-hidden="true" />
                       </div>
                     </td>
@@ -279,7 +251,7 @@ export const EstablishmentSelectPage: React.FC = () => {
         ) : establishments.length === 0 ? (
           <SurfaceCard className="p-10 text-center space-y-2">
             <Storefront size={36} className="mx-auto text-[#64748B]" aria-hidden="true" />
-            <h3 className="text-lg font-semibold text-[#0F172A]">No hay establecimientos activos</h3>
+            <h2 className="text-lg font-semibold text-[#0F172A]">No hay establecimientos activos</h2>
             <p className="text-[#475569] text-sm">
               Actualmente no hay comedores habilitados en la plataforma. Intenta más tarde.
             </p>
@@ -294,19 +266,19 @@ export const EstablishmentSelectPage: React.FC = () => {
             </SecondaryButton>
           </SurfaceCard>
         ) : (
-          <SurfaceCard className="overflow-hidden">
+          <SurfaceCard className="overflow-x-auto">
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC]">
                   <th
                     scope="col"
-                    className="py-3.5 px-5 text-xs font-semibold uppercase tracking-wider text-[#475569]"
+                    className="py-3.5 px-5 text-xs font-semibold text-[#475569]"
                   >
                     Establecimiento
                   </th>
                   <th
                     scope="col"
-                    className="py-3.5 px-5 text-right text-xs font-semibold uppercase tracking-wider text-[#475569]"
+                    className="py-3.5 px-5 text-right text-xs font-semibold text-[#475569]"
                   >
                     <div className="inline-flex items-center justify-end gap-3">
                       <span className="inline-block min-w-[5.25rem] text-center">Estado</span>
@@ -316,17 +288,16 @@ export const EstablishmentSelectPage: React.FC = () => {
                 </tr>
               </thead>
               <tbody>
-                {filteredEstablishments.map((est, index) => {
+                {filteredEstablishments.map((est) => {
                   const isCurrent = activeEstablishment?.id === est.id;
                   const isSelectingThis =
                     selectMutation.isPending && selectMutation.variables === est.id;
-                  const venueCode = formatVenueCode(est.id, index);
 
                   return (
                     <tr
                       key={est.id}
                       onClick={() => handleSelectRow(est.id)}
-                      className={`group border-b border-[#E2E8F0] last:border-b-0 transition-colors hover:bg-[#EFF6FF]/60 active:bg-[#EFF6FF] ${
+                      className={`group border-b border-[#E2E8F0] last:border-b-0 transition-colors hover:bg-[#EFF6FF]/60 active:bg-[#DBEAFE] ${
                         isBusy ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
                       }`}
                     >
@@ -342,9 +313,6 @@ export const EstablishmentSelectPage: React.FC = () => {
                           className="w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 rounded-lg cursor-pointer disabled:cursor-not-allowed"
                         >
                           <div className="flex flex-wrap items-center gap-2.5">
-                            <span className="font-mono text-xs font-semibold tabular-nums px-2 py-0.5 rounded bg-[#EFF6FF] text-[#16325B] border border-[#BFDBFE]">
-                              {venueCode}
-                            </span>
                             <span className="text-base font-semibold text-[#0F172A] group-hover:text-[#2563EB] transition-colors">
                               {est.name}
                             </span>
@@ -356,8 +324,8 @@ export const EstablishmentSelectPage: React.FC = () => {
                             {isSelectingThis
                               ? 'Seleccionando...'
                               : est.open
-                              ? 'Servicio disponible actualmente'
-                              : 'Horario fuera de servicio'}
+                              ? 'Abierto para pedidos ahora'
+                              : 'Fuera de horario de atención'}
                           </p>
                         </button>
                       </td>
@@ -369,7 +337,7 @@ export const EstablishmentSelectPage: React.FC = () => {
                           >
                             <span
                               className={`w-1.5 h-1.5 rounded-full ${
-                                est.open ? 'bg-[#059669]' : 'bg-[#64748B]'
+                                est.open ? 'bg-[#16A34A]' : 'bg-[#64748B]'
                               }`}
                             />
                             {est.open ? 'Abierto' : 'Cerrado'}
@@ -378,7 +346,7 @@ export const EstablishmentSelectPage: React.FC = () => {
                             size={16}
                             weight="bold"
                             aria-hidden="true"
-                            className="w-4 shrink-0 text-[#94A3B8] group-hover:text-[#2563EB] group-hover:translate-x-0.5 transition-all"
+                            className="w-4 shrink-0 text-[#94A3B8] group-hover:text-[#2563EB] group-hover:translate-x-0.5 transition-[transform,color]"
                           />
                         </div>
                       </td>
@@ -389,7 +357,7 @@ export const EstablishmentSelectPage: React.FC = () => {
             </table>
           </SurfaceCard>
         )}
-      </div>
+      </main>
     </div>
   );
 };
