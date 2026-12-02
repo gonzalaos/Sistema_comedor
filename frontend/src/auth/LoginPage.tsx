@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { ArrowRight } from '@phosphor-icons/react';
+import { ArrowRight, CheckCircle } from '@phosphor-icons/react';
 import { apiClient } from '../api/apiClient';
 import { AuthResponse, ApiErrorPayload } from '../api/types';
 import { useAuth } from './AuthContext';
@@ -8,10 +8,15 @@ import { AlertBanner } from '../components/ui/AlertBanner';
 import { FormInput } from '../components/ui/FormInput';
 import { PasswordInput } from '../components/ui/PasswordInput';
 import { PrimaryButton } from '../components/ui/PrimaryButton';
+import { SurfaceCard } from '../components/ui/SurfaceCard';
+import { TopBar } from '../components/ui/TopBar';
 
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const { login, expiredNotice, clearExpiredNotice } = useAuth();
+
+  const emailRef = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -37,6 +42,13 @@ export const LoginPage: React.FC = () => {
     }
 
     setFieldErrors(errors);
+
+    if (errors.email) {
+      emailRef.current?.focus();
+    } else if (errors.password) {
+      passwordRef.current?.focus();
+    }
+
     return Object.keys(errors).length === 0;
   };
 
@@ -78,80 +90,98 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-[100dvh] flex flex-col md:flex-row bg-[#FAF9F6] text-[#18181B] selection:bg-[#B45309]/20 selection:text-[#B45309]">
-      <div className="hidden md:flex md:w-1/2 bg-stone-900 text-stone-100 flex-col justify-between p-12 lg:p-16 border-r border-stone-800 relative overflow-hidden">
-        <div className="absolute inset-0 bg-radial from-amber-500/5 via-transparent to-transparent pointer-events-none" />
-        <div className="relative z-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-stone-800/80 border border-stone-700/60 text-xs uppercase tracking-widest text-amber-500 font-semibold backdrop-blur-sm">
-            <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-            Sistema Comedor
-          </div>
-          <h1 className="mt-8 font-serif text-4xl lg:text-5xl font-medium tracking-tight text-stone-100 leading-tight">
-            Bienvenido nuevamente a tu comedor institucional.
+    <div className="min-h-[100dvh] flex flex-col bg-[#F8FAFC] text-[#0F172A]">
+      <TopBar />
+
+      <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-8 py-8 md:py-16 grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
+        <section aria-labelledby="login-hero-heading" className="hidden md:block md:order-1 md:col-span-6 space-y-6">
+          <h1 id="login-hero-heading" className="text-3xl sm:text-4xl font-bold tracking-tight text-[#0F172A] leading-tight">
+            ¿Dónde almorzamos hoy?
           </h1>
-          <p className="mt-4 text-stone-400 text-base max-w-md font-sans leading-relaxed">
-            Ingresa a tu cuenta para continuar con tu selección de establecimiento, consultar menús y gestionar tus consumos diarios.
+          <p className="text-base text-[#475569] leading-relaxed max-w-md">
+            Ingresa con tu cuenta para elegir tu comedor, ver el menú del día y retirar tu pedido listo sin hacer fila.
           </p>
-        </div>
-        <div className="relative z-10 text-xs text-stone-500 font-sans tracking-wide">
-          © 2026 Sistema Comedor. Calidad y transparencia en cada servicio.
-        </div>
-      </div>
+          <ul className="space-y-3 pt-2 text-sm text-[#334155]">
+            <li className="flex items-center gap-2.5">
+              <CheckCircle size={18} weight="fill" className="text-[#2563EB] shrink-0" aria-hidden="true" />
+              <span>Platos disponibles actualizados en el momento</span>
+            </li>
+            <li className="flex items-center gap-2.5">
+              <CheckCircle size={18} weight="fill" className="text-[#2563EB] shrink-0" aria-hidden="true" />
+              <span>Pago simple y seguimiento de tu pedido en vivo</span>
+            </li>
+            <li className="flex items-center gap-2.5">
+              <CheckCircle size={18} weight="fill" className="text-[#2563EB] shrink-0" aria-hidden="true" />
+              <span>Retiro rápido apenas esté listo en mostrador</span>
+            </li>
+          </ul>
+        </section>
 
-      <div className="w-full md:w-1/2 flex items-center justify-center p-6 sm:p-10 lg:p-16">
-        <div className="w-full max-w-md space-y-8 bg-white p-8 sm:p-10 rounded-[2rem] border border-stone-200/80 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)]">
-          <div>
-            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-stone-900">
-              Iniciar sesión
-            </h2>
-            <p className="mt-2 text-sm text-stone-600">
-              ¿No tienes una cuenta aún?{' '}
-              <Link to="/register" className="font-medium text-[#B45309] hover:text-[#92400e] transition-colors underline underline-offset-4">
-                Regístrate aquí
+        <section aria-labelledby="login-form-heading" className="order-1 md:order-2 md:col-span-6">
+          <SurfaceCard className="p-6 sm:p-8 space-y-6">
+            <div>
+              <h2 id="login-form-heading" className="text-2xl font-bold tracking-tight text-[#0F172A]">
+                Iniciar sesión
+              </h2>
+              <p className="mt-1.5 text-sm text-[#475569]">
+                ¿No tienes una cuenta aún?{' '}
+                <Link
+                  to="/register"
+                  className="font-semibold text-[#2563EB] hover:text-[#1D4ED8] transition-colors underline underline-offset-4"
+                >
+                  Regístrate aquí
+                </Link>
+              </p>
+            </div>
+
+            {expiredNotice && <AlertBanner variant="warning" message={expiredNotice} />}
+
+            {generalError && <AlertBanner variant="error" message={generalError} />}
+
+            <form onSubmit={handleSubmit} noValidate className="space-y-4">
+              <FormInput
+                ref={emailRef}
+                id="email"
+                type="email"
+                label="Correo electrónico"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                error={fieldErrors.email}
+                placeholder="tu.nombre@correo.com"
+              />
+
+              <PasswordInput
+                ref={passwordRef}
+                id="password"
+                label="Contraseña"
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                error={fieldErrors.password}
+                hint="¿Olvidaste tu contraseña? Solicita asistencia en el mostrador o administración de tu comedor."
+                placeholder="Ingresa tu contraseña"
+              />
+
+              <PrimaryButton type="submit" isLoading={isSubmitting} className="mt-2 gap-2">
+                <span>{isSubmitting ? 'Ingresando...' : 'Ingresar'}</span>
+                {!isSubmitting && <ArrowRight size={16} weight="bold" aria-hidden="true" />}
+              </PrimaryButton>
+            </form>
+
+            <div className="pt-4 border-t border-[#E2E8F0] text-center">
+              <Link
+                to="/staff/login"
+                className="inline-flex items-center min-h-[44px] px-2 text-xs font-medium text-[#475569] hover:text-[#2563EB] transition-colors underline underline-offset-4"
+              >
+                ¿Eres personal del comedor? Ingresa aquí
               </Link>
-            </p>
-          </div>
-
-          {expiredNotice && <AlertBanner variant="warning" message={expiredNotice} />}
-
-          {generalError && <AlertBanner variant="error" message={generalError} />}
-
-          <form onSubmit={handleSubmit} noValidate className="space-y-5">
-            <FormInput
-              id="email"
-              type="email"
-              label="Correo electrónico"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              error={fieldErrors.email}
-              placeholder="tu.nombre@institucion.com"
-            />
-
-            <PasswordInput
-              id="password"
-              label="Contraseña"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              error={fieldErrors.password}
-              placeholder="Ingresa tu contraseña"
-            />
-
-            <PrimaryButton type="submit" disabled={isSubmitting} className="mt-4">
-              <span>{isSubmitting ? 'Ingresando...' : 'Ingresar'}</span>
-              <ArrowRight size={16} weight="bold" />
-            </PrimaryButton>
-          </form>
-
-          <p className="mt-6 text-center text-xs text-stone-500">
-            <Link
-              to="/staff/login"
-              className="hover:text-[#B45309] transition-colors underline underline-offset-4"
-            >
-              ¿Eres personal del comedor? Ingresá aquí
-            </Link>
-          </p>
-        </div>
-      </div>
+            </div>
+          </SurfaceCard>
+        </section>
+      </main>
     </div>
   );
 };

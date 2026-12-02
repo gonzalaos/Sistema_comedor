@@ -44,9 +44,10 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{
   initialProfile?: AuthUserProfile | null;
+  initialToken?: string | null;
   children: React.ReactNode;
-}> = ({ initialProfile = null, children }) => {
-  const [token, setToken] = useState<string | null>(() => localStorage.getItem('auth_token'));
+}> = ({ initialProfile = null, initialToken = null, children }) => {
+  const [token, setToken] = useState<string | null>(() => initialToken ?? localStorage.getItem('auth_token'));
   const [sessionUser, setSessionUser] = useState<AuthUserProfile | null>(() => {
     if (initialProfile) return initialProfile;
     const stored = localStorage.getItem('auth_profile');

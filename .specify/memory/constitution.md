@@ -111,35 +111,39 @@ Rationale: Real-time synchronization removes manual polling delays
 between kitchen, counter, and diners, while fault isolation keeps
 checkout reliable when external SMTP providers fail.
 
-### VI. Frontend Design Governance (`design-taste-frontend-v1`)
+### VI. Frontend Design Governance (`impeccable` — Mesa de Mediodía)
 
-Every frontend planning and implementation task MUST explicitly invoke
-and apply the `design-taste-frontend-v1` skill tracked in
-`.agents/skills/design-taste-frontend-v1/SKILL.md` and the rules in
-`.agents/rules/frontend.md` and `AGENTS.md`, verifying installed
-packages in `package.json` before importing any third-party library.
+Every frontend planning and implementation task MUST explicitly consult
+and apply the `impeccable` skill tracked in
+`.agent/skills/impeccable/SKILL.md`, `PRODUCT.md`, `DESIGN.md`, and the
+rules in `.agents/rules/frontend.md` and `AGENTS.md`, verifying
+installed packages in `package.json` before importing any third-party
+library.
 
 - **Vite SPA Override:** Because `frontend/` is a standalone React +
   Vite SPA, rules exclusive to Next.js or React Server Components
   (`RSC`, `"use client"` directives) MUST be omitted.
 - **Core UI Standards:** Interfaces MUST use Tailwind CSS, standardized
-  icon primitives (`@phosphor-icons/react` or `@radix-ui/react-icons`)
-  with zero emojis in code or UI, approved modern typography (banning
+  icon primitives (`@phosphor-icons/react`) with zero emojis in code or
+  UI, `DM Sans` + `IBM Plex Mono` (`tabular-nums`) typography (banning
   `Inter` and generic purple/neon gradients), full interactive state
   coverage (`loading` skeletons, `empty`, inline `error`, and tactile
   `:active` feedback), `min-h-[100dvh]` instead of `h-screen`, and
   mobile-first responsive CSS Grids.
-- **Dual Visual Identity:**
-  - **Diner Portal:** warm, fluid editorial light aesthetic highlighting
-    dish photography and the establishment's configurable primary brand
-    color (`#FAF9F6` surface, `#18181B` text, `#B45309` singular accent).
-  - **Staff Portal (`ADMIN`, `CHEF`, `COUNTER_MANAGER`):** clean,
-    high-readability operational light aesthetic optimized for rapid
+- **Diner & Staff Experience ("Mesa de Mediodía"):**
+  - **Diner Portal:** warm, inviting, non-administrative dining
+    experience (`#FAF8F5` linen surface, `#2C2623` espresso shell/text,
+    `#15803D` basil primary action, soft `#EAE4DC` borders) focused on
+    speed and hospitality without bureaucratic jargon.
+  - **Staff Portal (`ADMIN`, `CHEF`, `COUNTER_MANAGER`):** shares the
+    same `components/ui/` primitives and high-contrast semantic status
+    tokens (`#166534`, `#92400E`, `#991B1B`) optimized for rapid
     scanning of tickets, timers, pickup codes, and tables, with zero
     distracting perpetual animations in kitchen or counter views.
-- **Pre-Flight Verification:** All frontend implementations MUST pass
-  the Section 10 pre-flight checklist from `design-taste-frontend-v1`
-  prior to task completion.
+- **Verification Gate:** All frontend implementations MUST satisfy
+  `.agent/skills/impeccable/reference/craft-floor.md`, pass `impeccable`
+  hooks/detector checks, and close surfaces with `critique`, `audit`,
+  and `polish`.
 
 Rationale: Separating editorial customer engagement from calm,
 high-legibility operational screens prevents visual fatigue and

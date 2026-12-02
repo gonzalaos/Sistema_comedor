@@ -1,52 +1,80 @@
-import React, { useState } from 'react';
+import React, { useState, forwardRef } from 'react';
 import { Eye, EyeSlash } from '@phosphor-icons/react';
 
 interface PasswordInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'> {
   id: string;
   label: string;
   error?: string;
+  hint?: string;
+  showLabel?: string;
+  hideLabel?: string;
 }
 
-export const PasswordInput: React.FC<PasswordInputProps> = ({
-  id,
-  label,
-  error,
-  className = '',
-  ...props
-}) => {
-  const [showPassword, setShowPassword] = useState(false);
+export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
+  (
+    {
+      id,
+      label,
+      error,
+      hint,
+      showLabel = 'Mostrar contraseña',
+      hideLabel = 'Ocultar contraseña',
+      className = '',
+      ...props
+    },
+    ref
+  ) => {
+    const [showPassword, setShowPassword] = useState(false);
 
-  return (
-    <div>
-      <label
-        htmlFor={id}
-        className="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5"
-      >
-        {label}
-      </label>
-      <div className="relative">
-        <input
-          id={id}
-          type={showPassword ? 'text' : 'password'}
-          aria-invalid={Boolean(error)}
-          aria-describedby={error ? `${id}-error` : undefined}
-          className={`w-full px-3.5 py-2.5 pr-11 rounded-xl border border-stone-300 bg-[#FAF9F6]/50 text-stone-900 placeholder-stone-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#B45309] focus:border-transparent transition-all ${className}`.trim()}
-          {...props}
-        />
-        <button
-          type="button"
-          onClick={() => setShowPassword((prev) => !prev)}
-          aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-          className="absolute inset-y-0 right-0 flex items-center px-3 text-stone-500 hover:text-stone-900"
+    const borderClasses = error
+      ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]'
+      : 'border-[#CBD5E1] focus:border-[#2563EB] focus:ring-[#2563EB]';
+
+    const describedBy = [error ? `${id}-error` : null, hint ? `${id}-hint` : null]
+      .filter(Boolean)
+      .join(' ') || undefined;
+
+    return (
+      <div>
+        <label
+          htmlFor={id}
+          className="block text-xs font-semibold text-[#334155] mb-1.5"
         >
-          {showPassword ? <EyeSlash size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
-        </button>
+          {label}
+        </label>
+        <div className="relative">
+          <input
+            ref={ref}
+            id={id}
+            type={showPassword ? 'text' : 'password'}
+            aria-invalid={Boolean(error)}
+            aria-describedby={describedBy}
+            className={`w-full px-3.5 py-2.5 pr-11 rounded-xl border bg-[#F8FAFC] text-[#0F172A] placeholder-[#64748B] text-sm focus:outline-none focus:ring-1 focus:bg-white transition-colors ${borderClasses} ${className}`.trim()}
+            {...props}
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((prev) => !prev)}
+            aria-label={showPassword ? hideLabel : showLabel}
+            aria-pressed={showPassword}
+            className="absolute inset-y-0 right-0 flex items-center px-3 text-[#64748B] hover:text-[#0F172A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded-r-xl cursor-pointer"
+          >
+            {showPassword ? <EyeSlash size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+          </button>
+        </div>
+        {hint && !error && (
+          <p id={`${id}-hint`} className="mt-1.5 text-xs text-[#475569]">
+            {hint}
+          </p>
+        )}
+        {error && (
+          <p id={`${id}-error`} className="mt-1.5 text-xs text-[#DC2626] font-medium">
+            {error}
+          </p>
+        )}
       </div>
-      {error && (
-        <p id={`${id}-error`} className="mt-1.5 text-xs text-red-600 font-medium">
-          {error}
-        </p>
-      )}
-    </div>
-  );
-};
+    );
+  }
+);
+
+PasswordInput.displayName = 'PasswordInput';

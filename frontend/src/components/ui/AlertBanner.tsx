@@ -1,10 +1,12 @@
 import React from 'react';
-import { Info, WarningCircle } from '@phosphor-icons/react';
+import { Info, WarningCircle, XCircle } from '@phosphor-icons/react';
 
 interface AlertBannerProps {
   message: string;
   variant?: 'warning' | 'error';
   role?: 'alert' | 'status';
+  onDismiss?: () => void;
+  dismissLabel?: string;
   className?: string;
 }
 
@@ -12,23 +14,37 @@ export const AlertBanner: React.FC<AlertBannerProps> = ({
   message,
   variant = 'warning',
   role = 'alert',
+  onDismiss,
+  dismissLabel = 'Cerrar aviso',
   className = '',
 }) => {
   const styles =
     variant === 'error'
-      ? 'border-red-200 bg-red-50 text-red-900'
-      : 'border-amber-200/70 bg-amber-50 text-amber-900';
+      ? 'border-[#FECACA] bg-[#FEF2F2] text-[#991B1B]'
+      : 'border-[#FDE68A] bg-[#FFFBEB] text-[#92400E]';
 
   const Icon = role === 'status' ? Info : WarningCircle;
-  const iconColor = variant === 'error' ? 'text-red-600' : 'text-[#B45309]';
+  const iconColor = variant === 'error' ? 'text-[#DC2626]' : 'text-[#D97706]';
 
   return (
     <div
       role={role}
-      className={`flex items-start gap-3 p-4 rounded-xl border text-sm shadow-sm ${styles} ${className}`.trim()}
+      className={`flex items-center justify-between gap-3 p-3.5 rounded-xl border text-sm ${styles} ${className}`.trim()}
     >
-      <Icon size={20} weight="fill" className={`shrink-0 mt-0.5 ${iconColor}`} aria-hidden="true" />
-      <span>{message}</span>
+      <div className="flex items-start gap-3">
+        <Icon size={20} weight="fill" className={`shrink-0 mt-0.5 ${iconColor}`} aria-hidden="true" />
+        <span>{message}</span>
+      </div>
+      {onDismiss && (
+        <button
+          type="button"
+          onClick={onDismiss}
+          aria-label={dismissLabel}
+          className="min-h-[44px] min-w-[44px] -my-2 -mr-2 inline-flex items-center justify-center rounded-lg opacity-80 hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] cursor-pointer shrink-0"
+        >
+          <XCircle size={18} weight="fill" aria-hidden="true" />
+        </button>
+      )}
     </div>
   );
 };

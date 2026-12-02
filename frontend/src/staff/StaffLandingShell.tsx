@@ -1,10 +1,16 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Buildings, ChefHat, ClipboardText, SignOut, SlidersHorizontal, WarningCircle } from '@phosphor-icons/react';
+import { ArrowClockwise, Buildings, ChefHat, ClipboardText, SignOut, SlidersHorizontal } from '@phosphor-icons/react';
 import { apiClient, ApiError } from '../api/apiClient';
 import { StaffProfile, StaffRole } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
+import { AlertBanner } from '../components/ui/AlertBanner';
+import { PrimaryButton } from '../components/ui/PrimaryButton';
+import { SecondaryButton } from '../components/ui/SecondaryButton';
+import { StatusBadge } from '../components/ui/StatusBadge';
+import { SurfaceCard } from '../components/ui/SurfaceCard';
+import { TopBar } from '../components/ui/TopBar';
 
 interface RoleConfig {
   label: string;
@@ -19,21 +25,21 @@ const ROLE_CONFIG: Record<StaffRole, RoleConfig> = {
     title: 'Panel de Administración',
     description:
       'Aquí gestionarás los horarios de apertura, las cuentas del personal, el inventario y la aprobación de platos en los próximos módulos.',
-    icon: <SlidersHorizontal size={22} weight="duotone" className="text-[#B45309]" aria-hidden="true" />,
+    icon: <SlidersHorizontal size={22} weight="duotone" className="text-[#2563EB]" aria-hidden="true" />,
   },
   CHEF: {
     label: 'Chef',
     title: 'Panel de Cocina',
     description:
       'Aquí visualizarás la cola de pedidos entrantes en tiempo real, las fichas de recetas y el control de preparación.',
-    icon: <ChefHat size={22} weight="duotone" className="text-[#B45309]" aria-hidden="true" />,
+    icon: <ChefHat size={22} weight="duotone" className="text-[#2563EB]" aria-hidden="true" />,
   },
   COUNTER_MANAGER: {
     label: 'Encargado de mostrador',
     title: 'Panel de Mostrador',
     description:
       'Aquí monitorearás los pedidos listos para retiro y validarás el código numérico de entrega con cada comensal.',
-    icon: <ClipboardText size={22} weight="duotone" className="text-[#B45309]" aria-hidden="true" />,
+    icon: <ClipboardText size={22} weight="duotone" className="text-[#2563EB]" aria-hidden="true" />,
   },
 };
 
@@ -57,16 +63,29 @@ export const StaffLandingShell: React.FC<{
     navigate('/staff/login', { replace: true });
   };
 
+  const signOutAction = (
+    <SecondaryButton
+      type="button"
+      variant="ghost-dark"
+      onClick={handleSignOut}
+      className="text-xs font-semibold"
+    >
+      <SignOut size={16} aria-hidden="true" />
+      <span>Cerrar sesión</span>
+    </SecondaryButton>
+  );
+
   if (isLoading) {
     return (
       <div
         data-testid="staff-loading-skeleton"
-        className="min-h-[100dvh] bg-[#FAF9F6] px-4 py-10 sm:px-6 lg:px-8"
+        className="min-h-[100dvh] bg-[#F8FAFC] text-[#0F172A] flex flex-col"
       >
-        <div className="mx-auto max-w-4xl space-y-6">
-          <div className="h-20 rounded-2xl bg-stone-200/70" />
-          <div className="h-44 rounded-2xl bg-stone-200/70" />
-        </div>
+        <TopBar rightContent={signOutAction} />
+        <main className="flex-1 w-full max-w-4xl mx-auto px-4 py-8 sm:px-6 lg:px-8 space-y-6">
+          <div className="h-24 rounded-2xl bg-[#E2E8F0] animate-pulse motion-reduce:animate-none" />
+          <div className="h-44 rounded-2xl bg-[#E2E8F0] animate-pulse motion-reduce:animate-none" />
+        </main>
       </div>
     );
   }
@@ -78,85 +97,66 @@ export const StaffLandingShell: React.FC<{
         : 'No pudimos completar la solicitud. Intenta nuevamente.';
 
     return (
-      <div className="min-h-[100dvh] bg-[#FAF9F6] flex items-center justify-center px-4">
-        <div className="w-full max-w-md rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
-          <div role="alert" className="flex items-start gap-3 text-sm text-red-900">
-            <WarningCircle size={20} weight="fill" className="shrink-0 mt-0.5 text-red-600" aria-hidden="true" />
-            <span>{errorMessage}</span>
-          </div>
-          <div className="mt-5 flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => refetch()}
-              className="rounded-xl bg-[#B45309] px-4 py-2 text-sm font-semibold text-white hover:bg-[#92400E]"
-            >
-              Reintentar
-            </button>
-            <button
-              type="button"
-              onClick={handleSignOut}
-              className="rounded-xl border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-[#18181B] hover:bg-stone-50"
-            >
-              Cerrar sesión
-            </button>
-          </div>
-        </div>
+      <div className="min-h-[100dvh] bg-[#F8FAFC] text-[#0F172A] flex flex-col">
+        <TopBar rightContent={signOutAction} />
+        <main className="flex-1 flex items-center justify-center px-4 py-8">
+          <SurfaceCard className="w-full max-w-md p-6">
+            <AlertBanner variant="error" message={errorMessage} />
+            <div className="mt-5 flex items-center gap-3">
+              <PrimaryButton type="button" onClick={() => refetch()} className="w-auto px-4 py-2.5 gap-2">
+                <ArrowClockwise size={16} aria-hidden="true" />
+                <span>Reintentar</span>
+              </PrimaryButton>
+              <SecondaryButton type="button" onClick={handleSignOut}>
+                <SignOut size={16} aria-hidden="true" />
+                <span>Cerrar sesión</span>
+              </SecondaryButton>
+            </div>
+          </SurfaceCard>
+        </main>
       </div>
     );
   }
 
   return (
-    <div className="min-h-[100dvh] bg-[#FAF9F6] px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-4xl space-y-6">
-        <header className="flex flex-col gap-4 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-[#B45309] border border-amber-200">
-                {config.label}
-              </span>
-              {data && (
-                <span
-                  className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                    data.establishment.open
-                      ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                      : 'bg-stone-100 text-stone-700 border border-stone-200'
-                  }`}
-                >
-                  {data.establishment.open ? 'Abierto' : 'Cerrado'}
-                </span>
-              )}
+    <div className="min-h-[100dvh] bg-[#F8FAFC] text-[#0F172A] flex flex-col">
+      <TopBar rightContent={signOutAction} />
+
+      <main className="flex-1 w-full max-w-4xl mx-auto px-4 py-8 sm:px-6 lg:px-8 space-y-6">
+        <SurfaceCard className="p-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <StatusBadge variant="accent">{config.label}</StatusBadge>
+                {data && (
+                  <StatusBadge variant={data.establishment.open ? 'success' : 'neutral'} dot>
+                    {data.establishment.open ? 'Abierto' : 'Cerrado'}
+                  </StatusBadge>
+                )}
+              </div>
+              <div className="flex items-center gap-2 text-[#0F172A]">
+                <Buildings size={18} weight="duotone" className="text-[#475569]" aria-hidden="true" />
+                <h1 className="text-2xl font-bold tracking-tight">
+                  {data?.establishment.name}
+                </h1>
+              </div>
+              <p className="text-sm text-[#475569]">{data?.email}</p>
             </div>
-            <div className="flex items-center gap-2 text-[#18181B]">
-              <Buildings size={18} weight="duotone" className="text-stone-500" aria-hidden="true" />
-              <h1 className="font-['Outfit'] text-2xl font-semibold tracking-tight">
-                {data?.establishment.name}
-              </h1>
-            </div>
-            <p className="text-sm text-[#52525B]">{data?.email}</p>
           </div>
+        </SurfaceCard>
 
-          <button
-            type="button"
-            onClick={handleSignOut}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm font-medium text-[#18181B] hover:bg-stone-50 active:scale-[0.99]"
-          >
-            <SignOut size={18} aria-hidden="true" />
-            <span>Cerrar sesión</span>
-          </button>
-        </header>
-
-        <main className="rounded-2xl border border-stone-200 bg-white p-8 shadow-sm">
+        <SurfaceCard className="p-8">
           <div className="flex items-center gap-3">
             {config.icon}
-            <h2 className="font-['Outfit'] text-xl font-semibold text-[#18181B]">
+            <h2 className="text-xl font-bold text-[#0F172A]">
               {config.title}
             </h2>
           </div>
-          <p className="mt-3 text-sm leading-relaxed text-[#52525B]">
+          <p className="mt-3 text-sm leading-relaxed text-[#475569]">
             {config.description}
           </p>
-        </main>
-      </div>
+        </SurfaceCard>
+      </main>
     </div>
   );
 };

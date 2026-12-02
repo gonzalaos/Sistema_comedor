@@ -1,0 +1,112 @@
+---
+name: Sistema Comedor — Porcelana & Azul Real
+description: Sistema de diseño limpio y amigable para comensales, con claridad operativa para cocina y mostrador.
+colors:
+  porcelain: "#F8FAFC"
+  surface-card: "#FFFFFF"
+  slate-ink: "#0F172A"
+  slate-muted: "#475569"
+  royal: "#2563EB"
+  royal-deep: "#1D4ED8"
+  border-cool: "#E2E8F0"
+  border-input: "#CBD5E1"
+  status-open: "#166534"
+  status-warning: "#92400E"
+  status-error: "#DC2626"
+typography:
+  display:
+    fontFamily: "'DM Sans', sans-serif"
+    fontSize: "2.25rem"
+    fontWeight: 700
+    lineHeight: 1.2
+    letterSpacing: "-0.02em"
+  heading:
+    fontFamily: "'DM Sans', sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 700
+    lineHeight: 1.25
+    letterSpacing: "-0.02em"
+  body:
+    fontFamily: "'DM Sans', sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 400
+    lineHeight: 1.5
+  mono:
+    fontFamily: "'IBM Plex Mono', monospace"
+    fontSize: "0.75rem"
+    fontWeight: 600
+    fontFeature: "tabular-nums"
+rounded:
+  sm: "8px"
+  md: "12px"
+  lg: "16px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+components:
+  button-primary:
+    backgroundColor: "{colors.royal}"
+    textColor: "{colors.surface-card}"
+    rounded: "{rounded.md}"
+    padding: "10px 16px"
+  button-primary-hover:
+    backgroundColor: "{colors.royal-deep}"
+  button-secondary:
+    backgroundColor: "{colors.surface-card}"
+    textColor: "{colors.slate-ink}"
+    rounded: "{rounded.md}"
+    padding: "10px 16px"
+  surface-card:
+    backgroundColor: "{colors.surface-card}"
+    rounded: "{rounded.lg}"
+  form-input:
+    backgroundColor: "{colors.porcelain}"
+    textColor: "{colors.slate-ink}"
+    rounded: "{rounded.md}"
+    padding: "10px 14px"
+---
+
+## Overview
+
+Sistema Comedor adopta el lenguaje visual **Porcelana & Azul Real**: un portal luminoso, limpio y cercano para comensales (libre de jerga administrativa), combinado con claridad operativa para cocina, mostrador y administración.
+
+## Colors
+
+- **Superficie base**: Porcelana (`#F8FAFC`).
+- **Encabezado y tinta principal**: Pizarra (`#0F172A`) y secundario (`#475569`). Prohibido `#000000`.
+- **Acción primaria**: Azul Real (`#2563EB`, hover `#1D4ED8`).
+- **Semántica AA**: `#166534` (abierto / activo), `#92400E` (demora / advertencia), `#DC2626` / `#991B1B` (error / cerrado).
+
+## Typography
+
+- **UI y títulos**: `DM Sans` (`400`, `500`, `600`, `700`), tracking `-0.02em` en encabezados.
+- **Datos tabulares**: `IBM Plex Mono` con `tabular-nums` únicamente para precios, números de orden y temporizadores.
+- **Prohibiciones**: `Inter` está prohibida.
+
+## Layout
+
+- Contenedores de altura completa usan `min-h-[100dvh]` (nunca `h-screen`).
+- Grillas CSS responsive (`grid-cols-1 md:grid-cols-12` en acceso, priorizando el formulario arriba en móvil con `order-1 md:order-2`).
+
+## Elevation & Depth
+
+- Contraste de superficie (`#F8FAFC` vs `#FFFFFF`), bordes nítidos `1px solid #E2E8F0` y sombra suave `0 2px 10px rgba(15, 23, 42, 0.04)`.
+
+## Shapes
+
+- Botones e inputs: `rounded-xl` (`12px`).
+- Tarjetas: `rounded-2xl` (`16px`).
+- Badges de estado: `rounded-full` (`9999px`).
+
+## Components
+
+Todas las pantallas consumen las primitivas compartidas en `frontend/src/components/ui/`: `PrimaryButton`, `SecondaryButton`, `FormInput`, `PasswordInput`, `SurfaceCard`, `StatusBadge` y `AlertBanner`. Catálogo vivo en `/design-system`.
+
+## Do's and Don'ts
+
+- **Do**: Usar `@phosphor-icons/react`, mantener copy cercano y directo en español, y cubrir estados de carga, vacío y error con contraste WCAG AA.
+- **Don't**: No usar códigos administrativos en el Portal Comensal, no usar emojis, no duplicar estilos de UI fuera de `components/ui/`, y no usar animaciones perpetuas en `/kitchen` o `/counter`.
