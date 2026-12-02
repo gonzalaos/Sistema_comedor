@@ -10,7 +10,7 @@ import { TopBar } from '../components/ui/TopBar';
 
 export const DinerHomePage: React.FC = () => {
   const navigate = useNavigate();
-  const { diner, activeEstablishment, logout } = useAuth();
+  const { activeEstablishment, logout } = useAuth();
 
   if (!activeEstablishment) {
     return null;
@@ -25,22 +25,15 @@ export const DinerHomePage: React.FC = () => {
     <div className="min-h-[100dvh] bg-[#F8FAFC] text-[#0F172A] flex flex-col">
       <TopBar
         rightContent={
-          <>
-            {diner?.email && (
-              <span className="hidden sm:inline text-xs text-[#CBD5E1] truncate max-w-[220px]">
-                {diner.email}
-              </span>
-            )}
-            <SecondaryButton
-              type="button"
-              variant="ghost-dark"
-              onClick={handleLogout}
-              className="text-xs font-semibold"
-            >
-              <SignOut size={16} aria-hidden="true" />
-              <span>Cerrar sesión</span>
-            </SecondaryButton>
-          </>
+          <SecondaryButton
+            type="button"
+            variant="ghost-dark"
+            onClick={handleLogout}
+            className="text-xs font-semibold"
+          >
+            <SignOut size={16} aria-hidden="true" />
+            <span>Cerrar sesión</span>
+          </SecondaryButton>
         }
       />
 
@@ -64,11 +57,6 @@ export const DinerHomePage: React.FC = () => {
               <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#0F172A]">
                 {activeEstablishment.name}
               </h1>
-              {diner?.email && (
-                <p className="text-xs text-[#475569] sm:hidden">
-                  Sesión activa: {diner.email}
-                </p>
-              )}
             </div>
 
             <SecondaryButton

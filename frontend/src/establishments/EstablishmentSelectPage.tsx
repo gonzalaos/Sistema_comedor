@@ -25,7 +25,6 @@ export const EstablishmentSelectPage: React.FC = () => {
   const queryClient = useQueryClient();
   const {
     isAuthenticated,
-    diner,
     activeEstablishment,
     setActiveEstablishment,
     logout,
@@ -157,20 +156,8 @@ export const EstablishmentSelectPage: React.FC = () => {
   return (
     <div className="min-h-[100dvh] bg-[#F8FAFC] text-[#0F172A] flex flex-col">
       <TopBar
-        leftExtra={
-          activeEstablishment && (
-            <span className="hidden md:inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/10 text-xs text-[#E2E8F0]">
-              Cambiando de comedor
-            </span>
-          )
-        }
         rightContent={
           <>
-            {diner?.email && (
-              <span className="hidden lg:inline text-xs text-[#CBD5E1] truncate max-w-[200px]">
-                {diner.email}
-              </span>
-            )}
             {activeEstablishment && (
               <SecondaryButton
                 type="button"

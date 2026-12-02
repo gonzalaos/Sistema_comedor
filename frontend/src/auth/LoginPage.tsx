@@ -91,13 +91,7 @@ export const LoginPage: React.FC = () => {
 
   return (
     <div className="min-h-[100dvh] flex flex-col bg-[#F8FAFC] text-[#0F172A]">
-      <TopBar
-        rightContent={
-          <span className="hidden sm:inline text-xs text-[#CBD5E1]">
-            Tu almuerzo, sin filas
-          </span>
-        }
-      />
+      <TopBar />
 
       <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-8 py-8 md:py-16 grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
         <section aria-labelledby="login-hero-heading" className="hidden md:block md:order-1 md:col-span-6 space-y-6">
@@ -177,10 +171,10 @@ export const LoginPage: React.FC = () => {
               </PrimaryButton>
             </form>
 
-            <div className="pt-2 border-t border-[#E2E8F0] text-center text-xs text-[#64748B]">
+            <div className="pt-4 border-t border-[#E2E8F0] text-center">
               <Link
                 to="/staff/login"
-                className="inline-flex items-center min-h-[44px] px-2 hover:text-[#0F172A] transition-colors underline underline-offset-4"
+                className="inline-flex items-center min-h-[44px] px-2 text-xs font-medium text-[#475569] hover:text-[#2563EB] transition-colors underline underline-offset-4"
               >
                 ¿Eres personal del comedor? Ingresa aquí
               </Link>

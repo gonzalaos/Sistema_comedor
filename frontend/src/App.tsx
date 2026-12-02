@@ -11,11 +11,22 @@ import { DinerHomePage } from './establishments/DinerHomePage';
 import { StaffLandingShell } from './staff/StaffLandingShell';
 import { DesignSystemPage } from './design-system/DesignSystemPage';
 import {
+  DevPreviewSwitcher,
+  MOCK_DINER_PROFILE,
+  MOCK_STAFF_PROFILES,
+  PreviewSessionProvider,
+} from './dev/DevPreview';
+import {
   PublicOnlyRoute,
   RequireDinerAuth,
   RequireEstablishment,
   RequireStaffRole,
 } from './routes/RouteGuards';
+
+const isDevPreview = Boolean(
+  (import.meta as unknown as { env?: { DEV?: boolean; MODE?: string } }).env?.DEV &&
+    (import.meta as unknown as { env?: { MODE?: string } }).env?.MODE !== 'test'
+);
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -99,11 +110,54 @@ export const App: React.FC = () => {
                   </RequireDinerAuth>
                 }
               />
-              {(import.meta as unknown as { env?: { DEV?: boolean } }).env?.DEV && (
-                <Route path="/design-system" element={<DesignSystemPage />} />
+              {isDevPreview && (
+                <>
+                  <Route path="/design-system" element={<DesignSystemPage />} />
+                  <Route
+                    path="/preview/establishments"
+                    element={
+                      <PreviewSessionProvider profile={MOCK_DINER_PROFILE}>
+                        <EstablishmentSelectPage />
+                      </PreviewSessionProvider>
+                    }
+                  />
+                  <Route
+                    path="/preview/diner"
+                    element={
+                      <PreviewSessionProvider profile={MOCK_DINER_PROFILE}>
+                        <DinerHomePage />
+                      </PreviewSessionProvider>
+                    }
+                  />
+                  <Route
+                    path="/preview/admin"
+                    element={
+                      <PreviewSessionProvider profile={MOCK_STAFF_PROFILES.ADMIN}>
+                        <StaffLandingShell role="ADMIN" contextEndpoint="/admin/context" />
+                      </PreviewSessionProvider>
+                    }
+                  />
+                  <Route
+                    path="/preview/kitchen"
+                    element={
+                      <PreviewSessionProvider profile={MOCK_STAFF_PROFILES.CHEF}>
+                        <StaffLandingShell role="CHEF" contextEndpoint="/kitchen/context" />
+                      </PreviewSessionProvider>
+                    }
+                  />
+                  <Route
+                    path="/preview/counter"
+                    element={
+                      <PreviewSessionProvider profile={MOCK_STAFF_PROFILES.COUNTER_MANAGER}>
+                        <StaffLandingShell role="COUNTER_MANAGER" contextEndpoint="/counter/context" />
+                      </PreviewSessionProvider>
+                    }
+                  />
+                </>
               )}
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
+            {isDevPreview && <DevPreviewSwitcher />}
           </AppLayout>
         </BrowserRouter>
       </AuthProvider>

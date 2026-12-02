@@ -87,7 +87,7 @@ export const StaffLoginPage: React.FC = () => {
     <div className="min-h-[100dvh] bg-[#F8FAFC] text-[#0F172A] flex flex-col">
       <TopBar
         rightContent={
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#CBD5E1]">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-400/25 bg-white/10 px-3 py-1 text-xs font-semibold text-[#E2E8F0]">
             <ShieldCheck size={16} weight="duotone" className="text-[#60A5FA]" aria-hidden="true" />
             <span>Personal</span>
           </span>
