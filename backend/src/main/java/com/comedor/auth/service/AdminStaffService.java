@@ -3,6 +3,7 @@ package com.comedor.auth.service;
 import com.comedor.auth.dto.CreateStaffRequest;
 import com.comedor.auth.dto.StaffCreatedResponseDto;
 import com.comedor.auth.dto.StaffMemberDto;
+import com.comedor.auth.dto.UpdateStaffRoleRequest;
 import com.comedor.auth.model.User;
 import com.comedor.auth.model.UserRole;
 import com.comedor.auth.repository.UserRepository;
@@ -12,6 +13,7 @@ import com.comedor.shared.email.EmailSender;
 import com.comedor.shared.exception.ApiException;
 import com.comedor.shared.text.TextNormalizer;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.regex.Pattern;
@@ -114,6 +116,54 @@ public class AdminStaffService {
         }
 
         return new StaffCreatedResponseDto(toDto(saved), temporaryPassword, emailSent, warning);
+    }
+
+    @Transactional(readOnly = true)
+    public List<StaffMemberDto> listActiveStaff(UUID establishmentId) {
+        return userRepository
+                .findByEstablishmentIdAndActiveTrueAndDeletedAtIsNullOrderByCreatedAtAsc(establishmentId)
+                .stream()
+                .map(this::toDto)
+                .toList();
+    }
+
+    @Transactional
+    public StaffMemberDto updateStaffRole(UUID establishmentId, UUID staffId, UpdateStaffRoleRequest request) {
+        UserRole newRole = request != null ? request.role() : null;
+        if (newRole == null || newRole == UserRole.DINER) {
+            throw ApiException.badRequest(
+                    "VALIDATION_ERROR",
+                    "Por favor revisa los datos ingresados.",
+                    Map.of("role", "Selecciona un rol operativo válido (Administrador, Chef o Encargado de mostrador).")
+            );
+        }
+
+        User target = userRepository
+                .findByIdAndEstablishmentIdAndActiveTrueAndDeletedAtIsNull(staffId, establishmentId)
+                .orElseThrow(() -> ApiException.notFound(
+                        "STAFF_NOT_FOUND",
+                        "No encontramos al empleado en este establecimiento."
+                ));
+
+        if (target.getRole() == UserRole.ADMIN && newRole != UserRole.ADMIN) {
+            long activeAdmins = userRepository.countByEstablishmentIdAndRoleAndActiveTrueAndDeletedAtIsNull(
+                    establishmentId,
+                    UserRole.ADMIN
+            );
+            if (activeAdmins <= 1) {
+                throw ApiException.conflict(
+                        "LAST_ADMIN_REQUIRED",
+                        "No puedes dejar al establecimiento sin al menos un administrador activo."
+                );
+            }
+        }
+
+        if (target.getRole() == newRole) {
+            return toDto(target);
+        }
+
+        target.setRole(newRole);
+        return toDto(userRepository.save(target));
     }
 
     private String generateCorporateEmail(String firstName, String lastName, String slug) {
