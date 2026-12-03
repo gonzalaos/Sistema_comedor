@@ -41,7 +41,7 @@ export const StaffManagementSection: React.FC = () => {
   const [credentials, setCredentials] = useState<CreateStaffResponse | null>(null);
 
   const {
-    data: roster = [],
+    data: rawRoster,
     isLoading: isRosterLoading,
     isError: isRosterError,
     error: rosterLoadError,
@@ -50,6 +50,7 @@ export const StaffManagementSection: React.FC = () => {
     queryKey: ['admin', 'staff'],
     queryFn: () => apiClient.get<StaffMember[]>('/admin/staff'),
   });
+  const roster = Array.isArray(rawRoster) ? rawRoster : [];
 
   const resetForm = () => {
     setFirstName('');
