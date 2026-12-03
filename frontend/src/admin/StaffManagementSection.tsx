@@ -1,8 +1,15 @@
 import React, { useState } from 'react';
-import { useMutation } from '@tanstack/react-query';
-import { Plus, X } from '@phosphor-icons/react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ArrowClockwise, Plus, UsersThree, X } from '@phosphor-icons/react';
 import { apiClient, ApiError } from '../api/apiClient';
-import { CreateStaffPayload, CreateStaffResponse, StaffRole } from '../api/types';
+import {
+  CreateStaffPayload,
+  CreateStaffResponse,
+  StaffMember,
+  StaffRole,
+  UpdateStaffRolePayload,
+} from '../api/types';
+import { useAuth } from '../auth/AuthContext';
 import { AlertBanner } from '../components/ui/AlertBanner';
 import { FormInput } from '../components/ui/FormInput';
 import { PrimaryButton } from '../components/ui/PrimaryButton';
@@ -21,6 +28,8 @@ const ROLE_OPTIONS: { value: StaffRole; label: string }[] = [
 type FieldErrors = Partial<Record<'firstName' | 'lastName' | 'contactEmail' | 'role', string>>;
 
 export const StaffManagementSection: React.FC = () => {
+  const queryClient = useQueryClient();
+  const { sessionUser, updateSessionRole } = useAuth();
   const [isPanelOpen, setIsPanelOpen] = useState(false);
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -28,7 +37,19 @@ export const StaffManagementSection: React.FC = () => {
   const [role, setRole] = useState<StaffRole>('CHEF');
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
+  const [rosterError, setRosterError] = useState<string | null>(null);
   const [credentials, setCredentials] = useState<CreateStaffResponse | null>(null);
+
+  const {
+    data: roster = [],
+    isLoading: isRosterLoading,
+    isError: isRosterError,
+    error: rosterLoadError,
+    refetch: refetchRoster,
+  } = useQuery<StaffMember[]>({
+    queryKey: ['admin', 'staff'],
+    queryFn: () => apiClient.get<StaffMember[]>('/admin/staff'),
+  });
 
   const resetForm = () => {
     setFirstName('');
@@ -47,6 +68,7 @@ export const StaffManagementSection: React.FC = () => {
       setCredentials(response);
       setIsPanelOpen(false);
       resetForm();
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'staff'] });
     },
     onError: (err) => {
       if (err instanceof ApiError) {
@@ -63,6 +85,29 @@ export const StaffManagementSection: React.FC = () => {
       } else {
         setFormError('No pudimos completar la solicitud. Intenta nuevamente.');
       }
+    },
+  });
+
+  const roleMutation = useMutation({
+    mutationFn: ({ staffId, nextRole }: { staffId: string; nextRole: StaffRole }) =>
+      apiClient.patch<StaffMember>(`/admin/staff/${staffId}/role`, {
+        role: nextRole,
+      } satisfies UpdateStaffRolePayload),
+    onSuccess: (updated) => {
+      setRosterError(null);
+      queryClient.setQueryData<StaffMember[]>(['admin', 'staff'], (prev) =>
+        prev ? prev.map((member) => (member.id === updated.id ? updated : member)) : prev
+      );
+      if (sessionUser && updated.id === sessionUser.id) {
+        updateSessionRole(updated.role);
+      }
+    },
+    onError: (err) => {
+      setRosterError(
+        err instanceof ApiError
+          ? err.message
+          : 'No pudimos actualizar el rol del empleado. Intenta nuevamente.'
+      );
     },
   });
 
@@ -210,6 +255,104 @@ export const StaffManagementSection: React.FC = () => {
               </SecondaryButton>
             </div>
           </form>
+        </SurfaceCard>
+      )}
+
+      {rosterError && (
+        <AlertBanner
+          variant="error"
+          message={rosterError}
+          onDismiss={() => setRosterError(null)}
+        />
+      )}
+
+      {isRosterLoading ? (
+        <SurfaceCard className="p-6">
+          <div data-testid="staff-roster-skeleton" className="space-y-3">
+            {[1, 2, 3].map((row) => (
+              <div
+                key={row}
+                className="h-12 rounded-xl bg-[#E2E8F0] animate-pulse motion-reduce:animate-none"
+              />
+            ))}
+          </div>
+        </SurfaceCard>
+      ) : isRosterError ? (
+        <SurfaceCard className="p-6 space-y-4">
+          <AlertBanner
+            variant="error"
+            message={
+              rosterLoadError instanceof ApiError
+                ? rosterLoadError.message
+                : 'No pudimos cargar la nómina de personal.'
+            }
+          />
+          <SecondaryButton type="button" onClick={() => refetchRoster()}>
+            <ArrowClockwise size={16} aria-hidden="true" />
+            <span>Reintentar</span>
+          </SecondaryButton>
+        </SurfaceCard>
+      ) : roster.length === 0 ? (
+        <SurfaceCard className="p-8 text-center space-y-2">
+          <UsersThree size={32} className="mx-auto text-[#64748B]" aria-hidden="true" />
+          <p className="text-sm font-medium text-[#0F172A]">
+            Todavía no hay empleados registrados en este establecimiento.
+          </p>
+        </SurfaceCard>
+      ) : (
+        <SurfaceCard className="overflow-x-auto">
+          <table className="w-full border-collapse text-left">
+            <thead>
+              <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold text-[#475569]">
+                <th scope="col" className="py-3.5 px-5">Nombre completo</th>
+                <th scope="col" className="py-3.5 px-5">Email corporativo</th>
+                <th scope="col" className="py-3.5 px-5">Email personal</th>
+                <th scope="col" className="py-3.5 px-5">Rol</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E2E8F0] text-sm">
+              {roster.map((member) => {
+                const fullName = `${member.firstName} ${member.lastName}`.trim();
+                const isUpdatingThis =
+                  roleMutation.isPending && roleMutation.variables?.staffId === member.id;
+
+                return (
+                  <tr key={member.id} className="bg-white hover:bg-[#F8FAFC]/60 transition-colors">
+                    <td className="py-3.5 px-5 font-semibold text-[#0F172A]">{fullName}</td>
+                    <td className="py-3.5 px-5 font-mono tabular-nums text-xs text-[#334155]">
+                      {member.corporateEmail}
+                    </td>
+                    <td className="py-3.5 px-5 text-xs text-[#475569]">{member.contactEmail}</td>
+                    <td className="py-3.5 px-5">
+                      <select
+                        aria-label={`Rol de ${fullName}`}
+                        value={member.role}
+                        disabled={isUpdatingThis}
+                        onChange={(e) =>
+                          roleMutation.mutate({
+                            staffId: member.id,
+                            nextRole: e.target.value as StaffRole,
+                          })
+                        }
+                        className="px-3 py-1.5 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] text-xs font-semibold text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] disabled:opacity-60"
+                      >
+                        {ROLE_OPTIONS.map((option) => (
+                          <option key={option.value} value={option.value}>
+                            {option.label}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          {roster.length === 1 && roster[0].role === 'ADMIN' && (
+            <div className="px-5 py-3 border-t border-[#E2E8F0] bg-[#F8FAFC] text-xs text-[#475569]">
+              Solo hay un administrador activo. Da de alta más empleados para delegar cocina o mostrador.
+            </div>
+          )}
         </SurfaceCard>
       )}
     </div>
