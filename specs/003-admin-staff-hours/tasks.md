@@ -97,7 +97,7 @@ description: "Autonomous milestone TDD task list for feature 003"
 ### Frontend TDD (`[US1]`)
 
 - [X] T044 [US1] Write `OperatingHoursSection.test.tsx` verifying loading skeleton, Monday–Sunday toggle + `IBM Plex Mono` time inputs, client/server `closeTime <= openTime` Spanish inline errors, all-days-closed save, and live status badge refresh callback per `contracts/frontend-routes.md` in `frontend/src/admin/OperatingHoursSection.test.tsx`
-- [ ] T045 [US1] Implement `OperatingHoursSection.tsx` using `frontend/src/components/ui/` primitives (`SurfaceCard`, `PrimaryButton`, `StatusBadge`, `AlertBanner`) satisfying `T044` in `frontend/src/admin/OperatingHoursSection.tsx`
+- [X] T045 [US1] Implement `OperatingHoursSection.tsx` using `frontend/src/components/ui/` primitives (`SurfaceCard`, `PrimaryButton`, `StatusBadge`, `AlertBanner`) satisfying `T044` in `frontend/src/admin/OperatingHoursSection.tsx`
 - [ ] T046 [US1] Wire `OperatingHoursSection` into `AdminWorkspacePage.tsx` (syncing establishment live open/closed badge on save) in `frontend/src/admin/AdminWorkspacePage.tsx`
 
 **Checkpoint (Hito Fase 2 — `US1` — Issue #18)**: Presentar reporte pedagógico en español resumiendo la implementación completa de Horarios de Apertura y Cierre (`Administrador 2.1.1`), resultados de `./mvnw test` y `vitest run`, y commits atómicos (`ref #18`), esperando confirmación antes de iniciar `US2`.
