@@ -134,7 +134,7 @@ description: "Autonomous milestone TDD task list for feature 003"
 
 ### Frontend TDD (`[US2]`)
 
-- [ ] T054 [US2] Write `StaffManagementSection.test.tsx` covering inline progressive onboarding panel (`Nombre`, `Apellido`, `Email personal`, `Rol inicial` without `DINER`), inline Spanish validation, duplicate-email error rendering, and `OneTimeCredentialsPanel` (corporate email + temporary password copy action, optional SMTP warning alert, and dismiss clearing plaintext password) in `frontend/src/admin/StaffManagementSection.test.tsx`
+- [X] T054 [US2] Write `StaffManagementSection.test.tsx` covering inline progressive onboarding panel (`Nombre`, `Apellido`, `Email personal`, `Rol inicial` without `DINER`), inline Spanish validation, duplicate-email error rendering, and `OneTimeCredentialsPanel` (corporate email + temporary password copy action, optional SMTP warning alert, and dismiss clearing plaintext password) in `frontend/src/admin/StaffManagementSection.test.tsx`
 - [ ] T055 [US2] Implement `OneTimeCredentialsPanel.tsx` (`IBM Plex Mono` `tabular-nums`, copy button, SMTP warning banner, dismiss button) per `contracts/frontend-routes.md` in `frontend/src/admin/OneTimeCredentialsPanel.tsx`
 - [ ] T056 [US2] Implement onboarding flow inside `StaffManagementSection.tsx` using `frontend/src/components/ui/` primitives satisfying `T054` in `frontend/src/admin/StaffManagementSection.tsx`
 - [ ] T057 [US2] Wire `StaffManagementSection` into `AdminWorkspacePage.tsx` in `frontend/src/admin/AdminWorkspacePage.tsx`
