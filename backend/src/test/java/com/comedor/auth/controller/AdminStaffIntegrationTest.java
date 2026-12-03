@@ -1,6 +1,8 @@
 package com.comedor.auth.controller;
 
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -8,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.comedor.auth.dto.CreateStaffRequest;
 import com.comedor.auth.dto.StaffCreatedResponseDto;
 import com.comedor.auth.dto.StaffMemberDto;
+import com.comedor.auth.dto.UpdateStaffRoleRequest;
 import com.comedor.auth.model.User;
 import com.comedor.auth.model.UserRole;
 import com.comedor.auth.repository.UserRepository;
@@ -21,6 +24,7 @@ import com.comedor.shared.security.JwtProperties;
 import com.comedor.shared.security.JwtService;
 import com.comedor.shared.security.SecurityConfig;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -128,6 +132,73 @@ class AdminStaffIntegrationTest {
                         .header("Authorization", "Bearer " + dinerToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(BODY))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("GET /api/v1/admin/staff returns 200 roster for ADMIN and 403 for non-ADMIN")
+    void shouldListStaffForAdmin() throws Exception {
+        StaffMemberDto admin = new StaffMemberDto(
+                UUID.randomUUID(), "Lucía", "Fernández", "admin.dev@comedor.local",
+                "lucia@dev.local", UserRole.ADMIN, true, Instant.parse("2026-12-01T17:00:00Z"));
+        when(adminStaffService.listActiveStaff(estId)).thenReturn(List.of(admin));
+
+        mockMvc.perform(get("/api/v1/admin/staff")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].corporateEmail").value("admin.dev@comedor.local"));
+
+        mockMvc.perform(get("/api/v1/admin/staff")
+                        .header("Authorization", "Bearer " + chefToken))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("PATCH /api/v1/admin/staff/{staffId}/role updates role, propagates 409/404, and enforces ADMIN RBAC")
+    void shouldUpdateStaffRoleEndpoint() throws Exception {
+        UUID staffId = UUID.randomUUID();
+        StaffMemberDto updated = new StaffMemberDto(
+                staffId, "Carlos", "Gómez", "chef.dev@comedor.local",
+                "carlos@dev.local", UserRole.COUNTER_MANAGER, true, Instant.parse("2026-12-01T17:00:00Z"));
+
+        when(adminStaffService.updateStaffRole(
+                ArgumentMatchers.eq(estId),
+                ArgumentMatchers.eq(staffId),
+                ArgumentMatchers.any(UpdateStaffRoleRequest.class)))
+                .thenReturn(updated)
+                .thenThrow(ApiException.conflict("LAST_ADMIN_REQUIRED", "No puedes dejar al establecimiento sin al menos un administrador activo."))
+                .thenThrow(ApiException.notFound("STAFF_NOT_FOUND", "No encontramos al empleado en este establecimiento."));
+
+        String roleBody = """
+                { "role": "COUNTER_MANAGER" }
+                """;
+
+        mockMvc.perform(patch("/api/v1/admin/staff/" + staffId + "/role")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(roleBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.role").value("COUNTER_MANAGER"));
+
+        mockMvc.perform(patch("/api/v1/admin/staff/" + staffId + "/role")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(roleBody))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("LAST_ADMIN_REQUIRED"));
+
+        mockMvc.perform(patch("/api/v1/admin/staff/" + staffId + "/role")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(roleBody))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("STAFF_NOT_FOUND"));
+
+        mockMvc.perform(patch("/api/v1/admin/staff/" + staffId + "/role")
+                        .header("Authorization", "Bearer " + chefToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(roleBody))
                 .andExpect(status().isForbidden());
     }
 
