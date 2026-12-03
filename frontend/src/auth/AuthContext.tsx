@@ -1,6 +1,6 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { AuthUserProfile, DinerProfile, EstablishmentSummary } from '../api/types';
-import { setUnauthorizedHandler } from '../api/apiClient';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import { AuthUserProfile, DinerProfile, EstablishmentSummary, StaffProfile, StaffRole } from '../api/types';
+import { apiClient, setForbiddenHandler, setUnauthorizedHandler } from '../api/apiClient';
 
 export function isDinerProfile(user: AuthUserProfile | null): user is DinerProfile {
   return user !== null && user.role === 'DINER';
@@ -38,6 +38,8 @@ interface AuthContextType {
   clearStaleNotice: () => void;
   clearExpiredNotice: () => void;
   setActiveEstablishment: (establishment: EstablishmentSummary | null) => void;
+  updateSessionRole: (role: StaffRole) => void;
+  refreshStaffProfile: () => Promise<StaffProfile | null>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -71,6 +73,8 @@ export const AuthProvider: React.FC<{
       : null
   );
   const [expiredNotice, setExpiredNotice] = useState<string | null>(null);
+  const lastFocusSyncRef = useRef<number>(0);
+  const syncInFlightRef = useRef<Promise<StaffProfile | null> | null>(null);
 
   const logout = useCallback(() => {
     localStorage.removeItem('auth_token');
@@ -96,16 +100,73 @@ export const AuthProvider: React.FC<{
     }
   }, []);
 
+  const updateSessionRole = useCallback((role: StaffRole) => {
+    setSessionUser((prev) => {
+      if (!prev || isDinerProfile(prev)) return prev;
+      const updated: StaffProfile = { ...prev, role };
+      localStorage.setItem('auth_profile', JSON.stringify(updated));
+      return updated;
+    });
+  }, []);
+
+  const refreshStaffProfile = useCallback(async (): Promise<StaffProfile | null> => {
+    if (!token || !sessionUser || isDinerProfile(sessionUser)) {
+      return null;
+    }
+    if (syncInFlightRef.current) {
+      return syncInFlightRef.current;
+    }
+    const request = apiClient
+      .get<StaffProfile>('/staff/me')
+      .then((freshProfile) => {
+        localStorage.setItem('auth_profile', JSON.stringify(freshProfile));
+        setSessionUser(freshProfile);
+        setActiveEstablishmentState(freshProfile.establishment);
+        return freshProfile;
+      })
+      .catch(() => null)
+      .finally(() => {
+        syncInFlightRef.current = null;
+      });
+    syncInFlightRef.current = request;
+    return request;
+  }, [token, sessionUser]);
+
   useEffect(() => {
     setUnauthorizedHandler(() => {
       logout();
       setExpiredNotice('Tu sesión expiró. Inicia sesión nuevamente.');
     });
 
+    setForbiddenHandler(() => {
+      void refreshStaffProfile();
+    });
+
     return () => {
       setUnauthorizedHandler(null);
+      setForbiddenHandler(null);
     };
-  }, [logout]);
+  }, [logout, refreshStaffProfile]);
+
+  useEffect(() => {
+    if (!token || !sessionUser || isDinerProfile(sessionUser)) {
+      return;
+    }
+
+    const handleFocus = () => {
+      const now = Date.now();
+      if (now - lastFocusSyncRef.current < 3000) {
+        return;
+      }
+      lastFocusSyncRef.current = now;
+      void refreshStaffProfile();
+    };
+
+    window.addEventListener('focus', handleFocus);
+    return () => {
+      window.removeEventListener('focus', handleFocus);
+    };
+  }, [token, sessionUser, refreshStaffProfile]);
 
   const clearStaleNotice = useCallback(() => {
     setStaleNotice(null);
@@ -124,10 +185,18 @@ export const AuthProvider: React.FC<{
   const setActiveEstablishment = useCallback((establishment: EstablishmentSummary | null) => {
     setActiveEstablishmentState(establishment);
     setSessionUser((prev) => {
-      if (!prev || !isDinerProfile(prev)) return prev;
-      const updated: DinerProfile = { ...prev, activeEstablishment: establishment };
-      localStorage.setItem('auth_profile', JSON.stringify(updated));
-      return updated;
+      if (!prev) return prev;
+      if (isDinerProfile(prev)) {
+        const updated: DinerProfile = { ...prev, activeEstablishment: establishment };
+        localStorage.setItem('auth_profile', JSON.stringify(updated));
+        return updated;
+      }
+      if (establishment) {
+        const updated: StaffProfile = { ...prev, establishment };
+        localStorage.setItem('auth_profile', JSON.stringify(updated));
+        return updated;
+      }
+      return prev;
     });
   }, []);
 
@@ -147,6 +216,8 @@ export const AuthProvider: React.FC<{
     clearStaleNotice,
     clearExpiredNotice,
     setActiveEstablishment,
+    updateSessionRole,
+    refreshStaffProfile,
   };
 
   return React.createElement(AuthContext.Provider, { value }, children);
