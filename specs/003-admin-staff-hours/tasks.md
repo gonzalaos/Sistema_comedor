@@ -53,7 +53,7 @@ description: "Autonomous milestone TDD task list for feature 003"
 - [X] T017 Define `EmailSender` port interface (`sendStaffCredentials`) per `research.md` and Constitution Principle I in `backend/src/main/java/com/comedor/shared/email/EmailSender.java`
 - [X] T018 Implement `SmtpEmailSender` (`@ConditionalOnBean(JavaMailSender.class)` / active SMTP adapter sending Spanish onboarding credentials email) in `backend/src/main/java/com/comedor/shared/email/SmtpEmailSender.java`
 - [X] T019 Implement `LoggingFallbackEmailSender` (`@ConditionalOnMissingBean(EmailSender.class)` non-network fallback for tests/non-SMTP profiles) in `backend/src/main/java/com/comedor/shared/email/LoggingFallbackEmailSender.java`
-- [ ] T020 Update `GlobalExceptionHandler` to map `uk_users_staff_contact_email` constraint violations to `409 CONTACT_EMAIL_ALREADY_EXISTS` (`"Ya existe un empleado registrado con ese correo personal."`) per `contracts/api-v1.md` in `backend/src/main/java/com/comedor/shared/exception/GlobalExceptionHandler.java`
+- [X] T020 Update `GlobalExceptionHandler` to map `uk_users_staff_contact_email` constraint violations to `409 CONTACT_EMAIL_ALREADY_EXISTS` (`"Ya existe un empleado registrado con ese correo personal."`) per `contracts/api-v1.md` in `backend/src/main/java/com/comedor/shared/exception/GlobalExceptionHandler.java`
 
 ### Shared Frontend Session Sync & Base `/admin` Shell (Strict TDD + `impeccable`)
 
