@@ -5,6 +5,8 @@ export interface EstablishmentSummary {
   id: string;
   name: string;
   open: boolean;
+  todayHours?: DailyOperatingHours | null;
+  operatingHours?: DailyOperatingHours[];
 }
 
 export interface DinerProfile {
