@@ -40,6 +40,7 @@ interface AuthContextType {
   setActiveEstablishment: (establishment: EstablishmentSummary | null) => void;
   updateSessionRole: (role: StaffRole) => void;
   refreshStaffProfile: () => Promise<StaffProfile | null>;
+  refreshDinerProfile: () => Promise<DinerProfile | null>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -75,6 +76,7 @@ export const AuthProvider: React.FC<{
   const [expiredNotice, setExpiredNotice] = useState<string | null>(null);
   const lastFocusSyncRef = useRef<number>(0);
   const syncInFlightRef = useRef<Promise<StaffProfile | null> | null>(null);
+  const dinerSyncInFlightRef = useRef<Promise<DinerProfile | null> | null>(null);
 
   const logout = useCallback(() => {
     localStorage.removeItem('auth_token');
@@ -132,6 +134,32 @@ export const AuthProvider: React.FC<{
     return request;
   }, [token, sessionUser]);
 
+  const refreshDinerProfile = useCallback(async (): Promise<DinerProfile | null> => {
+    if (!token || !sessionUser || !isDinerProfile(sessionUser)) {
+      return null;
+    }
+    if (dinerSyncInFlightRef.current) {
+      return dinerSyncInFlightRef.current;
+    }
+    const request = apiClient
+      .get<DinerProfile>('/diner/me')
+      .then((freshProfile) => {
+        localStorage.setItem('auth_profile', JSON.stringify(freshProfile));
+        setSessionUser(freshProfile);
+        setActiveEstablishmentState(freshProfile.activeEstablishment);
+        if (freshProfile.staleEstablishmentCleared) {
+          setStaleNotice('El establecimiento seleccionado ya no está disponible.');
+        }
+        return freshProfile;
+      })
+      .catch(() => null)
+      .finally(() => {
+        dinerSyncInFlightRef.current = null;
+      });
+    dinerSyncInFlightRef.current = request;
+    return request;
+  }, [token, sessionUser]);
+
   useEffect(() => {
     setUnauthorizedHandler(() => {
       logout();
@@ -149,7 +177,7 @@ export const AuthProvider: React.FC<{
   }, [logout, refreshStaffProfile]);
 
   useEffect(() => {
-    if (!token || !sessionUser || isDinerProfile(sessionUser)) {
+    if (!token || !sessionUser) {
       return;
     }
 
@@ -159,14 +187,18 @@ export const AuthProvider: React.FC<{
         return;
       }
       lastFocusSyncRef.current = now;
-      void refreshStaffProfile();
+      if (isDinerProfile(sessionUser)) {
+        void refreshDinerProfile();
+      } else {
+        void refreshStaffProfile();
+      }
     };
 
     window.addEventListener('focus', handleFocus);
     return () => {
       window.removeEventListener('focus', handleFocus);
     };
-  }, [token, sessionUser, refreshStaffProfile]);
+  }, [token, sessionUser, refreshStaffProfile, refreshDinerProfile]);
 
   const clearStaleNotice = useCallback(() => {
     setStaleNotice(null);
@@ -218,6 +250,7 @@ export const AuthProvider: React.FC<{
     setActiveEstablishment,
     updateSessionRole,
     refreshStaffProfile,
+    refreshDinerProfile,
   };
 
   return React.createElement(AuthContext.Provider, { value }, children);
