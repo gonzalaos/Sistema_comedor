@@ -1,0 +1,217 @@
+import React, { useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
+import { Plus, X } from '@phosphor-icons/react';
+import { apiClient, ApiError } from '../api/apiClient';
+import { CreateStaffPayload, CreateStaffResponse, StaffRole } from '../api/types';
+import { AlertBanner } from '../components/ui/AlertBanner';
+import { FormInput } from '../components/ui/FormInput';
+import { PrimaryButton } from '../components/ui/PrimaryButton';
+import { SecondaryButton } from '../components/ui/SecondaryButton';
+import { SurfaceCard } from '../components/ui/SurfaceCard';
+import { OneTimeCredentialsPanel } from './OneTimeCredentialsPanel';
+
+const EMAIL_PATTERN = /^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+
+const ROLE_OPTIONS: { value: StaffRole; label: string }[] = [
+  { value: 'CHEF', label: 'Chef' },
+  { value: 'COUNTER_MANAGER', label: 'Encargado de mostrador' },
+  { value: 'ADMIN', label: 'Administrador' },
+];
+
+type FieldErrors = Partial<Record<'firstName' | 'lastName' | 'contactEmail' | 'role', string>>;
+
+export const StaffManagementSection: React.FC = () => {
+  const [isPanelOpen, setIsPanelOpen] = useState(false);
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [contactEmail, setContactEmail] = useState('');
+  const [role, setRole] = useState<StaffRole>('CHEF');
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [formError, setFormError] = useState<string | null>(null);
+  const [credentials, setCredentials] = useState<CreateStaffResponse | null>(null);
+
+  const resetForm = () => {
+    setFirstName('');
+    setLastName('');
+    setContactEmail('');
+    setRole('CHEF');
+    setFieldErrors({});
+    setFormError(null);
+  };
+
+  const createMutation = useMutation({
+    mutationFn: (payload: CreateStaffPayload) =>
+      apiClient.post<CreateStaffResponse>('/admin/staff', payload),
+    onSuccess: (response) => {
+      // Plaintext credentials live only in component state and are never persisted
+      setCredentials(response);
+      setIsPanelOpen(false);
+      resetForm();
+    },
+    onError: (err) => {
+      if (err instanceof ApiError) {
+        const mapped: FieldErrors = {};
+        if (err.fieldErrors) {
+          for (const [key, msg] of Object.entries(err.fieldErrors)) {
+            if (key === 'firstName' || key === 'lastName' || key === 'contactEmail' || key === 'role') {
+              mapped[key] = msg;
+            }
+          }
+        }
+        setFieldErrors(mapped);
+        setFormError(Object.keys(mapped).length > 0 ? null : err.message);
+      } else {
+        setFormError('No pudimos completar la solicitud. Intenta nuevamente.');
+      }
+    },
+  });
+
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    const errors: FieldErrors = {};
+    const trimmedFirst = firstName.trim();
+    const trimmedLast = lastName.trim();
+    const trimmedEmail = contactEmail.trim();
+
+    if (!trimmedFirst) {
+      errors.firstName = 'El nombre es obligatorio.';
+    } else if (trimmedFirst.length > 80) {
+      errors.firstName = 'El nombre no puede superar los 80 caracteres.';
+    }
+    if (!trimmedLast) {
+      errors.lastName = 'El apellido es obligatorio.';
+    } else if (trimmedLast.length > 80) {
+      errors.lastName = 'El apellido no puede superar los 80 caracteres.';
+    }
+    if (trimmedEmail.length > 254 || !EMAIL_PATTERN.test(trimmedEmail)) {
+      errors.contactEmail = 'Ingresa un correo personal válido.';
+    }
+
+    setFieldErrors(errors);
+    setFormError(null);
+    if (Object.keys(errors).length > 0) {
+      return;
+    }
+
+    createMutation.mutate({
+      firstName: trimmedFirst,
+      lastName: trimmedLast,
+      contactEmail: trimmedEmail,
+      role,
+    });
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-[#475569]">
+          Da de alta a tu equipo y asigna su rol operativo en el establecimiento.
+        </p>
+        {!isPanelOpen && (
+          <PrimaryButton
+            type="button"
+            onClick={() => setIsPanelOpen(true)}
+            className="w-auto px-4 gap-2"
+          >
+            <Plus size={16} weight="bold" aria-hidden="true" />
+            <span>Dar de alta empleado</span>
+          </PrimaryButton>
+        )}
+      </div>
+
+      {credentials && (
+        <OneTimeCredentialsPanel credentials={credentials} onDismiss={() => setCredentials(null)} />
+      )}
+
+      {isPanelOpen && (
+        <SurfaceCard className="p-5">
+          <form onSubmit={handleSubmit} noValidate className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-bold text-[#0F172A]">Nuevo empleado</h2>
+              <button
+                type="button"
+                aria-label="Cerrar formulario"
+                onClick={() => {
+                  setIsPanelOpen(false);
+                  resetForm();
+                }}
+                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-[#475569] hover:bg-[#F1F5F9] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] cursor-pointer"
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            </div>
+
+            {formError && <AlertBanner variant="error" message={formError} />}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <FormInput
+                id="staff-first-name"
+                label="Nombre"
+                value={firstName}
+                error={fieldErrors.firstName}
+                onChange={(e) => setFirstName(e.target.value)}
+                autoComplete="off"
+              />
+              <FormInput
+                id="staff-last-name"
+                label="Apellido"
+                value={lastName}
+                error={fieldErrors.lastName}
+                onChange={(e) => setLastName(e.target.value)}
+                autoComplete="off"
+              />
+              <FormInput
+                id="staff-contact-email"
+                label="Email personal (notificación)"
+                type="email"
+                value={contactEmail}
+                error={fieldErrors.contactEmail}
+                onChange={(e) => setContactEmail(e.target.value)}
+                autoComplete="off"
+              />
+              <div>
+                <label htmlFor="staff-role" className="block text-xs font-semibold text-[#334155] mb-1.5">
+                  Rol inicial
+                </label>
+                <select
+                  id="staff-role"
+                  value={role}
+                  onChange={(e) => setRole(e.target.value as StaffRole)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] text-sm text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB]"
+                >
+                  {ROLE_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+                {fieldErrors.role && (
+                  <p className="mt-1.5 text-xs text-[#DC2626] font-medium">{fieldErrors.role}</p>
+                )}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <PrimaryButton
+                type="submit"
+                isLoading={createMutation.isPending}
+                className="w-auto px-5"
+              >
+                Crear cuenta
+              </PrimaryButton>
+              <SecondaryButton
+                type="button"
+                onClick={() => {
+                  setIsPanelOpen(false);
+                  resetForm();
+                }}
+              >
+                Cancelar
+              </SecondaryButton>
+            </div>
+          </form>
+        </SurfaceCard>
+      )}
+    </div>
+  );
+};
