@@ -29,7 +29,8 @@ export function setForbiddenHandler(handler: ForbiddenHandler | null): void {
   forbiddenHandler = handler;
 }
 
-const BASE_URL = '/api/v1';
+const rawApiOrigin = (import.meta.env.VITE_API_BASE_URL ?? '').trim().replace(/\/+$/, '');
+const BASE_URL = rawApiOrigin ? `${rawApiOrigin}/api/v1` : '/api/v1';
 const PUBLIC_AUTH_ENDPOINTS = new Set([
   '/diner/auth/login',
   '/diner/auth/register',
