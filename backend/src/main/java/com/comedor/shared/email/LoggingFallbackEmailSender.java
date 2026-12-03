@@ -2,11 +2,11 @@ package com.comedor.shared.email;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 @Component
-@ConditionalOnMissingBean(EmailSender.class)
+@ConditionalOnProperty(prefix = "app.mail", name = "enabled", havingValue = "false", matchIfMissing = true)
 public class LoggingFallbackEmailSender implements EmailSender {
 
     private static final Logger log = LoggerFactory.getLogger(LoggingFallbackEmailSender.class);

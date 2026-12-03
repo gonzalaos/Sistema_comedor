@@ -1,7 +1,6 @@
 package com.comedor.shared.email;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -9,7 +8,6 @@ import org.springframework.stereotype.Component;
 
 @Component
 @ConditionalOnProperty(prefix = "app.mail", name = "enabled", havingValue = "true")
-@ConditionalOnBean(JavaMailSender.class)
 public class SmtpEmailSender implements EmailSender {
 
     private final JavaMailSender mailSender;
