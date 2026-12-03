@@ -8,6 +8,7 @@ import com.comedor.establishment.model.Establishment;
 import com.comedor.establishment.repository.EstablishmentRepository;
 import com.comedor.shared.exception.ApiException;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -35,20 +36,28 @@ class EstablishmentServiceTest {
     @Mock
     private UserRepository userRepository;
 
+    @Mock
+    private EstablishmentScheduleService scheduleService;
+
     private EstablishmentService establishmentService;
 
     @BeforeEach
     void setUp() {
-        establishmentService = new EstablishmentService(establishmentRepository, userRepository);
+        establishmentService = new EstablishmentService(establishmentRepository, userRepository, scheduleService);
     }
 
     @Test
-    @DisplayName("Should list enabled establishments ordered by name ascending when query is null or blank")
+    @DisplayName("Should list enabled establishments ordered by name ascending using dynamic schedule open status")
     void shouldListEnabledEstablishments() {
-        Establishment central = new Establishment(UUID.randomUUID(), "Comedor Central", "comedor central", true, true);
-        Establishment norte = new Establishment(UUID.randomUUID(), "Comedor Norte", "comedor norte", true, false);
+        Establishment central = new Establishment(UUID.randomUUID(), "Comedor Central", "comedor central", true, false);
+        Establishment norte = new Establishment(UUID.randomUUID(), "Comedor Norte", "comedor norte", true, true);
+        List<Establishment> venues = List.of(central, norte);
 
-        when(establishmentRepository.findByEnabledTrueOrderByNameAsc()).thenReturn(List.of(central, norte));
+        when(establishmentRepository.findByEnabledTrueOrderByNameAsc()).thenReturn(venues);
+        when(scheduleService.evaluateOpenNowByEstablishmentIds(venues)).thenReturn(Map.of(
+                central.getId(), true,
+                norte.getId(), false
+        ));
 
         List<EstablishmentSummaryDto> results = establishmentService.listEstablishments("   ");
 
@@ -63,26 +72,30 @@ class EstablishmentServiceTest {
     @DisplayName("Should search enabled establishments with normalized NFD query")
     void shouldSearchWithNormalizedQuery() {
         Establishment union = new Establishment(UUID.randomUUID(), "Comedor Unión", "comedor union", true, true);
+        List<Establishment> venues = List.of(union);
 
         // "unión" normalizes to "union"
-        when(establishmentRepository.searchEnabledByNormalizedName("union")).thenReturn(List.of(union));
+        when(establishmentRepository.searchEnabledByNormalizedName("union")).thenReturn(venues);
+        when(scheduleService.evaluateOpenNowByEstablishmentIds(venues)).thenReturn(Map.of(union.getId(), true));
 
         List<EstablishmentSummaryDto> results = establishmentService.listEstablishments("  UNIÓN  ");
 
         assertThat(results).hasSize(1);
         assertThat(results.get(0).name()).isEqualTo("Comedor Unión");
+        assertThat(results.get(0).open()).isTrue();
     }
 
     @Test
-    @DisplayName("Should successfully select an enabled establishment (open or closed) and update user")
+    @DisplayName("Should select enabled establishment and reflect dynamic open status from schedule service")
     void shouldSelectActiveEstablishmentSuccessfully() {
         UUID userId = UUID.randomUUID();
         UUID venueId = UUID.randomUUID();
         User diner = new User(userId, "diner@mail.com", "hash", UserRole.DINER);
-        Establishment venue = new Establishment(venueId, "Comedor Norte", "comedor norte", true, false);
+        Establishment venue = new Establishment(venueId, "Comedor Norte", "comedor norte", true, true);
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(diner));
         when(establishmentRepository.findByIdAndEnabledTrue(venueId)).thenReturn(Optional.of(venue));
+        when(scheduleService.isOpenNow(venue)).thenReturn(false);
 
         EstablishmentSummaryDto result = establishmentService.selectEstablishment(userId, venueId);
 
@@ -90,6 +103,7 @@ class EstablishmentServiceTest {
         assertThat(result.id()).isEqualTo(venueId);
         assertThat(result.name()).isEqualTo("Comedor Norte");
         assertThat(result.open()).isFalse();
+        verify(scheduleService).isOpenNow(venue);
 
         ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
         verify(userRepository).save(captor.capture());
