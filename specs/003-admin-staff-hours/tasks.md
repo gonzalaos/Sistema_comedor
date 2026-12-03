@@ -107,7 +107,7 @@ description: "Autonomous milestone TDD task list for feature 003"
 - [X] T046d [US1] Update `EstablishmentSummary` TypeScript contract (`todayHours`, `operatingHours`) in `frontend/src/api/types.ts`
 - [X] T046e [US1] Extend `AuthContext.test.tsx` verifying `refreshDinerProfile` (`GET /diner/me` and throttled `window` `focus` sync for `DINER`)
 - [X] T046f [US1] Implement `refreshDinerProfile` and `DINER` focus synchronization in `frontend/src/auth/AuthContext.tsx`
-- [ ] T046g [US1] Extend `DinerHomePage.test.tsx` verifying live `refreshDinerProfile` status update on `/` mount without rendering schedule tables
+- [X] T046g [US1] Extend `DinerHomePage.test.tsx` verifying live `refreshDinerProfile` status update on `/` mount without rendering schedule tables
 - [ ] T046h [US1] Wire `refreshDinerProfile` on mount in `frontend/src/establishments/DinerHomePage.tsx`
 - [ ] T046i [US1] Extend `EstablishmentSelectPage.test.tsx` verifying `Hoy: Abierto 24 hs` / `Hoy: HH:mm–HH:mm` / `Hoy: Cerrado`, expandable `Ver horarios` (`stopPropagation`), and `refetchOnWindowFocus`
 - [ ] T046j [US1] Implement today/weekly schedule display and `refetchOnWindowFocus: true` in `frontend/src/establishments/EstablishmentSelectPage.tsx`
