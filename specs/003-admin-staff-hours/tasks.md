@@ -159,7 +159,7 @@ description: "Autonomous milestone TDD task list for feature 003"
 
 ### Frontend TDD (`[US3]`)
 
-- [ ] T063 [US3] Expand `StaffManagementSection.test.tsx` to verify staff roster table rendering (loading skeleton, empty/single-admin guidance, corporate/personal emails, Spanish role labels), inline role change mutation, `409` last-admin Spanish error banner, and self-demotion session role update trigger in `frontend/src/admin/StaffManagementSection.test.tsx`
+- [X] T063 [US3] Expand `StaffManagementSection.test.tsx` to verify staff roster table rendering (loading skeleton, empty/single-admin guidance, corporate/personal emails, Spanish role labels), inline role change mutation, `409` last-admin Spanish error banner, and self-demotion session role update trigger in `frontend/src/admin/StaffManagementSection.test.tsx`
 - [ ] T064 [US3] Implement active staff roster table and inline role selector (`Administrador`, `Chef`, `Encargado de mostrador`) with `409` error feedback and self-role sync in `frontend/src/admin/StaffManagementSection.tsx` satisfying `T063`
 - [ ] T065 [US3] Expand `RouteGuards.test.tsx` and `AdminWorkspacePage.test.tsx` to verify live mid-session redirection when a self-demoted `ADMIN` becomes `CHEF`/`COUNTER_MANAGER` and when a `403` or `window` `focus` event syncs an updated role from `/api/v1/staff/me` without redirect loops in `frontend/src/routes/RouteGuards.test.tsx`
 
