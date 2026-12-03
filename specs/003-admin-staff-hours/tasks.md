@@ -45,7 +45,7 @@ description: "Autonomous milestone TDD task list for feature 003"
 
 ### Shared Backend Infrastructure (Strict TDD)
 
-- [ ] T012 Create `ClockConfig` providing an injectable `java.time.Clock` bean per `research.md` in `backend/src/main/java/com/comedor/shared/config/ClockConfig.java`
+- [X] T012 Create `ClockConfig` providing an injectable `java.time.Clock` bean per `research.md` in `backend/src/main/java/com/comedor/shared/config/ClockConfig.java`
 - [ ] T013 Write `TextNormalizerTest` verifying ASCII lowercase first-word token extraction (diacritics stripped, empty fallback) and establishment slugification per `research.md` and `data-model.md` (`Establishment.slug`) in `backend/src/test/java/com/comedor/shared/text/TextNormalizerTest.java`
 - [ ] T014 Update `TextNormalizer` with `normalizeNameToken` and `slugifyEstablishmentName` satisfying `T013` in `backend/src/main/java/com/comedor/shared/text/TextNormalizer.java`
 - [ ] T015 Write `TemporaryPasswordGeneratorTest` verifying generated passwords always satisfy `PasswordPolicy` (`>= 8` chars, `<= 72` bytes, letter + digit) and randomness in `backend/src/test/java/com/comedor/auth/service/TemporaryPasswordGeneratorTest.java`
