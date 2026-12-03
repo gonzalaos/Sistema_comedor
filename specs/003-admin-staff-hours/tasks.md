@@ -57,7 +57,7 @@ description: "Autonomous milestone TDD task list for feature 003"
 
 ### Shared Frontend Session Sync & Base `/admin` Shell (Strict TDD + `impeccable`)
 
-- [ ] T021 Update TypeScript contracts adding `DayOfWeek`, `DailyOperatingHours`, `OperatingHoursResponse`, `UpdateOperatingHoursPayload`, `StaffMember`, `CreateStaffPayload`, `CreateStaffResponse`, and `UpdateStaffRolePayload` per `contracts/api-v1.md` in `frontend/src/api/types.ts`
+- [X] T021 Update TypeScript contracts adding `DayOfWeek`, `DailyOperatingHours`, `OperatingHoursResponse`, `UpdateOperatingHoursPayload`, `StaffMember`, `CreateStaffPayload`, `CreateStaffResponse`, and `UpdateStaffRolePayload` per `contracts/api-v1.md` in `frontend/src/api/types.ts`
 - [ ] T022 Update `apiClient.test.ts` to verify `patch` method and `forbiddenHandler` invocation on `403` responses (excluding public auth endpoints) per `contracts/frontend-routes.md` in `frontend/src/api/apiClient.test.ts`
 - [ ] T023 Update `apiClient.ts` adding `patch` helper and `setForbiddenHandler` / `403` interception satisfying `T022` in `frontend/src/api/apiClient.ts`
 - [ ] T024 Update `AuthContext.test.tsx` to verify `refreshStaffProfile`, immediate `updateSessionRole` updates, `403` handler sync against `GET /api/v1/staff/me`, and throttled `window` `focus` role revalidation per `contracts/frontend-routes.md` in `frontend/src/auth/AuthContext.test.tsx`
