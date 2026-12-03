@@ -205,4 +205,75 @@ describe('AuthContext', () => {
     });
     expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
+
+  it('refreshes DINER active establishment open status via refreshDinerProfile and throttled window focus', async () => {
+    const initialDiner: DinerProfile = {
+      id: 'diner-1',
+      email: 'diner@mail.com',
+      role: 'DINER',
+      activeEstablishment: { id: 'est-1', name: 'Comedor Central', open: true },
+      staleEstablishmentCleared: false,
+    };
+    const refreshedDiner: DinerProfile = {
+      ...initialDiner,
+      activeEstablishment: { id: 'est-1', name: 'Comedor Central', open: false },
+    };
+
+    localStorage.setItem('auth_token', 'diner-jwt');
+    localStorage.setItem('auth_profile', JSON.stringify(initialDiner));
+
+    const fetchSpy = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => refreshedDiner,
+    });
+    global.fetch = fetchSpy;
+
+    const { result } = renderHook(() => useAuth(), { wrapper });
+
+    act(() => {
+      window.dispatchEvent(new Event('focus'));
+      window.dispatchEvent(new Event('focus'));
+    });
+
+    await waitFor(() => {
+      expect(result.current.activeEstablishment?.open).toBe(false);
+    });
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(fetchSpy).toHaveBeenCalledWith('/api/v1/diner/me', expect.anything());
+    expect(JSON.parse(localStorage.getItem('auth_profile') || '{}').activeEstablishment.open).toBe(false);
+  });
+
+  it('clears activeEstablishment and sets staleNotice when refreshDinerProfile reports staleEstablishmentCleared', async () => {
+    const initialDiner: DinerProfile = {
+      id: 'diner-1',
+      email: 'diner@mail.com',
+      role: 'DINER',
+      activeEstablishment: { id: 'est-1', name: 'Comedor Central', open: true },
+      staleEstablishmentCleared: false,
+    };
+    const staleDiner: DinerProfile = {
+      ...initialDiner,
+      activeEstablishment: null,
+      staleEstablishmentCleared: true,
+    };
+
+    localStorage.setItem('auth_token', 'diner-jwt');
+    localStorage.setItem('auth_profile', JSON.stringify(initialDiner));
+
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => staleDiner,
+    });
+
+    const { result } = renderHook(() => useAuth(), { wrapper });
+
+    await act(async () => {
+      await result.current.refreshDinerProfile();
+    });
+
+    expect(result.current.activeEstablishment).toBeNull();
+    expect(result.current.staleNotice).toBe('El establecimiento seleccionado ya no está disponible.');
+  });
 });
