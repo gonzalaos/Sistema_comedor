@@ -79,7 +79,7 @@ description: "Autonomous milestone TDD task list for feature 003"
 
 ### Backend TDD (`[US1]`)
 
-- [ ] T030 [US1] Write `EstablishmentScheduleServiceTest` verifying 7-day retrieval, `openTime < closeTime` validation rejection, all-7-days-closed persistence, deterministic `Clock` evaluation in `America/Argentina/Buenos_Aires` (including 24/7, `openTime` inclusive, `closeTime` exclusive, and `enabled = false`), and `establishmentId` isolation in `backend/src/test/java/com/comedor/establishment/service/EstablishmentScheduleServiceTest.java`
+- [X] T030 [US1] Write `EstablishmentScheduleServiceTest` verifying 7-day retrieval, `openTime < closeTime` validation rejection, all-7-days-closed persistence, deterministic `Clock` evaluation in `America/Argentina/Buenos_Aires` (including 24/7, `openTime` inclusive, `closeTime` exclusive, and `enabled = false`), and `establishmentId` isolation in `backend/src/test/java/com/comedor/establishment/service/EstablishmentScheduleServiceTest.java`
 - [ ] T031 [US1] Create `DailyOperatingHoursDto` record per `contracts/api-v1.md` in `backend/src/main/java/com/comedor/establishment/dto/DailyOperatingHoursDto.java`
 - [ ] T032 [US1] Create `OperatingHoursDto` record per `contracts/api-v1.md` in `backend/src/main/java/com/comedor/establishment/dto/OperatingHoursDto.java`
 - [ ] T033 [US1] Create `UpdateOperatingHoursRequest` record per `contracts/api-v1.md` in `backend/src/main/java/com/comedor/establishment/dto/UpdateOperatingHoursRequest.java`
