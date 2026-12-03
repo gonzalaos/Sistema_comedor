@@ -42,13 +42,10 @@ public class EstablishmentService {
             establishments = establishmentRepository.searchEnabledByNormalizedName(normalizedQuery);
         }
 
-        Map<UUID, Boolean> openByEstablishment = scheduleService.evaluateOpenNowByEstablishmentIds(establishments);
+        Map<UUID, EstablishmentScheduleService.EstablishmentScheduleSnapshot> snapshots =
+                scheduleService.buildSummarySnapshotsByEstablishmentIds(establishments);
         return establishments.stream()
-                .map(e -> new EstablishmentSummaryDto(
-                        e.getId(),
-                        e.getName(),
-                        openByEstablishment.getOrDefault(e.getId(), e.isOpen())
-                ))
+                .map(e -> EstablishmentScheduleService.toSummaryDto(e, snapshots.get(e.getId()), e.isOpen()))
                 .toList();
     }
 
@@ -68,7 +65,8 @@ public class EstablishmentService {
         user.setActiveEstablishmentId(venue.getId());
         userRepository.save(user);
 
-        return new EstablishmentSummaryDto(venue.getId(), venue.getName(), scheduleService.isOpenNow(venue));
+        EstablishmentScheduleService.EstablishmentScheduleSnapshot snapshot = scheduleService.buildSummarySnapshot(venue);
+        return EstablishmentScheduleService.toSummaryDto(venue, snapshot, venue.isOpen());
     }
 
     @Transactional

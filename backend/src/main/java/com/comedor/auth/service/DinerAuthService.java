@@ -184,11 +184,9 @@ public class DinerAuthService {
         Optional<Establishment> venueOpt = establishmentRepository.findById(user.getActiveEstablishmentId());
         if (venueOpt.isPresent() && venueOpt.get().isEnabled()) {
             Establishment venue = venueOpt.get();
-            EstablishmentSummaryDto summary = new EstablishmentSummaryDto(
-                    venue.getId(),
-                    venue.getName(),
-                    scheduleService.isOpenNow(venue)
-            );
+            EstablishmentScheduleService.EstablishmentScheduleSnapshot snapshot = scheduleService.buildSummarySnapshot(venue);
+            boolean fallbackOpen = snapshot != null ? snapshot.openNow() : scheduleService.isOpenNow(venue);
+            EstablishmentSummaryDto summary = EstablishmentScheduleService.toSummaryDto(venue, snapshot, fallbackOpen);
             return new ActiveVenueResolution(summary, false);
         }
         user.setActiveEstablishmentId(null);

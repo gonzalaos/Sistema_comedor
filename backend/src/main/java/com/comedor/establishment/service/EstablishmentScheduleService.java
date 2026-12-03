@@ -1,6 +1,7 @@
 package com.comedor.establishment.service;
 
 import com.comedor.establishment.dto.DailyOperatingHoursDto;
+import com.comedor.establishment.dto.EstablishmentSummaryDto;
 import com.comedor.establishment.dto.OperatingHoursDto;
 import com.comedor.establishment.dto.UpdateOperatingHoursRequest;
 import com.comedor.establishment.model.Establishment;
@@ -88,17 +89,19 @@ public class EstablishmentScheduleService {
     }
 
     @Transactional(readOnly = true)
-    public boolean isOpenNow(Establishment establishment) {
-        if (establishment == null || !establishment.isEnabled()) {
-            return false;
+    public EstablishmentScheduleSnapshot buildSummarySnapshot(Establishment establishment) {
+        if (establishment == null) {
+            return new EstablishmentScheduleSnapshot(false, null, List.of());
         }
         List<EstablishmentOperatingHours> hours = operatingHoursRepository.findByEstablishmentId(establishment.getId());
-        return evaluateOpenNow(establishment, hours);
+        return buildSnapshot(establishment, hours);
     }
 
     @Transactional(readOnly = true)
-    public Map<UUID, Boolean> evaluateOpenNowByEstablishmentIds(Collection<Establishment> establishments) {
-        Map<UUID, Boolean> result = new HashMap<>();
+    public Map<UUID, EstablishmentScheduleSnapshot> buildSummarySnapshotsByEstablishmentIds(
+            Collection<Establishment> establishments
+    ) {
+        Map<UUID, EstablishmentScheduleSnapshot> result = new HashMap<>();
         if (establishments == null || establishments.isEmpty()) {
             return result;
         }
@@ -113,9 +116,51 @@ public class EstablishmentScheduleService {
 
         for (Establishment establishment : establishments) {
             List<EstablishmentOperatingHours> hours = hoursByEstablishment.getOrDefault(establishment.getId(), List.of());
-            result.put(establishment.getId(), evaluateOpenNow(establishment, hours));
+            result.put(establishment.getId(), buildSnapshot(establishment, hours));
         }
         return result;
+    }
+
+    public static EstablishmentSummaryDto toSummaryDto(
+            Establishment establishment,
+            EstablishmentScheduleSnapshot snapshot,
+            boolean fallbackOpen
+    ) {
+        if (snapshot == null) {
+            return new EstablishmentSummaryDto(establishment.getId(), establishment.getName(), fallbackOpen);
+        }
+        return new EstablishmentSummaryDto(
+                establishment.getId(),
+                establishment.getName(),
+                snapshot.openNow(),
+                snapshot.todayHours(),
+                snapshot.operatingHours()
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public boolean isOpenNow(Establishment establishment) {
+        if (establishment == null || !establishment.isEnabled()) {
+            return false;
+        }
+        List<EstablishmentOperatingHours> hours = operatingHoursRepository.findByEstablishmentId(establishment.getId());
+        return evaluateOpenNow(establishment, hours);
+    }
+
+    @Transactional(readOnly = true)
+    public Map<UUID, Boolean> evaluateOpenNowByEstablishmentIds(Collection<Establishment> establishments) {
+        Map<UUID, Boolean> result = new HashMap<>();
+        for (Map.Entry<UUID, EstablishmentScheduleSnapshot> entry : buildSummarySnapshotsByEstablishmentIds(establishments).entrySet()) {
+            result.put(entry.getKey(), entry.getValue().openNow());
+        }
+        return result;
+    }
+
+    public record EstablishmentScheduleSnapshot(
+            boolean openNow,
+            DailyOperatingHoursDto todayHours,
+            List<DailyOperatingHoursDto> operatingHours
+    ) {
     }
 
     private Establishment findEstablishmentOrThrow(UUID establishmentId) {
@@ -177,6 +222,38 @@ public class EstablishmentScheduleService {
     }
 
     private OperatingHoursDto toOperatingHoursDto(Establishment establishment, List<EstablishmentOperatingHours> hours) {
+        EstablishmentScheduleSnapshot snapshot = buildSnapshot(establishment, hours);
+        return new OperatingHoursDto(
+                establishment.getId(),
+                establishment.getName(),
+                resolveTimezoneString(establishment),
+                snapshot.openNow(),
+                snapshot.operatingHours()
+        );
+    }
+
+    private EstablishmentScheduleSnapshot buildSnapshot(
+            Establishment establishment,
+            List<EstablishmentOperatingHours> hours
+    ) {
+        List<DailyOperatingHoursDto> orderedDays = buildOrderedDailyDtos(establishment, hours);
+        ZoneId zoneId = ZoneId.of(resolveTimezoneString(establishment));
+        DayOfWeek todayDay = clock.instant().atZone(zoneId).getDayOfWeek();
+        DailyOperatingHoursDto todayHours = orderedDays.stream()
+                .filter(day -> day.dayOfWeek() == todayDay)
+                .findFirst()
+                .orElse(null);
+        return new EstablishmentScheduleSnapshot(
+                evaluateOpenNow(establishment, hours),
+                todayHours,
+                orderedDays
+        );
+    }
+
+    private List<DailyOperatingHoursDto> buildOrderedDailyDtos(
+            Establishment establishment,
+            List<EstablishmentOperatingHours> hours
+    ) {
         Map<DayOfWeek, EstablishmentOperatingHours> byDay = indexByDay(hours);
         List<DailyOperatingHoursDto> orderedDays = new ArrayList<>(DayOfWeek.values().length);
 
@@ -195,14 +272,7 @@ public class EstablishmentScheduleService {
                 orderedDays.add(new DailyOperatingHoursDto(dayOfWeek, false, null, null));
             }
         }
-
-        return new OperatingHoursDto(
-                establishment.getId(),
-                establishment.getName(),
-                resolveTimezoneString(establishment),
-                evaluateOpenNow(establishment, hours),
-                orderedDays
-        );
+        return orderedDays;
     }
 
     private boolean evaluateOpenNow(Establishment establishment, List<EstablishmentOperatingHours> hours) {

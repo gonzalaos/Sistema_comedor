@@ -101,11 +101,11 @@ public class StaffAuthService {
     }
 
     private StaffProfileDto toProfileDto(User user, Establishment establishment) {
-        EstablishmentSummaryDto summary = new EstablishmentSummaryDto(
-                establishment.getId(),
-                establishment.getName(),
-                scheduleService.isOpenNow(establishment)
-        );
+        EstablishmentScheduleService.EstablishmentScheduleSnapshot snapshot =
+                scheduleService.buildSummarySnapshot(establishment);
+        boolean fallbackOpen = snapshot != null ? snapshot.openNow() : scheduleService.isOpenNow(establishment);
+        EstablishmentSummaryDto summary =
+                EstablishmentScheduleService.toSummaryDto(establishment, snapshot, fallbackOpen);
         return new StaffProfileDto(user.getId(), user.getEmail(), user.getRole(), summary);
     }
 
