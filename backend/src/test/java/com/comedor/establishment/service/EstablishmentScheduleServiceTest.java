@@ -15,6 +15,7 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -230,5 +231,56 @@ class EstablishmentScheduleServiceTest {
         assertThatThrownBy(() -> service.getOperatingHours(missingId))
                 .isInstanceOf(ApiException.class)
                 .satisfies(ex -> assertThat(((ApiException) ex).getStatus()).isEqualTo(HttpStatus.NOT_FOUND));
+    }
+
+    @Test
+    @DisplayName("Should build batch summary snapshots with todayHours and ordered weekly operatingHours")
+    void shouldBuildSummarySnapshotsWithTodayAndWeeklyHours() {
+        UUID centralId = UUID.randomUUID();
+        UUID norteId = UUID.randomUUID();
+        Establishment central = new Establishment(centralId, "Comedor Central", "comedor central", true, false);
+        Establishment norte = new Establishment(norteId, "Comedor Norte", "comedor norte", true, false);
+
+        // Thursday 2026-12-03T13:30:00Z -> Thursday 10:30 ART
+        Clock fixedClock = Clock.fixed(Instant.parse("2026-12-03T13:30:00Z"), ZoneId.of("UTC"));
+        EstablishmentScheduleService service = new EstablishmentScheduleService(
+                establishmentRepository,
+                operatingHoursRepository,
+                fixedClock
+        );
+
+        List<EstablishmentOperatingHours> batchRows = new ArrayList<>();
+        for (DayOfWeek day : DayOfWeek.values()) {
+            batchRows.add(new EstablishmentOperatingHours(
+                    UUID.randomUUID(),
+                    centralId,
+                    day,
+                    day != DayOfWeek.SUNDAY,
+                    day != DayOfWeek.SUNDAY ? LocalTime.of(8, 0) : null,
+                    day != DayOfWeek.SUNDAY ? LocalTime.of(16, 0) : null
+            ));
+            batchRows.add(new EstablishmentOperatingHours(UUID.randomUUID(), norteId, day, false, null, null));
+        }
+
+        when(operatingHoursRepository.findByEstablishmentIdIn(List.of(centralId, norteId))).thenReturn(batchRows);
+
+        Map<UUID, EstablishmentScheduleService.EstablishmentScheduleSnapshot> snapshots =
+                service.buildSummarySnapshotsByEstablishmentIds(List.of(central, norte));
+
+        EstablishmentScheduleService.EstablishmentScheduleSnapshot centralSnap = snapshots.get(centralId);
+        assertThat(centralSnap.openNow()).isTrue();
+        assertThat(centralSnap.todayHours()).isEqualTo(
+                new DailyOperatingHoursDto(DayOfWeek.THURSDAY, true, LocalTime.of(8, 0), LocalTime.of(16, 0))
+        );
+        assertThat(centralSnap.operatingHours()).hasSize(7);
+        assertThat(centralSnap.operatingHours().get(0).dayOfWeek()).isEqualTo(DayOfWeek.MONDAY);
+        assertThat(centralSnap.operatingHours().get(6).open()).isFalse();
+
+        EstablishmentScheduleService.EstablishmentScheduleSnapshot norteSnap = snapshots.get(norteId);
+        assertThat(norteSnap.openNow()).isFalse();
+        assertThat(norteSnap.todayHours()).isEqualTo(
+                new DailyOperatingHoursDto(DayOfWeek.THURSDAY, false, null, null)
+        );
+        assertThat(norteSnap.operatingHours()).hasSize(7);
     }
 }

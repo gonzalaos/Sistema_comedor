@@ -102,7 +102,7 @@ description: "Autonomous milestone TDD task list for feature 003"
 
 ### Diner Live Schedule & Status Extension (`[US1]`)
 
-- [ ] T046b [US1] Extend `EstablishmentScheduleServiceTest` and `EstablishmentServiceTest` to verify `todayHours` and Monday–Sunday `operatingHours` in `EstablishmentSummaryDto`
+- [X] T046b [US1] Extend `EstablishmentScheduleServiceTest` and `EstablishmentServiceTest` to verify `todayHours` and Monday–Sunday `operatingHours` in `EstablishmentSummaryDto`
 - [ ] T046c [US1] Update `EstablishmentSummaryDto`, `EstablishmentScheduleService`, `EstablishmentService`, `DinerAuthService`, `StaffAuthService`, and `EstablishmentIntegrationTest` to populate `todayHours` and `operatingHours`
 - [ ] T046d [US1] Update `EstablishmentSummary` TypeScript contract (`todayHours`, `operatingHours`) in `frontend/src/api/types.ts`
 - [ ] T046e [US1] Extend `AuthContext.test.tsx` verifying `refreshDinerProfile` (`GET /diner/me` and throttled `window` `focus` sync for `DINER`)
