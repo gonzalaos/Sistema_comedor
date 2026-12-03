@@ -5,6 +5,7 @@ import com.comedor.auth.dto.DinerRegisterRequest;
 import com.comedor.auth.model.User;
 import com.comedor.auth.model.UserRole;
 import com.comedor.auth.repository.UserRepository;
+import com.comedor.establishment.service.EstablishmentScheduleService;
 import com.comedor.shared.exception.ApiException;
 import com.comedor.shared.security.JwtService;
 import java.util.Date;
@@ -45,6 +46,9 @@ class DinerRegistrationServiceTest {
     @Mock
     private PasswordPolicy passwordPolicy;
 
+    @Mock
+    private EstablishmentScheduleService scheduleService;
+
     private DinerAuthService dinerAuthService;
 
     @BeforeEach
@@ -52,6 +56,7 @@ class DinerRegistrationServiceTest {
         dinerAuthService = new DinerAuthService(
                 userRepository,
                 establishmentRepository,
+                scheduleService,
                 passwordEncoder,
                 jwtService,
                 passwordPolicy

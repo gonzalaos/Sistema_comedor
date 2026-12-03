@@ -9,6 +9,7 @@ import com.comedor.auth.repository.UserRepository;
 import com.comedor.establishment.dto.EstablishmentSummaryDto;
 import com.comedor.establishment.model.Establishment;
 import com.comedor.establishment.repository.EstablishmentRepository;
+import com.comedor.establishment.service.EstablishmentScheduleService;
 import com.comedor.shared.exception.ApiException;
 import com.comedor.shared.security.JwtService;
 import com.comedor.shared.text.TextNormalizer;
@@ -26,17 +27,20 @@ public class StaffAuthService {
 
     private final UserRepository userRepository;
     private final EstablishmentRepository establishmentRepository;
+    private final EstablishmentScheduleService scheduleService;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
     public StaffAuthService(
             UserRepository userRepository,
             EstablishmentRepository establishmentRepository,
+            EstablishmentScheduleService scheduleService,
             PasswordEncoder passwordEncoder,
             JwtService jwtService
     ) {
         this.userRepository = userRepository;
         this.establishmentRepository = establishmentRepository;
+        this.scheduleService = scheduleService;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
     }
@@ -97,11 +101,11 @@ public class StaffAuthService {
     }
 
     private StaffProfileDto toProfileDto(User user, Establishment establishment) {
-        EstablishmentSummaryDto summary = new EstablishmentSummaryDto(
-                establishment.getId(),
-                establishment.getName(),
-                establishment.isOpen()
-        );
+        EstablishmentScheduleService.EstablishmentScheduleSnapshot snapshot =
+                scheduleService.buildSummarySnapshot(establishment);
+        boolean fallbackOpen = snapshot != null ? snapshot.openNow() : scheduleService.isOpenNow(establishment);
+        EstablishmentSummaryDto summary =
+                EstablishmentScheduleService.toSummaryDto(establishment, snapshot, fallbackOpen);
         return new StaffProfileDto(user.getId(), user.getEmail(), user.getRole(), summary);
     }
 

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { DinerHomePage } from './DinerHomePage';
@@ -7,7 +7,7 @@ import { AuthProvider } from '../auth/AuthContext';
 
 describe('DinerHomePage', () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    vi.restoreAllMocks();
     localStorage.clear();
   });
 
@@ -73,5 +73,35 @@ describe('DinerHomePage', () => {
 
     expect(screen.getByText('Página de Login')).toBeInTheDocument();
     expect(localStorage.getItem('auth_token')).toBeNull();
+  });
+
+  it('refreshes active establishment open status on mount from GET /diner/me without rendering schedule tables', async () => {
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        id: 'user-1',
+        email: 'diner@mail.com',
+        role: 'DINER',
+        activeEstablishment: {
+          id: 'est-1',
+          name: 'Comedor Central',
+          open: false,
+          todayHours: { dayOfWeek: 'THURSDAY', open: false, openTime: null, closeTime: null },
+          operatingHours: [],
+        },
+        staleEstablishmentCleared: false,
+      }),
+    });
+
+    renderComponent({ id: 'est-1', name: 'Comedor Central', open: true });
+
+    await waitFor(() => {
+      expect(screen.getByText('Cerrado')).toBeInTheDocument();
+    });
+
+    expect(screen.getByText(/Actualmente este establecimiento se encuentra cerrado/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Ver horarios/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Hoy:/i)).not.toBeInTheDocument();
   });
 });

@@ -1,6 +1,7 @@
 package com.comedor.establishment.controller;
 
 import com.comedor.auth.model.UserRole;
+import com.comedor.establishment.dto.DailyOperatingHoursDto;
 import com.comedor.establishment.dto.EstablishmentSummaryDto;
 import com.comedor.establishment.dto.SelectEstablishmentRequest;
 import com.comedor.establishment.service.EstablishmentService;
@@ -8,6 +9,8 @@ import com.comedor.shared.exception.ApiException;
 import com.comedor.shared.exception.GlobalExceptionHandler;
 import com.comedor.shared.security.AuthenticatedUser;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.time.DayOfWeek;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -81,9 +84,11 @@ class EstablishmentIntegrationTest {
     void shouldListEstablishments() throws Exception {
         UUID centralId = UUID.randomUUID();
         UUID norteId = UUID.randomUUID();
+        DailyOperatingHoursDto centralToday = new DailyOperatingHoursDto(DayOfWeek.THURSDAY, true, LocalTime.of(8, 0), LocalTime.of(16, 0));
+        DailyOperatingHoursDto norteToday = new DailyOperatingHoursDto(DayOfWeek.THURSDAY, false, null, null);
         when(establishmentService.listEstablishments(null)).thenReturn(List.of(
-                new EstablishmentSummaryDto(centralId, "Comedor Central", true),
-                new EstablishmentSummaryDto(norteId, "Comedor Norte", false)
+                new EstablishmentSummaryDto(centralId, "Comedor Central", true, centralToday, List.of(centralToday)),
+                new EstablishmentSummaryDto(norteId, "Comedor Norte", false, norteToday, List.of(norteToday))
         ));
 
         mockMvc.perform(get("/api/v1/establishments"))
@@ -91,8 +96,12 @@ class EstablishmentIntegrationTest {
                 .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].name").value("Comedor Central"))
                 .andExpect(jsonPath("$[0].open").value(true))
+                .andExpect(jsonPath("$[0].todayHours.openTime").value("08:00"))
+                .andExpect(jsonPath("$[0].todayHours.closeTime").value("16:00"))
+                .andExpect(jsonPath("$[0].operatingHours.length()").value(1))
                 .andExpect(jsonPath("$[1].name").value("Comedor Norte"))
-                .andExpect(jsonPath("$[1].open").value(false));
+                .andExpect(jsonPath("$[1].open").value(false))
+                .andExpect(jsonPath("$[1].todayHours.open").value(false));
     }
 
     @Test

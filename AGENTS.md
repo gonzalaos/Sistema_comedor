@@ -2,7 +2,7 @@
 
 This file provides system instructions and rules for agents working across the repository.
 
-## Frontend Governance: `impeccable` ("Mesa de Mediodía")
+## Frontend Governance: `impeccable` ("Porcelana & Azul Real")
 
 When executing, planning, or reviewing any task affecting `frontend/`, agents MUST consult and enforce:
 - Skill: [.agent/skills/impeccable/SKILL.md](.agent/skills/impeccable/SKILL.md)

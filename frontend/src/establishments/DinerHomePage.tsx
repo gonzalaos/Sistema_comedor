@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Storefront, SignOut, ArrowsLeftRight, CookingPot } from '@phosphor-icons/react';
+import { SignOut, ArrowsLeftRight, CookingPot } from '@phosphor-icons/react';
 import { useAuth } from '../auth/AuthContext';
 import { SecondaryButton } from '../components/ui/SecondaryButton';
 import { StatusBadge } from '../components/ui/StatusBadge';
@@ -10,7 +10,16 @@ import { TopBar } from '../components/ui/TopBar';
 
 export const DinerHomePage: React.FC = () => {
   const navigate = useNavigate();
-  const { activeEstablishment, logout } = useAuth();
+  const { activeEstablishment, logout, refreshDinerProfile } = useAuth();
+  const hasSyncedOnMountRef = useRef(false);
+
+  useEffect(() => {
+    if (hasSyncedOnMountRef.current) {
+      return;
+    }
+    hasSyncedOnMountRef.current = true;
+    void refreshDinerProfile();
+  }, [refreshDinerProfile]);
 
   if (!activeEstablishment) {
     return null;
@@ -40,23 +49,17 @@ export const DinerHomePage: React.FC = () => {
       <main className="flex-1 w-full max-w-4xl mx-auto py-8 px-4 sm:px-6 lg:px-8 space-y-6">
         <SurfaceCard className="p-6 sm:p-8">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <StatusBadge variant="accent" className="px-3 py-1 text-xs">
-                  <Storefront size={14} weight="bold" aria-hidden="true" />
-                  <span>Comedor activo</span>
-                </StatusBadge>
-                <StatusBadge
-                  variant={activeEstablishment.open ? 'success' : 'neutral'}
-                  dot
-                  className="px-3 py-1 text-xs"
-                >
-                  {activeEstablishment.open ? 'Abierto' : 'Cerrado'}
-                </StatusBadge>
-              </div>
+            <div className="flex flex-wrap items-center gap-3">
               <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#0F172A]">
                 {activeEstablishment.name}
               </h1>
+              <StatusBadge
+                variant={activeEstablishment.open ? 'success' : 'neutral'}
+                dot
+                className="px-3 py-1 text-xs"
+              >
+                {activeEstablishment.open ? 'Abierto' : 'Cerrado'}
+              </StatusBadge>
             </div>
 
             <SecondaryButton

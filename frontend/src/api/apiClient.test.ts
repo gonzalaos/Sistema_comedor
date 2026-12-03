@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { apiClient, setUnauthorizedHandler } from './apiClient';
+import { apiClient, setUnauthorizedHandler, setForbiddenHandler } from './apiClient';
 
 describe('apiClient', () => {
   beforeEach(() => {
@@ -121,5 +121,50 @@ describe('apiClient', () => {
       code: 'NETWORK_ERROR',
       message: 'No pudimos conectar con el servidor. Revisa tu conexión a internet.',
     });
+  });
+
+  it('sends PATCH requests with serialized JSON body and Authorization header', async () => {
+    localStorage.setItem('auth_token', 'admin-jwt');
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ id: 'staff-1', role: 'CHEF' }),
+    });
+    global.fetch = mockFetch;
+
+    await apiClient.patch('/admin/staff/staff-1/role', { role: 'CHEF' });
+
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    const [calledUrl, calledOptions] = mockFetch.mock.calls[0];
+    expect(calledUrl).toBe('/api/v1/admin/staff/staff-1/role');
+    expect(calledOptions.method).toBe('PATCH');
+    expect(calledOptions.body).toBe(JSON.stringify({ role: 'CHEF' }));
+    expect(calledOptions.headers.get('Authorization')).toBe('Bearer admin-jwt');
+  });
+
+  it('invokes forbiddenHandler on 403 response from protected endpoints and skips public auth endpoints', async () => {
+    const onForbidden = vi.fn();
+    setForbiddenHandler(onForbidden);
+
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 403,
+      json: async () => ({
+        code: 'FORBIDDEN',
+        message: 'No tienes permisos para acceder a este recurso.',
+      }),
+    });
+
+    await expect(apiClient.get('/admin/staff')).rejects.toMatchObject({
+      status: 403,
+      code: 'FORBIDDEN',
+    });
+    expect(onForbidden).toHaveBeenCalledTimes(1);
+
+    await expect(apiClient.post('/staff/auth/login', { email: 'a@b.com', password: '123' })).rejects.toMatchObject({
+      status: 403,
+    });
+    expect(onForbidden).toHaveBeenCalledTimes(1);
+    setForbiddenHandler(null);
   });
 });

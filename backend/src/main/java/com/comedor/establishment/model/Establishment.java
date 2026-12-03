@@ -7,12 +7,15 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.UUID;
 
 @Entity
 @Table(name = "establishments")
 public class Establishment {
+
+    public static final String DEFAULT_TIMEZONE = "America/Argentina/Buenos_Aires";
 
     @Id
     @Column(nullable = false, updatable = false)
@@ -23,6 +26,12 @@ public class Establishment {
 
     @Column(name = "normalized_name", nullable = false, length = 120)
     private String normalizedName;
+
+    @Column(nullable = false, unique = true, length = 120)
+    private String slug;
+
+    @Column(nullable = false, length = 64)
+    private String timezone = DEFAULT_TIMEZONE;
 
     @Column(nullable = false)
     private boolean enabled = true;
@@ -43,6 +52,18 @@ public class Establishment {
         this.id = id != null ? id : UUID.randomUUID();
         this.name = name;
         this.normalizedName = normalizedName;
+        this.slug = deriveFallbackSlug(normalizedName);
+        this.timezone = DEFAULT_TIMEZONE;
+        this.enabled = enabled;
+        this.open = open;
+    }
+
+    public Establishment(UUID id, String name, String normalizedName, String slug, String timezone, boolean enabled, boolean open) {
+        this.id = id != null ? id : UUID.randomUUID();
+        this.name = name;
+        this.normalizedName = normalizedName;
+        this.slug = (slug != null && !slug.isBlank()) ? slug : deriveFallbackSlug(normalizedName);
+        this.timezone = (timezone != null && !timezone.isBlank()) ? timezone : DEFAULT_TIMEZONE;
         this.enabled = enabled;
         this.open = open;
     }
@@ -52,6 +73,12 @@ public class Establishment {
         Instant now = Instant.now();
         if (id == null) {
             id = UUID.randomUUID();
+        }
+        if (slug == null || slug.isBlank()) {
+            slug = deriveFallbackSlug(normalizedName);
+        }
+        if (timezone == null || timezone.isBlank()) {
+            timezone = DEFAULT_TIMEZONE;
         }
         if (createdAt == null) {
             createdAt = now;
@@ -88,6 +115,35 @@ public class Establishment {
 
     public void setNormalizedName(String normalizedName) {
         this.normalizedName = normalizedName;
+    }
+
+    public String getSlug() {
+        return slug;
+    }
+
+    public void setSlug(String slug) {
+        this.slug = slug;
+    }
+
+    public String getTimezone() {
+        return timezone;
+    }
+
+    public void setTimezone(String timezone) {
+        this.timezone = timezone;
+    }
+
+    private static String deriveFallbackSlug(String source) {
+        if (source == null || source.isBlank()) {
+            return "comedor";
+        }
+        String cleaned = source.trim().toLowerCase(Locale.ROOT)
+                .replaceAll("[^a-z0-9]+", "-")
+                .replaceAll("^-+|-+$", "");
+        if (cleaned.isEmpty()) {
+            return "comedor";
+        }
+        return cleaned.length() > 120 ? cleaned.substring(0, 120) : cleaned;
     }
 
     public boolean isEnabled() {

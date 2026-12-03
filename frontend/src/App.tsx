@@ -9,6 +9,7 @@ import { StaffLoginPage } from './auth/StaffLoginPage';
 import { EstablishmentSelectPage } from './establishments/EstablishmentSelectPage';
 import { DinerHomePage } from './establishments/DinerHomePage';
 import { StaffLandingShell } from './staff/StaffLandingShell';
+import { AdminWorkspacePage } from './admin/AdminWorkspacePage';
 import { DesignSystemPage } from './design-system/DesignSystemPage';
 import {
   DevPreviewSwitcher,
@@ -72,7 +73,7 @@ export const App: React.FC = () => {
                 path="/admin"
                 element={
                   <RequireStaffRole allowedRole="ADMIN">
-                    <StaffLandingShell role="ADMIN" contextEndpoint="/admin/context" />
+                    <AdminWorkspacePage />
                   </RequireStaffRole>
                 }
               />
@@ -133,7 +134,7 @@ export const App: React.FC = () => {
                     path="/preview/admin"
                     element={
                       <PreviewSessionProvider profile={MOCK_STAFF_PROFILES.ADMIN}>
-                        <StaffLandingShell role="ADMIN" contextEndpoint="/admin/context" />
+                        <AdminWorkspacePage />
                       </PreviewSessionProvider>
                     }
                   />

@@ -7,6 +7,7 @@ import com.comedor.auth.model.UserRole;
 import com.comedor.auth.repository.UserRepository;
 import com.comedor.establishment.model.Establishment;
 import com.comedor.establishment.repository.EstablishmentRepository;
+import com.comedor.establishment.service.EstablishmentScheduleService;
 import com.comedor.shared.exception.ApiException;
 import com.comedor.shared.security.JwtService;
 import java.time.Instant;
@@ -48,6 +49,9 @@ class DinerLoginServiceTest {
     @Mock
     private PasswordPolicy passwordPolicy;
 
+    @Mock
+    private EstablishmentScheduleService scheduleService;
+
     private DinerAuthService dinerAuthService;
 
     @BeforeEach
@@ -55,6 +59,7 @@ class DinerLoginServiceTest {
         dinerAuthService = new DinerAuthService(
                 userRepository,
                 establishmentRepository,
+                scheduleService,
                 passwordEncoder,
                 jwtService,
                 passwordPolicy
@@ -92,11 +97,12 @@ class DinerLoginServiceTest {
         User dinerUser = new User(userId, "diner@mail.com", "$2a$10$hashed", UserRole.DINER);
         dinerUser.setActiveEstablishmentId(venueId);
 
-        Establishment establishment = new Establishment(venueId, "Comedor Central", "comedor central", true, true);
+        Establishment establishment = new Establishment(venueId, "Comedor Central", "comedor central", true, false);
 
         when(userRepository.findByEmail("diner@mail.com")).thenReturn(Optional.of(dinerUser));
         when(passwordEncoder.matches("Comida2026", "$2a$10$hashed")).thenReturn(true);
         when(establishmentRepository.findById(venueId)).thenReturn(Optional.of(establishment));
+        when(scheduleService.isOpenNow(establishment)).thenReturn(true);
 
         Date expiry = new Date(System.currentTimeMillis() + 86400000L);
         when(jwtService.generateToken(userId, "diner@mail.com", UserRole.DINER)).thenReturn("jwt.token");
@@ -111,6 +117,27 @@ class DinerLoginServiceTest {
         assertThat(response.diner().activeEstablishment().name()).isEqualTo("Comedor Central");
         assertThat(response.diner().activeEstablishment().open()).isTrue();
         assertThat(response.diner().staleEstablishmentCleared()).isFalse();
+        verify(scheduleService).isOpenNow(establishment);
+    }
+
+    @Test
+    @DisplayName("Should evaluate active establishment open status dynamically in getCurrentDiner")
+    void shouldEvaluateActiveVenueDynamicallyInCurrentDiner() {
+        UUID userId = UUID.randomUUID();
+        UUID venueId = UUID.randomUUID();
+        User dinerUser = new User(userId, "diner@mail.com", "$2a$10$hashed", UserRole.DINER);
+        dinerUser.setActiveEstablishmentId(venueId);
+        Establishment establishment = new Establishment(venueId, "Comedor Norte", "comedor norte", true, true);
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(dinerUser));
+        when(establishmentRepository.findById(venueId)).thenReturn(Optional.of(establishment));
+        when(scheduleService.isOpenNow(establishment)).thenReturn(false);
+
+        var profile = dinerAuthService.getCurrentDiner(userId);
+
+        assertThat(profile.activeEstablishment()).isNotNull();
+        assertThat(profile.activeEstablishment().open()).isFalse();
+        verify(scheduleService).isOpenNow(establishment);
     }
 
     @Test

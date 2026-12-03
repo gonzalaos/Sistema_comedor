@@ -29,4 +29,31 @@ public final class TextNormalizer {
         String collapsedWhitespace = WHITESPACE_PATTERN.matcher(withoutDiacritics).replaceAll(" ");
         return collapsedWhitespace.toLowerCase(Locale.ROOT);
     }
+
+    public static String normalizeNameToken(String text, String fallback) {
+        if (text == null || text.isBlank()) {
+            return fallback;
+        }
+        String normalized = normalizeForSearch(text);
+        if (normalized.isEmpty()) {
+            return fallback;
+        }
+        String firstWord = WHITESPACE_PATTERN.split(normalized)[0];
+        String asciiOnly = firstWord.replaceAll("[^a-z0-9]", "");
+        return asciiOnly.isEmpty() ? fallback : asciiOnly;
+    }
+
+    public static String slugifyEstablishmentName(String name) {
+        if (name == null || name.isBlank()) {
+            return "comedor";
+        }
+        String normalized = normalizeForSearch(name);
+        String slug = normalized
+                .replaceAll("[^a-z0-9]+", "-")
+                .replaceAll("^-+|-+$", "");
+        if (slug.isEmpty()) {
+            return "comedor";
+        }
+        return slug.length() > 120 ? slug.substring(0, 120) : slug;
+    }
 }

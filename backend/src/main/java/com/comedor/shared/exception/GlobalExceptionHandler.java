@@ -40,6 +40,13 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiErrorResponse> handleDataIntegrityViolation(DataIntegrityViolationException ex) {
         String msg = ex.getMessage();
+        if (msg != null && msg.contains("uk_users_staff_contact_email")) {
+            ApiErrorResponse body = ApiErrorResponse.of(
+                    "CONTACT_EMAIL_ALREADY_EXISTS",
+                    "Ya existe un empleado registrado con ese correo personal."
+            );
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
+        }
         if (msg != null && msg.contains("uk_users_email")) {
             ApiErrorResponse body = ApiErrorResponse.of(
                     "EMAIL_ALREADY_EXISTS",

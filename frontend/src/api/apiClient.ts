@@ -18,9 +18,15 @@ export class ApiError extends Error {
 
 type UnauthorizedHandler = () => void;
 let unauthorizedHandler: UnauthorizedHandler | null = null;
+type ForbiddenHandler = () => void;
+let forbiddenHandler: ForbiddenHandler | null = null;
 
 export function setUnauthorizedHandler(handler: UnauthorizedHandler | null): void {
   unauthorizedHandler = handler;
+}
+
+export function setForbiddenHandler(handler: ForbiddenHandler | null): void {
+  forbiddenHandler = handler;
 }
 
 const BASE_URL = '/api/v1';
@@ -64,6 +70,13 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
   if (!response.ok) {
     if (response.status === 401 && unauthorizedHandler && !isPublicAuth) {
       unauthorizedHandler();
+    } else if (
+      response.status === 403 &&
+      forbiddenHandler &&
+      !isPublicAuth &&
+      !endpoint.startsWith('/staff/me')
+    ) {
+      forbiddenHandler();
     }
 
     let errorPayload: ApiErrorPayload;
@@ -100,6 +113,12 @@ export const apiClient = {
     request<T>(endpoint, {
       ...options,
       method: 'PUT',
+      body: body ? JSON.stringify(body) : undefined,
+    }),
+  patch: <T>(endpoint: string, body?: unknown, options?: RequestInit) =>
+    request<T>(endpoint, {
+      ...options,
+      method: 'PATCH',
       body: body ? JSON.stringify(body) : undefined,
     }),
   delete: <T>(endpoint: string, options?: RequestInit) =>

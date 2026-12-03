@@ -111,7 +111,7 @@ Rationale: Real-time synchronization removes manual polling delays
 between kitchen, counter, and diners, while fault isolation keeps
 checkout reliable when external SMTP providers fail.
 
-### VI. Frontend Design Governance (`impeccable` — Mesa de Mediodía)
+### VI. Frontend Design Governance (`impeccable` — Porcelana & Azul Real)
 
 Every frontend planning and implementation task MUST explicitly consult
 and apply the `impeccable` skill tracked in
@@ -123,23 +123,28 @@ library.
 - **Vite SPA Override:** Because `frontend/` is a standalone React +
   Vite SPA, rules exclusive to Next.js or React Server Components
   (`RSC`, `"use client"` directives) MUST be omitted.
-- **Core UI Standards:** Interfaces MUST use Tailwind CSS, standardized
-  icon primitives (`@phosphor-icons/react`) with zero emojis in code or
-  UI, `DM Sans` + `IBM Plex Mono` (`tabular-nums`) typography (banning
+- **Core UI Standards:** Interfaces MUST use Tailwind CSS, shared
+  primitives in `frontend/src/components/ui/`, standardized icon
+  primitives (`@phosphor-icons/react`) with zero emojis in code or UI,
+  `DM Sans` + `IBM Plex Mono` (`tabular-nums`) typography (banning
   `Inter` and generic purple/neon gradients), full interactive state
   coverage (`loading` skeletons, `empty`, inline `error`, and tactile
   `:active` feedback), `min-h-[100dvh]` instead of `h-screen`, and
   mobile-first responsive CSS Grids.
-- **Diner & Staff Experience ("Mesa de Mediodía"):**
-  - **Diner Portal:** warm, inviting, non-administrative dining
-    experience (`#FAF8F5` linen surface, `#2C2623` espresso shell/text,
-    `#15803D` basil primary action, soft `#EAE4DC` borders) focused on
-    speed and hospitality without bureaucratic jargon.
-  - **Staff Portal (`ADMIN`, `CHEF`, `COUNTER_MANAGER`):** shares the
-    same `components/ui/` primitives and high-contrast semantic status
-    tokens (`#166534`, `#92400E`, `#991B1B`) optimized for rapid
-    scanning of tickets, timers, pickup codes, and tables, with zero
-    distracting perpetual animations in kitchen or counter views.
+- **Unified Visual System ("Porcelana & Azul Real"):** Both portals
+  share the design tokens defined in `DESIGN.md` (`#F8FAFC` porcelain
+  surface, `#FFFFFF` card surface, `#0F172A` slate ink shell/text,
+  `#475569` secondary ink, `#2563EB` royal blue primary action with
+  `#1D4ED8` hover, `#E2E8F0` crisp borders, and WCAG AA semantic state
+  tokens `#16A34A`/`#166534`, `#D97706`/`#92400E`, `#DC2626`/`#991B1B`):
+  - **Diner Portal:** welcoming, clean, non-administrative dining
+    experience focused on speed and hospitality without bureaucratic
+    jargon.
+  - **Staff Portal (`ADMIN`, `CHEF`, `COUNTER_MANAGER`):** calm,
+    high-legibility operational screens (`/admin`, `/kitchen`,
+    `/counter`) optimized for rapid scanning of tickets, timers, pickup
+    codes, and configuration tables, with zero distracting perpetual
+    animations in kitchen or counter views.
 - **Verification Gate:** All frontend implementations MUST satisfy
   `.agent/skills/impeccable/reference/craft-floor.md`, pass `impeccable`
   hooks/detector checks, and close surfaces with `critique`, `audit`,
@@ -182,7 +187,7 @@ rigor, atomic commit traceability, and full architectural oversight.
   PostgreSQL, and Flyway (versioned SQL migrations; relying on JPA
   `ddl-auto=update` in standard or production flows is prohibited).
 - **Frontend Stack:** React, Vite, TypeScript, and Tailwind CSS
-  (governed by `design-taste-frontend-v1`).
+  (governed by `impeccable` and `DESIGN.md`).
 - **Local Development Environment:** Docker Compose running PostgreSQL
   and Mailpit (local SMTP server for testing password recovery and
   payment receipt emails).
@@ -217,7 +222,8 @@ rigor, atomic commit traceability, and full architectural oversight.
   is complete only when its TDD test file was written first, its
   production file passes the automated test suite (`mvn test` or
   `vitest run`), RBAC and `establishment_id` checks are verified, and
-  frontend work passes `design-taste-frontend-v1` pre-flight checks.
+  frontend work passes `impeccable` craft-floor, hook, and closeout
+  checks (`critique`, `audit`, `polish`).
 - **Git Tracking Exclusions:** The four local CSV user story map exports
   (`Documentos/User_Story_Map_*.csv`) MUST remain untracked locally and
   MUST NEVER be staged, committed, or pushed to GitHub; they MUST stay
@@ -250,8 +256,7 @@ rigor, atomic commit traceability, and full architectural oversight.
     corrections.
 - **Runtime Guidance:** Use `.specify/memory/constitution.md` as the
   primary governance source, `Documentos/*.md` for functional scope and
-  acceptance criteria, and
-  `~/.agents/skills/design-taste-frontend-v1/SKILL.md` for frontend
-  design rules.
+  acceptance criteria, and `.agent/skills/impeccable/SKILL.md` with
+  `DESIGN.md` for frontend design rules.
 
-**Version**: 1.2.0 | **Ratified**: 2026-11-29 | **Last Amended**: 2026-11-30
+**Version**: 1.3.0 | **Ratified**: 2026-11-29 | **Last Amended**: 2026-12-02

@@ -1,4 +1,4 @@
-# Frontend Design & Implementation Rules: impeccable ("Mesa de Mediodía")
+# Frontend Design & Implementation Rules: impeccable ("Porcelana & Azul Real")
 
 All frontend work in this repository (`frontend/src/**`) MUST strictly adhere to [.agent/skills/impeccable/SKILL.md](../../.agent/skills/impeccable/SKILL.md), [PRODUCT.md](../../PRODUCT.md), [DESIGN.md](../../DESIGN.md), and active surface briefs in `.impeccable/surfaces/`.
 

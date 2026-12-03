@@ -19,10 +19,16 @@ public class EstablishmentService {
 
     private final EstablishmentRepository establishmentRepository;
     private final UserRepository userRepository;
+    private final EstablishmentScheduleService scheduleService;
 
-    public EstablishmentService(EstablishmentRepository establishmentRepository, UserRepository userRepository) {
+    public EstablishmentService(
+            EstablishmentRepository establishmentRepository,
+            UserRepository userRepository,
+            EstablishmentScheduleService scheduleService
+    ) {
         this.establishmentRepository = establishmentRepository;
         this.userRepository = userRepository;
+        this.scheduleService = scheduleService;
     }
 
     @Transactional(readOnly = true)
@@ -36,8 +42,10 @@ public class EstablishmentService {
             establishments = establishmentRepository.searchEnabledByNormalizedName(normalizedQuery);
         }
 
+        Map<UUID, EstablishmentScheduleService.EstablishmentScheduleSnapshot> snapshots =
+                scheduleService.buildSummarySnapshotsByEstablishmentIds(establishments);
         return establishments.stream()
-                .map(e -> new EstablishmentSummaryDto(e.getId(), e.getName(), e.isOpen()))
+                .map(e -> EstablishmentScheduleService.toSummaryDto(e, snapshots.get(e.getId()), e.isOpen()))
                 .toList();
     }
 
@@ -57,7 +65,8 @@ public class EstablishmentService {
         user.setActiveEstablishmentId(venue.getId());
         userRepository.save(user);
 
-        return new EstablishmentSummaryDto(venue.getId(), venue.getName(), venue.isOpen());
+        EstablishmentScheduleService.EstablishmentScheduleSnapshot snapshot = scheduleService.buildSummarySnapshot(venue);
+        return EstablishmentScheduleService.toSummaryDto(venue, snapshot, venue.isOpen());
     }
 
     @Transactional

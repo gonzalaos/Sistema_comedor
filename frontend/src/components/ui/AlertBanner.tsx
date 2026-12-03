@@ -1,9 +1,9 @@
 import React from 'react';
-import { Info, WarningCircle, XCircle } from '@phosphor-icons/react';
+import { CheckCircle, Info, WarningCircle, XCircle } from '@phosphor-icons/react';
 
 interface AlertBannerProps {
   message: string;
-  variant?: 'warning' | 'error';
+  variant?: 'warning' | 'error' | 'success';
   role?: 'alert' | 'status';
   onDismiss?: () => void;
   dismissLabel?: string;
@@ -21,10 +21,18 @@ export const AlertBanner: React.FC<AlertBannerProps> = ({
   const styles =
     variant === 'error'
       ? 'border-[#FECACA] bg-[#FEF2F2] text-[#991B1B]'
-      : 'border-[#FDE68A] bg-[#FFFBEB] text-[#92400E]';
+      : variant === 'success'
+        ? 'border-[#BBF7D0] bg-[#DCFCE7] text-[#166534]'
+        : 'border-[#FDE68A] bg-[#FFFBEB] text-[#92400E]';
 
-  const Icon = role === 'status' ? Info : WarningCircle;
-  const iconColor = variant === 'error' ? 'text-[#DC2626]' : 'text-[#D97706]';
+  const Icon =
+    variant === 'success' ? CheckCircle : role === 'status' ? Info : WarningCircle;
+  const iconColor =
+    variant === 'error'
+      ? 'text-[#DC2626]'
+      : variant === 'success'
+        ? 'text-[#16A34A]'
+        : 'text-[#D97706]';
 
   return (
     <div
