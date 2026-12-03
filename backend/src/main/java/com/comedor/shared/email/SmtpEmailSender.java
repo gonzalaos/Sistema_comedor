@@ -1,13 +1,13 @@
 package com.comedor.shared.email;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Component;
 
 @Component
-@ConditionalOnProperty(prefix = "app.mail", name = "enabled", havingValue = "true")
+@ConditionalOnExpression("'${app.mail.enabled:false}' == 'true' && '${app.mail.provider:smtp}' == 'smtp'")
 public class SmtpEmailSender implements EmailSender {
 
     private final JavaMailSender mailSender;
@@ -33,24 +33,14 @@ public class SmtpEmailSender implements EmailSender {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setFrom(fromAddress);
         message.setTo(recipientEmail);
-        message.setSubject("Credenciales de acceso - " + establishmentName);
-        message.setText(buildBody(firstName, establishmentName, roleLabel, corporateEmail, temporaryPassword));
+        message.setSubject(StaffCredentialEmailContent.subject(establishmentName));
+        message.setText(StaffCredentialEmailContent.body(
+                firstName,
+                establishmentName,
+                roleLabel,
+                corporateEmail,
+                temporaryPassword
+        ));
         mailSender.send(message);
-    }
-
-    private String buildBody(
-            String firstName,
-            String establishmentName,
-            String roleLabel,
-            String corporateEmail,
-            String temporaryPassword
-    ) {
-        return "Hola " + firstName + ",\n\n"
-                + "Se ha creado tu cuenta de personal en Sistema Comedor para " + establishmentName + ".\n\n"
-                + "Rol asignado: " + roleLabel + "\n"
-                + "Correo corporativo de acceso: " + corporateEmail + "\n"
-                + "Contraseña temporal: " + temporaryPassword + "\n\n"
-                + "Puedes iniciar sesión desde el portal de personal (/staff/login).\n"
-                + "Tu correo personal permanece libre para registrarte como comensal si lo deseas.\n";
     }
 }

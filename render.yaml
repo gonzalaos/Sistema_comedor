@@ -39,6 +39,10 @@ services:
         sync: false
       - key: MAIL_ENABLED
         value: "false"
+      - key: MAIL_PROVIDER
+        value: "brevo-api"
+      - key: BREVO_API_KEY
+        sync: false
       - key: MAIL_HOST
         sync: false
       - key: MAIL_PORT
