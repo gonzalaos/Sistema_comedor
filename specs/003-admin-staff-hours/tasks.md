@@ -65,7 +65,7 @@ description: "Autonomous milestone TDD task list for feature 003"
 - [X] T026 Read `.agent/skills/impeccable/reference/craft-floor.md` and write `AdminWorkspacePage.test.tsx` covering `TopBar`, collapsible sidebar navigation (`Personal y roles` / `Días y horarios` / upcoming Sprint 2–5 cues), establishment live `"Abierto"`/`"Cerrado"` status badge, Spanish copy, and zero emojis per `.impeccable/surfaces/frontend-src-admin-adminworkspacepage-tsx.md` in `frontend/src/admin/AdminWorkspacePage.test.tsx`
 - [X] T027 Implement `AdminSidebarNav.tsx` (`Porcelana & Azul Real`, `@phosphor-icons/react`, accessible mobile/desktop rail) per `.impeccable/surfaces/frontend-src-admin-adminworkspacepage-tsx.md` in `frontend/src/admin/AdminSidebarNav.tsx`
 - [X] T028 Implement `AdminWorkspacePage.tsx` (`Navegación Lateral + Matriz Operativa` base shell) satisfying `T026` in `frontend/src/admin/AdminWorkspacePage.tsx`
-- [ ] T029 Update `App.tsx` to route `/admin` and `/preview/admin` to `AdminWorkspacePage` while keeping `StaffLandingShell` intact for `/kitchen` and `/counter` per `contracts/frontend-routes.md` in `frontend/src/App.tsx`
+- [X] T029 Update `App.tsx` to route `/admin` and `/preview/admin` to `AdminWorkspacePage` while keeping `StaffLandingShell` intact for `/kitchen` and `/counter` per `contracts/frontend-routes.md` in `frontend/src/App.tsx`
 
 **Checkpoint (Hito Fase 1 — Issue #17)**: Presentar reporte pedagógico en español resumiendo la base (`V3`, entidades, `ClockConfig`, `EmailSender`, `AuthContext` sync y shell `/admin` con `impeccable`), resultados de suites y commits atómicos (`ref #17`), esperando confirmación antes de iniciar `US1`.
 
