@@ -439,6 +439,7 @@ export const EstablishmentSelectPage: React.FC = () => {
                                 <button
                                   type="button"
                                   aria-expanded={Boolean(expandedVenueIds[est.id])}
+                                  aria-controls={`venue-hours-${est.id}`}
                                   aria-label={`${
                                     expandedVenueIds[est.id] ? 'Ocultar' : 'Ver'
                                   } horarios de ${est.name}`}
@@ -446,7 +447,7 @@ export const EstablishmentSelectPage: React.FC = () => {
                                     e.stopPropagation();
                                     toggleExpandedSchedule(est.id);
                                   }}
-                                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded-md px-1.5 py-0.5 cursor-pointer"
+                                  className="min-h-[44px] inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded-md px-2.5 py-2 cursor-pointer"
                                 >
                                   <span>
                                     {expandedVenueIds[est.id] ? 'Ocultar horarios' : 'Ver horarios'}
@@ -463,7 +464,10 @@ export const EstablishmentSelectPage: React.FC = () => {
                             {expandedVenueIds[est.id] &&
                               est.operatingHours &&
                               est.operatingHours.length > 0 && (
-                                <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-xs">
+                                <div
+                                  id={`venue-hours-${est.id}`}
+                                  className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-xs"
+                                >
                                   {est.operatingHours.map((day) => (
                                     <div
                                       key={day.dayOfWeek}
@@ -497,7 +501,7 @@ export const EstablishmentSelectPage: React.FC = () => {
                             size={16}
                             weight="bold"
                             aria-hidden="true"
-                            className="w-4 shrink-0 text-[#94A3B8] group-hover:text-[#2563EB] group-hover:translate-x-0.5 transition-[transform,color]"
+                            className="w-4 shrink-0 text-[#64748B] group-hover:text-[#2563EB] group-hover:translate-x-0.5 transition-[transform,color]"
                           />
                         </div>
                       </td>

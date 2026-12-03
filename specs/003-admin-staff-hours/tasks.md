@@ -172,10 +172,10 @@ description: "Autonomous milestone TDD task list for feature 003"
 **Purpose**: Verify full compliance with `impeccable` (**Porcelana & Azul Real**, `DESIGN.md`, `craft-floor.md`), repository code formatting conventions, full automated test suites, and end-to-end validation against Docker Compose + Mailpit.
 
 - [X] T066 Run `.agent/skills/impeccable/scripts/impeccable detect --json` on modified `frontend/src/**` targets and resolve any mechanical findings in `frontend/src/admin/AdminWorkspacePage.tsx`
-- [ ] T067 Execute `impeccable` closeout reviews (`critique`, `audit`, and `polish`) against `DESIGN.md`, `.agent/skills/impeccable/reference/craft-floor.md`, and `.impeccable/surfaces/frontend-src-admin-adminworkspacepage-tsx.md` in `frontend/src/admin/AdminWorkspacePage.tsx`
+- [X] T067 Execute `impeccable` closeout reviews (`critique`, `audit`, and `polish`) against `DESIGN.md`, `.agent/skills/impeccable/reference/craft-floor.md`, and `.impeccable/surfaces/frontend-src-admin-adminworkspacepage-tsx.md` in `frontend/src/admin/AdminWorkspacePage.tsx`
 - [X] T068 Audit all modified `backend/` and `frontend/` files for formatting and language rules (`//` single-line English comments only in Java/TS/TSX, `--` in SQL, zero CSS comments, 4-space Java / 2-space TS/CSS indentation, zero emojis, Spanish-only UI/email copy) in `specs/003-admin-staff-hours/quickstart.md`
-- [ ] T069 Run full backend suite (`./mvnw -B test` in `backend/`) and full frontend test + production build (`npm test -- --run && npm run build` in `frontend/`) verifying 100% pass rate in `specs/003-admin-staff-hours/quickstart.md`
-- [ ] T070 Execute end-to-end manual/verification scenarios (weekly schedule boundaries, onboarding + Mailpit inbox check, Diner registration compatibility, last-admin protection, and live role redirection) per `specs/003-admin-staff-hours/quickstart.md`
+- [X] T069 Run full backend suite (`./mvnw -B test` in `backend/`) and full frontend test + production build (`npm test -- --run && npm run build` in `frontend/`) verifying 100% pass rate in `specs/003-admin-staff-hours/quickstart.md`
+- [X] T070 Execute end-to-end manual/verification scenarios (weekly schedule boundaries, onboarding + Mailpit inbox check, Diner registration compatibility, last-admin protection, and live role redirection) per `specs/003-admin-staff-hours/quickstart.md`
 
 **Checkpoint (Hito Final — Fase 5 — Issue #21)**: Presentar reporte final consolidado en español con resultados de `impeccable` (`detect`, `critique`, `audit`, `polish`), suites completas (`./mvnw -B test`, `vitest run`, `vite build`) y validación E2E antes de integrar `spec-003-admin-staff-hours` a `main` (`ref #21`).
 

@@ -316,8 +316,9 @@ export const OperatingHoursSection: React.FC<OperatingHoursSectionProps> = ({
                         disabled={!day.open}
                         onChange={(e) => handleTimeChange(day.dayOfWeek, 'openTime', e.target.value)}
                         aria-invalid={Boolean(errorMsg)}
-                        className={`font-mono tabular-nums text-sm px-3 py-2 rounded-xl border bg-white text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB] disabled:bg-[#F1F5F9] disabled:text-[#64748B] disabled:cursor-not-allowed ${
-                          errorMsg ? 'border-[#DC2626]' : 'border-[#E2E8F0]'
+                        aria-describedby={errorMsg ? `hours-error-${day.dayOfWeek}` : undefined}
+                        className={`min-h-[44px] font-mono tabular-nums text-sm px-3 py-2 rounded-xl border bg-[#F8FAFC] text-[#0F172A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB] disabled:bg-[#F1F5F9] disabled:text-[#64748B] disabled:cursor-not-allowed ${
+                          errorMsg ? 'border-[#DC2626]' : 'border-[#CBD5E1]'
                         }`}
                       />
                     </div>
@@ -334,8 +335,9 @@ export const OperatingHoursSection: React.FC<OperatingHoursSectionProps> = ({
                         disabled={!day.open}
                         onChange={(e) => handleTimeChange(day.dayOfWeek, 'closeTime', e.target.value)}
                         aria-invalid={Boolean(errorMsg)}
-                        className={`font-mono tabular-nums text-sm px-3 py-2 rounded-xl border bg-white text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB] disabled:bg-[#F1F5F9] disabled:text-[#64748B] disabled:cursor-not-allowed ${
-                          errorMsg ? 'border-[#DC2626]' : 'border-[#E2E8F0]'
+                        aria-describedby={errorMsg ? `hours-error-${day.dayOfWeek}` : undefined}
+                        className={`min-h-[44px] font-mono tabular-nums text-sm px-3 py-2 rounded-xl border bg-[#F8FAFC] text-[#0F172A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB] disabled:bg-[#F1F5F9] disabled:text-[#64748B] disabled:cursor-not-allowed ${
+                          errorMsg ? 'border-[#DC2626]' : 'border-[#CBD5E1]'
                         }`}
                       />
                     </div>
@@ -343,7 +345,11 @@ export const OperatingHoursSection: React.FC<OperatingHoursSectionProps> = ({
                 </div>
 
                 {errorMsg && (
-                  <p role="alert" className="text-xs font-medium text-[#DC2626] sm:pl-[292px]">
+                  <p
+                    id={`hours-error-${day.dayOfWeek}`}
+                    role="alert"
+                    className="text-xs font-medium text-[#DC2626] sm:pl-[304px]"
+                  >
                     {errorMsg}
                   </p>
                 )}

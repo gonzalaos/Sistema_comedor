@@ -59,7 +59,7 @@ export const AdminSidebarNav: React.FC<AdminSidebarNavProps> = ({
         <span className="px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-[#475569]">
           Operación actual
         </span>
-        <div className="grid grid-cols-2 md:grid-cols-1 gap-1.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 gap-1.5">
           <button
             type="button"
             onClick={() => onSelectSection('staff')}
@@ -108,7 +108,7 @@ export const AdminSidebarNav: React.FC<AdminSidebarNavProps> = ({
           <div
             key={id}
             aria-disabled="true"
-            className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-sm text-[#475569] opacity-80 select-none"
+            className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-sm text-[#475569] select-none"
           >
             <span className="flex items-center gap-2.5 min-w-0">
               <Icon size={17} aria-hidden="true" />

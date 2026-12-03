@@ -68,7 +68,7 @@ export const AdminWorkspacePage: React.FC = () => {
       >
         <TopBar rightContent={signOutAction} />
         <div className="flex-1 grid grid-cols-1 md:grid-cols-[260px_1fr]">
-          <div className="bg-white border-r border-[#E2E8F0] p-6 space-y-4">
+          <div className="bg-white border-b md:border-b-0 md:border-r border-[#E2E8F0] p-6 space-y-4">
             <div className="h-16 rounded-xl bg-[#E2E8F0] animate-pulse motion-reduce:animate-none" />
             <div className="h-10 rounded-xl bg-[#E2E8F0] animate-pulse motion-reduce:animate-none" />
             <div className="h-10 rounded-xl bg-[#E2E8F0] animate-pulse motion-reduce:animate-none" />
@@ -131,7 +131,7 @@ export const AdminWorkspacePage: React.FC = () => {
                     Personal del establecimiento
                   </h1>
                   <p className="mt-1 text-sm text-[#475569]">
-                    Administrá las cuentas del equipo y asigná roles operativos para {data.establishment.name}.
+                    Administra las cuentas del equipo y asigna roles operativos para {data.establishment.name}.
                   </p>
                 </div>
                 <StaffManagementSection />
@@ -143,7 +143,7 @@ export const AdminWorkspacePage: React.FC = () => {
                     Días y horarios de atención
                   </h1>
                   <p className="mt-1 text-sm text-[#475569]">
-                    Configurá la grilla semanal de apertura y cierre para {data.establishment.name}.
+                    Configura la grilla semanal de apertura y cierre para {data.establishment.name}.
                   </p>
                 </div>
                 <OperatingHoursSection onScheduleUpdated={handleScheduleUpdated} />

@@ -38,6 +38,7 @@ export const StaffManagementSection: React.FC = () => {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [rosterError, setRosterError] = useState<string | null>(null);
+  const [rosterSuccess, setRosterSuccess] = useState<string | null>(null);
   const [credentials, setCredentials] = useState<CreateStaffResponse | null>(null);
 
   const {
@@ -96,6 +97,8 @@ export const StaffManagementSection: React.FC = () => {
       } satisfies UpdateStaffRolePayload),
     onSuccess: (updated) => {
       setRosterError(null);
+      const roleLabel = ROLE_OPTIONS.find((opt) => opt.value === updated.role)?.label ?? updated.role;
+      setRosterSuccess(`Rol de ${updated.firstName} ${updated.lastName} actualizado a ${roleLabel}.`);
       queryClient.setQueryData<StaffMember[]>(['admin', 'staff'], (prev) =>
         prev ? prev.map((member) => (member.id === updated.id ? updated : member)) : prev
       );
@@ -104,6 +107,7 @@ export const StaffManagementSection: React.FC = () => {
       }
     },
     onError: (err) => {
+      setRosterSuccess(null);
       setRosterError(
         err instanceof ApiError
           ? err.message
@@ -222,8 +226,10 @@ export const StaffManagementSection: React.FC = () => {
                 <select
                   id="staff-role"
                   value={role}
+                  aria-invalid={Boolean(fieldErrors.role)}
+                  aria-describedby={fieldErrors.role ? 'staff-role-error' : undefined}
                   onChange={(e) => setRole(e.target.value as StaffRole)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] text-sm text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB]"
+                  className="min-h-[44px] w-full px-3.5 py-2.5 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-[#2563EB]"
                 >
                   {ROLE_OPTIONS.map((option) => (
                     <option key={option.value} value={option.value}>
@@ -232,7 +238,9 @@ export const StaffManagementSection: React.FC = () => {
                   ))}
                 </select>
                 {fieldErrors.role && (
-                  <p className="mt-1.5 text-xs text-[#DC2626] font-medium">{fieldErrors.role}</p>
+                  <p id="staff-role-error" role="alert" className="mt-1.5 text-xs text-[#DC2626] font-medium">
+                    {fieldErrors.role}
+                  </p>
                 )}
               </div>
             </div>
@@ -264,6 +272,16 @@ export const StaffManagementSection: React.FC = () => {
           variant="error"
           message={rosterError}
           onDismiss={() => setRosterError(null)}
+        />
+      )}
+
+      {rosterSuccess && (
+        <AlertBanner
+          variant="warning"
+          role="status"
+          message={rosterSuccess}
+          onDismiss={() => setRosterSuccess(null)}
+          className="border-[#BBF7D0] bg-[#DCFCE7] text-[#166534]"
         />
       )}
 
@@ -335,7 +353,7 @@ export const StaffManagementSection: React.FC = () => {
                             nextRole: e.target.value as StaffRole,
                           })
                         }
-                        className="px-3 py-1.5 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] text-xs font-semibold text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] disabled:opacity-60"
+                        className="min-h-[44px] px-3 py-2 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] text-xs font-semibold text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-[#2563EB] disabled:opacity-60"
                       >
                         {ROLE_OPTIONS.map((option) => (
                           <option key={option.value} value={option.value}>
