@@ -124,7 +124,7 @@ description: "Autonomous milestone TDD task list for feature 003"
 
 ### Backend TDD (`[US2]`)
 
-- [ ] T047 [US2] Write `AdminStaffServiceTest` covering employee creation (`User.firstName`, `User.lastName`, `User.contactEmail`, `User.email`, `User.role`, `User.establishmentId`), homonym collision suffixing (`2`, `3`), duplicate `contactEmail` rejection (`409`), `DINER` role rejection, `EmailSender` dispatch, and SMTP-failure resilience (`emailSent = false` without transaction rollback) in `backend/src/test/java/com/comedor/auth/service/AdminStaffServiceTest.java`
+- [X] T047 [US2] Write `AdminStaffServiceTest` covering employee creation (`User.firstName`, `User.lastName`, `User.contactEmail`, `User.email`, `User.role`, `User.establishmentId`), homonym collision suffixing (`2`, `3`), duplicate `contactEmail` rejection (`409`), `DINER` role rejection, `EmailSender` dispatch, and SMTP-failure resilience (`emailSent = false` without transaction rollback) in `backend/src/test/java/com/comedor/auth/service/AdminStaffServiceTest.java`
 - [ ] T048 [US2] Create `CreateStaffRequest` record enforcing `User.firstName` (max `80`), `User.lastName` (max `80`), and `User.contactEmail` (max `254`) bounds per `data-model.md` and `contracts/api-v1.md` in `backend/src/main/java/com/comedor/auth/dto/CreateStaffRequest.java`
 - [ ] T049 [US2] Create `StaffMemberDto` record per `contracts/api-v1.md` in `backend/src/main/java/com/comedor/auth/dto/StaffMemberDto.java`
 - [ ] T050 [US2] Create `StaffCreatedResponseDto` record per `contracts/api-v1.md` in `backend/src/main/java/com/comedor/auth/dto/StaffCreatedResponseDto.java`
