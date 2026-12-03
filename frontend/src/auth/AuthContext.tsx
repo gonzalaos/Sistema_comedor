@@ -120,7 +120,7 @@ export const AuthProvider: React.FC<{
     }
     const request = Promise.resolve(apiClient.get<StaffProfile>('/staff/me'))
       .then((freshProfile) => {
-        if (!freshProfile) return null;
+        if (!freshProfile || !freshProfile.role || !freshProfile.establishment) return null;
         localStorage.setItem('auth_profile', JSON.stringify(freshProfile));
         setSessionUser(freshProfile);
         setActiveEstablishmentState(freshProfile.establishment);
@@ -143,7 +143,7 @@ export const AuthProvider: React.FC<{
     }
     const request = Promise.resolve(apiClient.get<DinerProfile>('/diner/me'))
       .then((freshProfile) => {
-        if (!freshProfile) return null;
+        if (!freshProfile || freshProfile.role !== 'DINER') return null;
         localStorage.setItem('auth_profile', JSON.stringify(freshProfile));
         setSessionUser(freshProfile);
         setActiveEstablishmentState(freshProfile.activeEstablishment);

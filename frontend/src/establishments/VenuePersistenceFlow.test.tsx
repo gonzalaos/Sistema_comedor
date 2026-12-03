@@ -39,10 +39,21 @@ describe('VenuePersistenceFlow', () => {
     const mockPut = vi.mocked(apiClientModule.apiClient.put);
     const mockGet = vi.mocked(apiClientModule.apiClient.get);
 
-    mockGet.mockResolvedValueOnce([
-      { id: 'est-1', name: 'Comedor Central', open: true },
-      { id: 'est-2', name: 'Comedor Norte', open: false },
-    ]);
+    mockGet.mockImplementation(async (path: string) => {
+      if (path === '/diner/me') {
+        return {
+          id: 'user-1',
+          email: 'diner@mail.com',
+          role: 'DINER',
+          activeEstablishment: { id: 'est-1', name: 'Comedor Central', open: true },
+          staleEstablishmentCleared: false,
+        };
+      }
+      return [
+        { id: 'est-1', name: 'Comedor Central', open: true },
+        { id: 'est-2', name: 'Comedor Norte', open: false },
+      ];
+    });
 
     mockPut.mockResolvedValueOnce({
       id: 'est-2',
@@ -168,10 +179,21 @@ describe('VenuePersistenceFlow', () => {
     const mockGet = vi.mocked(apiClientModule.apiClient.get);
     const mockDelete = vi.mocked(apiClientModule.apiClient.delete);
 
-    mockGet.mockResolvedValueOnce([
-      { id: 'est-1', name: 'Comedor Central', open: true },
-      { id: 'est-2', name: 'Comedor Norte', open: false },
-    ]);
+    mockGet.mockImplementation(async (path: string) => {
+      if (path === '/diner/me') {
+        return {
+          id: 'user-1',
+          email: 'diner@mail.com',
+          role: 'DINER',
+          activeEstablishment: { id: 'est-1', name: 'Comedor Central', open: true },
+          staleEstablishmentCleared: false,
+        };
+      }
+      return [
+        { id: 'est-1', name: 'Comedor Central', open: true },
+        { id: 'est-2', name: 'Comedor Norte', open: false },
+      ];
+    });
     mockDelete.mockResolvedValueOnce({});
 
     localStorage.setItem('auth_token', 'valid-jwt');
