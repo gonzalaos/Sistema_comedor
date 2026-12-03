@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -66,7 +67,7 @@ class AdminStaffServiceTest {
                 establishmentId, "Comedor Central", "comedor central", "comedor-central",
                 Establishment.DEFAULT_TIMEZONE, true, true
         );
-        when(establishmentRepository.findById(establishmentId)).thenReturn(Optional.of(venue));
+        lenient().when(establishmentRepository.findById(establishmentId)).thenReturn(Optional.of(venue));
     }
 
     @Test
