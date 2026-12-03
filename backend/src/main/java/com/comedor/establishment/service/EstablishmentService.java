@@ -19,10 +19,16 @@ public class EstablishmentService {
 
     private final EstablishmentRepository establishmentRepository;
     private final UserRepository userRepository;
+    private final EstablishmentScheduleService scheduleService;
 
-    public EstablishmentService(EstablishmentRepository establishmentRepository, UserRepository userRepository) {
+    public EstablishmentService(
+            EstablishmentRepository establishmentRepository,
+            UserRepository userRepository,
+            EstablishmentScheduleService scheduleService
+    ) {
         this.establishmentRepository = establishmentRepository;
         this.userRepository = userRepository;
+        this.scheduleService = scheduleService;
     }
 
     @Transactional(readOnly = true)
@@ -36,8 +42,13 @@ public class EstablishmentService {
             establishments = establishmentRepository.searchEnabledByNormalizedName(normalizedQuery);
         }
 
+        Map<UUID, Boolean> openByEstablishment = scheduleService.evaluateOpenNowByEstablishmentIds(establishments);
         return establishments.stream()
-                .map(e -> new EstablishmentSummaryDto(e.getId(), e.getName(), e.isOpen()))
+                .map(e -> new EstablishmentSummaryDto(
+                        e.getId(),
+                        e.getName(),
+                        openByEstablishment.getOrDefault(e.getId(), e.isOpen())
+                ))
                 .toList();
     }
 
@@ -57,7 +68,7 @@ public class EstablishmentService {
         user.setActiveEstablishmentId(venue.getId());
         userRepository.save(user);
 
-        return new EstablishmentSummaryDto(venue.getId(), venue.getName(), venue.isOpen());
+        return new EstablishmentSummaryDto(venue.getId(), venue.getName(), scheduleService.isOpenNow(venue));
     }
 
     @Transactional
