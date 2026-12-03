@@ -118,9 +118,9 @@ export const AuthProvider: React.FC<{
     if (syncInFlightRef.current) {
       return syncInFlightRef.current;
     }
-    const request = apiClient
-      .get<StaffProfile>('/staff/me')
+    const request = Promise.resolve(apiClient.get<StaffProfile>('/staff/me'))
       .then((freshProfile) => {
+        if (!freshProfile) return null;
         localStorage.setItem('auth_profile', JSON.stringify(freshProfile));
         setSessionUser(freshProfile);
         setActiveEstablishmentState(freshProfile.establishment);
@@ -141,9 +141,9 @@ export const AuthProvider: React.FC<{
     if (dinerSyncInFlightRef.current) {
       return dinerSyncInFlightRef.current;
     }
-    const request = apiClient
-      .get<DinerProfile>('/diner/me')
+    const request = Promise.resolve(apiClient.get<DinerProfile>('/diner/me'))
       .then((freshProfile) => {
+        if (!freshProfile) return null;
         localStorage.setItem('auth_profile', JSON.stringify(freshProfile));
         setSessionUser(freshProfile);
         setActiveEstablishmentState(freshProfile.activeEstablishment);

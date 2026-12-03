@@ -4,12 +4,15 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   ArrowRight,
   ArrowLeft,
+  CaretDown,
+  CaretUp,
+  Clock,
   Storefront,
   ArrowClockwise,
   SignOut,
 } from '@phosphor-icons/react';
 import { apiClient, ApiError } from '../api/apiClient';
-import { EstablishmentSummary } from '../api/types';
+import { DailyOperatingHours, DayOfWeek, EstablishmentSummary } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import { normalizeForSearch } from './normalizeText';
 import { SecondaryButton } from '../components/ui/SecondaryButton';
@@ -19,6 +22,29 @@ import { SurfaceCard } from '../components/ui/SurfaceCard';
 import { AlertBanner } from '../components/ui/AlertBanner';
 import { TopBar } from '../components/ui/TopBar';
 import { SearchInput } from '../components/ui/SearchInput';
+
+const DAY_LABELS: Record<DayOfWeek, string> = {
+  MONDAY: 'Lunes',
+  TUESDAY: 'Martes',
+  WEDNESDAY: 'Miércoles',
+  THURSDAY: 'Jueves',
+  FRIDAY: 'Viernes',
+  SATURDAY: 'Sábado',
+  SUNDAY: 'Domingo',
+};
+
+function formatDaySchedule(day: DailyOperatingHours): string {
+  if (!day.open) {
+    return 'Cerrado';
+  }
+  if (day.openTime?.startsWith('00:00') && day.closeTime?.startsWith('23:59')) {
+    return 'Abierto 24 hs';
+  }
+  if (day.openTime && day.closeTime) {
+    return `${day.openTime.slice(0, 5)}–${day.closeTime.slice(0, 5)}`;
+  }
+  return 'Abierto';
+}
 
 export const EstablishmentSelectPage: React.FC = () => {
   const navigate = useNavigate();
@@ -34,8 +60,10 @@ export const EstablishmentSelectPage: React.FC = () => {
 
   const searchInputRef = useRef<HTMLInputElement>(null);
   const rowButtonRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const lastFocusRefetchRef = useRef<number>(0);
   const [searchQuery, setSearchQuery] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [expandedVenueIds, setExpandedVenueIds] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -61,7 +89,24 @@ export const EstablishmentSelectPage: React.FC = () => {
     queryKey: ['establishments'],
     queryFn: () => apiClient.get<EstablishmentSummary[]>('/establishments'),
     enabled: isAuthenticated,
+    refetchOnWindowFocus: true,
   });
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      return;
+    }
+    const handleFocus = () => {
+      const now = Date.now();
+      if (now - lastFocusRefetchRef.current < 3000) {
+        return;
+      }
+      lastFocusRefetchRef.current = now;
+      void refetch();
+    };
+    window.addEventListener('focus', handleFocus);
+    return () => window.removeEventListener('focus', handleFocus);
+  }, [isAuthenticated, refetch]);
 
   const selectMutation = useMutation({
     mutationFn: (establishmentId: string) =>
@@ -126,6 +171,13 @@ export const EstablishmentSelectPage: React.FC = () => {
   const handleSelectRow = (establishmentId: string) => {
     if (isBusy) return;
     selectMutation.mutate(establishmentId);
+  };
+
+  const toggleExpandedSchedule = (establishmentId: string) => {
+    setExpandedVenueIds((prev) => ({
+      ...prev,
+      [establishmentId]: !prev[establishmentId],
+    }));
   };
 
   const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -369,6 +421,68 @@ export const EstablishmentSelectPage: React.FC = () => {
                               : 'Fuera de horario (solo consulta)'}
                           </p>
                         </button>
+                        {(est.todayHours || (est.operatingHours && est.operatingHours.length > 0)) && (
+                          <div
+                            className="mt-2.5 space-y-2"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <div className="flex flex-wrap items-center gap-3">
+                              {est.todayHours && (
+                                <span className="inline-flex items-center gap-1.5 text-xs text-[#475569]">
+                                  <Clock size={14} aria-hidden="true" className="text-[#64748B] shrink-0" />
+                                  <span className="font-mono tabular-nums">
+                                    {`Hoy: ${formatDaySchedule(est.todayHours)}`}
+                                  </span>
+                                </span>
+                              )}
+                              {est.operatingHours && est.operatingHours.length > 0 && (
+                                <button
+                                  type="button"
+                                  aria-expanded={Boolean(expandedVenueIds[est.id])}
+                                  aria-label={`${
+                                    expandedVenueIds[est.id] ? 'Ocultar' : 'Ver'
+                                  } horarios de ${est.name}`}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    toggleExpandedSchedule(est.id);
+                                  }}
+                                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded-md px-1.5 py-0.5 cursor-pointer"
+                                >
+                                  <span>
+                                    {expandedVenueIds[est.id] ? 'Ocultar horarios' : 'Ver horarios'}
+                                  </span>
+                                  {expandedVenueIds[est.id] ? (
+                                    <CaretUp size={13} weight="bold" aria-hidden="true" />
+                                  ) : (
+                                    <CaretDown size={13} weight="bold" aria-hidden="true" />
+                                  )}
+                                </button>
+                              )}
+                            </div>
+
+                            {expandedVenueIds[est.id] &&
+                              est.operatingHours &&
+                              est.operatingHours.length > 0 && (
+                                <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-xs">
+                                  {est.operatingHours.map((day) => (
+                                    <div
+                                      key={day.dayOfWeek}
+                                      className={`flex items-center justify-between gap-3 py-0.5 ${
+                                        est.todayHours?.dayOfWeek === day.dayOfWeek
+                                          ? 'font-semibold text-[#0F172A]'
+                                          : 'text-[#475569]'
+                                      }`}
+                                    >
+                                      <span>{DAY_LABELS[day.dayOfWeek]}</span>
+                                      <span className="font-mono tabular-nums">
+                                        {formatDaySchedule(day)}
+                                      </span>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+                          </div>
+                        )}
                       </td>
                       <td className="py-4 px-5 text-right whitespace-nowrap">
                         <div className="inline-flex items-center justify-end gap-3">

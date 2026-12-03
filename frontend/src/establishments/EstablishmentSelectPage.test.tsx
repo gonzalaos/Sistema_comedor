@@ -353,17 +353,30 @@ describe('EstablishmentSelectPage', () => {
 
   it('refetches establishments when window regains focus', async () => {
     const mockGet = vi.mocked(apiClientModule.apiClient.get);
-    mockGet
-      .mockResolvedValueOnce([
-        {
-          id: 'est-1',
-          name: 'Comedor Central',
-          open: true,
-          todayHours: { dayOfWeek: 'THURSDAY', open: true, openTime: '08:00', closeTime: '16:00' },
-          operatingHours: [],
-        },
-      ])
-      .mockResolvedValueOnce([
+    let estCallCount = 0;
+    mockGet.mockImplementation(async (path: string) => {
+      if (path === '/diner/me') {
+        return {
+          id: 'user-1',
+          email: 'diner@mail.com',
+          role: 'DINER',
+          activeEstablishment: null,
+          staleEstablishmentCleared: false,
+        };
+      }
+      estCallCount += 1;
+      if (estCallCount === 1) {
+        return [
+          {
+            id: 'est-1',
+            name: 'Comedor Central',
+            open: true,
+            todayHours: { dayOfWeek: 'THURSDAY', open: true, openTime: '08:00', closeTime: '16:00' },
+            operatingHours: [],
+          },
+        ];
+      }
+      return [
         {
           id: 'est-1',
           name: 'Comedor Central',
@@ -371,7 +384,8 @@ describe('EstablishmentSelectPage', () => {
           todayHours: { dayOfWeek: 'THURSDAY', open: false, openTime: null, closeTime: null },
           operatingHours: [],
         },
-      ]);
+      ];
+    });
 
     renderComponent();
 
@@ -380,11 +394,10 @@ describe('EstablishmentSelectPage', () => {
     });
 
     window.dispatchEvent(new Event('focus'));
-    document.dispatchEvent(new Event('visibilitychange'));
 
     await waitFor(() => {
       expect(screen.getByText('Cerrado')).toBeInTheDocument();
     });
-    expect(mockGet).toHaveBeenCalledTimes(2);
+    expect(estCallCount).toBe(2);
   });
 });
