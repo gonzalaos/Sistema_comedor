@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Storefront, SignOut, ArrowsLeftRight, CookingPot } from '@phosphor-icons/react';
 import { useAuth } from '../auth/AuthContext';
@@ -10,7 +10,16 @@ import { TopBar } from '../components/ui/TopBar';
 
 export const DinerHomePage: React.FC = () => {
   const navigate = useNavigate();
-  const { activeEstablishment, logout } = useAuth();
+  const { activeEstablishment, logout, refreshDinerProfile } = useAuth();
+  const hasSyncedOnMountRef = useRef(false);
+
+  useEffect(() => {
+    if (hasSyncedOnMountRef.current) {
+      return;
+    }
+    hasSyncedOnMountRef.current = true;
+    void refreshDinerProfile();
+  }, [refreshDinerProfile]);
 
   if (!activeEstablishment) {
     return null;
