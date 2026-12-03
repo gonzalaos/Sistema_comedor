@@ -3,6 +3,7 @@ package com.comedor.auth.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.comedor.auth.dto.StaffAuthResponseDto;
@@ -13,6 +14,7 @@ import com.comedor.auth.model.UserRole;
 import com.comedor.auth.repository.UserRepository;
 import com.comedor.establishment.model.Establishment;
 import com.comedor.establishment.repository.EstablishmentRepository;
+import com.comedor.establishment.service.EstablishmentScheduleService;
 import com.comedor.shared.exception.ApiException;
 import com.comedor.shared.security.JwtService;
 import java.time.Instant;
@@ -29,6 +31,7 @@ class StaffAuthServiceTest {
 
     private UserRepository userRepository;
     private EstablishmentRepository establishmentRepository;
+    private EstablishmentScheduleService scheduleService;
     private PasswordEncoder passwordEncoder;
     private JwtService jwtService;
     private StaffAuthService staffAuthService;
@@ -37,18 +40,20 @@ class StaffAuthServiceTest {
     void setUp() {
         userRepository = mock(UserRepository.class);
         establishmentRepository = mock(EstablishmentRepository.class);
+        scheduleService = mock(EstablishmentScheduleService.class);
         passwordEncoder = mock(PasswordEncoder.class);
         jwtService = mock(JwtService.class);
         staffAuthService = new StaffAuthService(
                 userRepository,
                 establishmentRepository,
+                scheduleService,
                 passwordEncoder,
                 jwtService
         );
     }
 
     @Test
-    @DisplayName("Authenticates active Staff with normalized email and enabled establishment")
+    @DisplayName("Authenticates active Staff with normalized email and dynamic venue open status")
     void testLoginSuccess() {
         UUID userId = UUID.randomUUID();
         UUID establishmentId = UUID.randomUUID();
@@ -56,10 +61,11 @@ class StaffAuthServiceTest {
         admin.setActive(true);
         admin.setEstablishmentId(establishmentId);
 
-        Establishment central = new Establishment(establishmentId, "Comedor Central", "comedor central", true, true);
+        Establishment central = new Establishment(establishmentId, "Comedor Central", "comedor central", true, false);
 
         when(userRepository.findByEmail("admin.dev@comedor.local")).thenReturn(Optional.of(admin));
         when(establishmentRepository.findById(establishmentId)).thenReturn(Optional.of(central));
+        when(scheduleService.isOpenNow(central)).thenReturn(true);
         when(passwordEncoder.matches("DevPass2026", "hashed")).thenReturn(true);
         when(jwtService.generateToken(userId, "admin.dev@comedor.local", UserRole.ADMIN, establishmentId))
                 .thenReturn("staff-jwt");
@@ -75,6 +81,8 @@ class StaffAuthServiceTest {
         assertThat(response.staff().email()).isEqualTo("admin.dev@comedor.local");
         assertThat(response.staff().role()).isEqualTo(UserRole.ADMIN);
         assertThat(response.staff().establishment().name()).isEqualTo("Comedor Central");
+        assertThat(response.staff().establishment().open()).isTrue();
+        verify(scheduleService).isOpenNow(central);
     }
 
     @Test
@@ -134,12 +142,15 @@ class StaffAuthServiceTest {
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(chef));
         when(establishmentRepository.findById(estId)).thenReturn(Optional.of(central));
+        when(scheduleService.isOpenNow(central)).thenReturn(false);
 
         StaffProfileDto profile = staffAuthService.getCurrentStaff(userId);
 
         assertThat(profile.id()).isEqualTo(userId);
         assertThat(profile.role()).isEqualTo(UserRole.CHEF);
         assertThat(profile.establishment().id()).isEqualTo(estId);
+        assertThat(profile.establishment().open()).isFalse();
+        verify(scheduleService).isOpenNow(central);
     }
 
     private void assertUnauthorized(org.assertj.core.api.ThrowableAssert.ThrowingCallable call) {
