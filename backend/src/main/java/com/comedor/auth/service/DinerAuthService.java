@@ -10,6 +10,7 @@ import com.comedor.auth.repository.UserRepository;
 import com.comedor.establishment.dto.EstablishmentSummaryDto;
 import com.comedor.establishment.model.Establishment;
 import com.comedor.establishment.repository.EstablishmentRepository;
+import com.comedor.establishment.service.EstablishmentScheduleService;
 import com.comedor.shared.exception.ApiException;
 import com.comedor.shared.security.JwtService;
 import java.util.Date;
@@ -31,6 +32,7 @@ public class DinerAuthService {
 
     private final UserRepository userRepository;
     private final EstablishmentRepository establishmentRepository;
+    private final EstablishmentScheduleService scheduleService;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final PasswordPolicy passwordPolicy;
@@ -38,12 +40,14 @@ public class DinerAuthService {
     public DinerAuthService(
             UserRepository userRepository,
             EstablishmentRepository establishmentRepository,
+            EstablishmentScheduleService scheduleService,
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
             PasswordPolicy passwordPolicy
     ) {
         this.userRepository = userRepository;
         this.establishmentRepository = establishmentRepository;
+        this.scheduleService = scheduleService;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.passwordPolicy = passwordPolicy;
@@ -133,20 +137,7 @@ public class DinerAuthService {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", "Credenciales inválidas.");
         }
 
-        EstablishmentSummaryDto activeVenueSummary = null;
-        boolean staleEstablishmentCleared = false;
-
-        if (user.getActiveEstablishmentId() != null) {
-            Optional<Establishment> venueOpt = establishmentRepository.findById(user.getActiveEstablishmentId());
-            if (venueOpt.isPresent() && venueOpt.get().isEnabled()) {
-                Establishment venue = venueOpt.get();
-                activeVenueSummary = new EstablishmentSummaryDto(venue.getId(), venue.getName(), venue.isOpen());
-            } else {
-                user.setActiveEstablishmentId(null);
-                userRepository.save(user);
-                staleEstablishmentCleared = true;
-            }
-        }
+        ActiveVenueResolution resolution = resolveActiveVenue(user);
 
         String token = jwtService.generateToken(user.getId(), user.getEmail(), UserRole.DINER);
         Date expiration = jwtService.extractExpiration(token);
@@ -155,8 +146,8 @@ public class DinerAuthService {
                 user.getId(),
                 user.getEmail(),
                 UserRole.DINER,
-                activeVenueSummary,
-                staleEstablishmentCleared
+                resolution.summary(),
+                resolution.staleCleared()
         );
 
         return new AuthResponseDto(token, "Bearer", expiration.toInstant(), profile);
@@ -175,27 +166,36 @@ public class DinerAuthService {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", "Credenciales inválidas.");
         }
 
-        EstablishmentSummaryDto activeVenueSummary = null;
-        boolean staleEstablishmentCleared = false;
-
-        if (user.getActiveEstablishmentId() != null) {
-            Optional<Establishment> venueOpt = establishmentRepository.findById(user.getActiveEstablishmentId());
-            if (venueOpt.isPresent() && venueOpt.get().isEnabled()) {
-                Establishment venue = venueOpt.get();
-                activeVenueSummary = new EstablishmentSummaryDto(venue.getId(), venue.getName(), venue.isOpen());
-            } else {
-                user.setActiveEstablishmentId(null);
-                userRepository.save(user);
-                staleEstablishmentCleared = true;
-            }
-        }
+        ActiveVenueResolution resolution = resolveActiveVenue(user);
 
         return new DinerProfileDto(
                 user.getId(),
                 user.getEmail(),
                 user.getRole(),
-                activeVenueSummary,
-                staleEstablishmentCleared
+                resolution.summary(),
+                resolution.staleCleared()
         );
+    }
+
+    private ActiveVenueResolution resolveActiveVenue(User user) {
+        if (user.getActiveEstablishmentId() == null) {
+            return new ActiveVenueResolution(null, false);
+        }
+        Optional<Establishment> venueOpt = establishmentRepository.findById(user.getActiveEstablishmentId());
+        if (venueOpt.isPresent() && venueOpt.get().isEnabled()) {
+            Establishment venue = venueOpt.get();
+            EstablishmentSummaryDto summary = new EstablishmentSummaryDto(
+                    venue.getId(),
+                    venue.getName(),
+                    scheduleService.isOpenNow(venue)
+            );
+            return new ActiveVenueResolution(summary, false);
+        }
+        user.setActiveEstablishmentId(null);
+        userRepository.save(user);
+        return new ActiveVenueResolution(null, true);
+    }
+
+    private record ActiveVenueResolution(EstablishmentSummaryDto summary, boolean staleCleared) {
     }
 }
