@@ -37,4 +37,29 @@ class TextNormalizerTest {
         assertThat(TextNormalizer.normalizeForSearch(null)).isEmpty();
         assertThat(TextNormalizer.normalizeForSearch("   ")).isEmpty();
     }
+
+    @Test
+    @DisplayName("Extracts first normalized ASCII lowercase token from multi-word accented names")
+    void normalizeNameTokenUsesFirstWordWithoutDiacritics() {
+        assertThat(TextNormalizer.normalizeNameToken("  María José  ", "staff")).isEqualTo("maria");
+        assertThat(TextNormalizer.normalizeNameToken("Pérez Ñuñez", "user")).isEqualTo("perez");
+        assertThat(TextNormalizer.normalizeNameToken("O'Connor   García", "user")).isEqualTo("oconnor");
+    }
+
+    @Test
+    @DisplayName("Falls back cleanly when name token has no alphanumeric ASCII characters")
+    void normalizeNameTokenUsesFallbackWhenEmpty() {
+        assertThat(TextNormalizer.normalizeNameToken("   ", "staff")).isEqualTo("staff");
+        assertThat(TextNormalizer.normalizeNameToken("---", "user")).isEqualTo("user");
+        assertThat(TextNormalizer.normalizeNameToken(null, "staff")).isEqualTo("staff");
+    }
+
+    @Test
+    @DisplayName("Slugifies establishment names into lowercase ASCII hyphen-separated domain slugs")
+    void slugifyEstablishmentNameProducesValidSlug() {
+        assertThat(TextNormalizer.slugifyEstablishmentName("  Comedor Central  ")).isEqualTo("comedor-central");
+        assertThat(TextNormalizer.slugifyEstablishmentName("Comedor Unión #1!")).isEqualTo("comedor-union-1");
+        assertThat(TextNormalizer.slugifyEstablishmentName("   ---   ")).isEqualTo("comedor");
+        assertThat(TextNormalizer.slugifyEstablishmentName(null)).isEqualTo("comedor");
+    }
 }
