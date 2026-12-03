@@ -64,7 +64,9 @@ describe('OperatingHoursSection', () => {
     expect(mondayCloseInput.value).toBe('16:00');
     expect(mondayOpenInput.className).toContain('font-mono');
     expect(mondayOpenInput.className).toContain('tabular-nums');
+    expect(mondayOpenInput.className).toContain('text-xs');
     expect(sundayOpenInput).toBeDisabled();
+    expect(screen.getByRole('button', { name: /guardar horarios/i })).toBeDisabled();
   });
 
   it('shows inline Spanish validation error when closeTime <= openTime without submitting PUT', async () => {
@@ -109,6 +111,7 @@ describe('OperatingHoursSection', () => {
       expect(screen.getByRole('button', { name: /guardar horarios/i })).toBeInTheDocument();
     });
 
+    fireEvent.change(screen.getByLabelText('Cierre Martes'), { target: { value: '17:00' } });
     await user.click(screen.getByRole('button', { name: /guardar horarios/i }));
 
     await waitFor(() => {

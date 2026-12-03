@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowClockwise, Plus, UsersThree, X } from '@phosphor-icons/react';
+import { ArrowClockwise, CaretDown, Plus, UsersThree, X } from '@phosphor-icons/react';
 import { apiClient, ApiError } from '../api/apiClient';
 import {
   CreateStaffPayload,
@@ -151,121 +152,160 @@ export const StaffManagementSection: React.FC = () => {
     });
   };
 
+  const isModalOpen = isPanelOpen || Boolean(credentials);
+
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-[#475569]">
-          Da de alta a tu equipo y asigna su rol operativo en el establecimiento.
-        </p>
-        {!isPanelOpen && (
-          <PrimaryButton
-            type="button"
-            onClick={() => setIsPanelOpen(true)}
-            className="w-auto px-4 gap-2"
-          >
-            <Plus size={16} weight="bold" aria-hidden="true" />
-            <span>Dar de alta empleado</span>
-          </PrimaryButton>
-        )}
+      <div className="flex justify-end">
+        <PrimaryButton
+          type="button"
+          fullWidth={false}
+          onClick={() => setIsPanelOpen(true)}
+          className="px-4 gap-2"
+        >
+          <Plus size={16} weight="bold" aria-hidden="true" />
+          <span>Dar de alta empleado</span>
+        </PrimaryButton>
       </div>
 
-      {credentials && (
-        <OneTimeCredentialsPanel credentials={credentials} onDismiss={() => setCredentials(null)} />
-      )}
-
-      {isPanelOpen && (
-        <SurfaceCard className="p-5">
-          <form onSubmit={handleSubmit} noValidate className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-bold text-[#0F172A]">Nuevo empleado</h2>
-              <button
-                type="button"
-                aria-label="Cerrar formulario"
-                onClick={() => {
-                  setIsPanelOpen(false);
-                  resetForm();
-                }}
-                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-[#475569] hover:bg-[#F1F5F9] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] cursor-pointer"
-              >
-                <X size={18} aria-hidden="true" />
-              </button>
-            </div>
-
-            {formError && <AlertBanner variant="error" message={formError} />}
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <FormInput
-                id="staff-first-name"
-                label="Nombre"
-                value={firstName}
-                error={fieldErrors.firstName}
-                onChange={(e) => setFirstName(e.target.value)}
-                autoComplete="off"
+      {isModalOpen &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={credentials ? undefined : 'new-staff-modal-title'}
+            aria-label={credentials ? 'Credenciales de única vez' : undefined}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/40 backdrop-blur-[1px] p-4"
+          >
+          <div className="w-full max-w-xl max-h-[90dvh] overflow-y-auto rounded-2xl shadow-xl">
+            {credentials ? (
+              <OneTimeCredentialsPanel
+                credentials={credentials}
+                onDismiss={() => setCredentials(null)}
               />
-              <FormInput
-                id="staff-last-name"
-                label="Apellido"
-                value={lastName}
-                error={fieldErrors.lastName}
-                onChange={(e) => setLastName(e.target.value)}
-                autoComplete="off"
-              />
-              <FormInput
-                id="staff-contact-email"
-                label="Email personal (notificación)"
-                type="email"
-                value={contactEmail}
-                error={fieldErrors.contactEmail}
-                onChange={(e) => setContactEmail(e.target.value)}
-                autoComplete="off"
-              />
-              <div>
-                <label htmlFor="staff-role" className="block text-xs font-semibold text-[#334155] mb-1.5">
-                  Rol inicial
-                </label>
-                <select
-                  id="staff-role"
-                  value={role}
-                  aria-invalid={Boolean(fieldErrors.role)}
-                  aria-describedby={fieldErrors.role ? 'staff-role-error' : undefined}
-                  onChange={(e) => setRole(e.target.value as StaffRole)}
-                  className="min-h-[44px] w-full px-3.5 py-2.5 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-[#2563EB]"
-                >
-                  {ROLE_OPTIONS.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
-                {fieldErrors.role && (
-                  <p id="staff-role-error" role="alert" className="mt-1.5 text-xs text-[#DC2626] font-medium">
-                    {fieldErrors.role}
-                  </p>
-                )}
-              </div>
-            </div>
+            ) : (
+              <SurfaceCard className="p-6">
+                <form onSubmit={handleSubmit} noValidate className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h2 id="new-staff-modal-title" className="text-base font-bold text-[#0F172A]">
+                      Nuevo empleado
+                    </h2>
+                    <button
+                      type="button"
+                      aria-label="Cerrar formulario"
+                      onClick={() => {
+                        setIsPanelOpen(false);
+                        resetForm();
+                      }}
+                      className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-[#475569] hover:bg-[#F1F5F9] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] cursor-pointer"
+                    >
+                      <X size={18} aria-hidden="true" />
+                    </button>
+                  </div>
 
-            <div className="flex flex-wrap items-center gap-3">
-              <PrimaryButton
-                type="submit"
-                isLoading={createMutation.isPending}
-                className="w-auto px-5"
-              >
-                Crear cuenta
-              </PrimaryButton>
-              <SecondaryButton
-                type="button"
-                onClick={() => {
-                  setIsPanelOpen(false);
-                  resetForm();
-                }}
-              >
-                Cancelar
-              </SecondaryButton>
-            </div>
-          </form>
-        </SurfaceCard>
-      )}
+                  {formError && <AlertBanner variant="error" message={formError} />}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <FormInput
+                      id="staff-first-name"
+                      label="Nombre"
+                      value={firstName}
+                      error={fieldErrors.firstName}
+                      onChange={(e) => {
+                        setFirstName(e.target.value);
+                        if (fieldErrors.firstName) {
+                          setFieldErrors((prev) => ({ ...prev, firstName: undefined }));
+                        }
+                      }}
+                      autoComplete="off"
+                    />
+                    <FormInput
+                      id="staff-last-name"
+                      label="Apellido"
+                      value={lastName}
+                      error={fieldErrors.lastName}
+                      onChange={(e) => {
+                        setLastName(e.target.value);
+                        if (fieldErrors.lastName) {
+                          setFieldErrors((prev) => ({ ...prev, lastName: undefined }));
+                        }
+                      }}
+                      autoComplete="off"
+                    />
+                    <FormInput
+                      id="staff-contact-email"
+                      label="Email personal (notificación)"
+                      type="email"
+                      value={contactEmail}
+                      error={fieldErrors.contactEmail}
+                      onChange={(e) => {
+                        setContactEmail(e.target.value);
+                        if (fieldErrors.contactEmail) {
+                          setFieldErrors((prev) => ({ ...prev, contactEmail: undefined }));
+                        }
+                      }}
+                      autoComplete="off"
+                    />
+                    <div>
+                      <label htmlFor="staff-role" className="block text-xs font-semibold text-[#334155] mb-1.5">
+                        Rol inicial
+                      </label>
+                      <div className="relative">
+                        <select
+                          id="staff-role"
+                          value={role}
+                          aria-invalid={Boolean(fieldErrors.role)}
+                          aria-describedby={fieldErrors.role ? 'staff-role-error' : undefined}
+                          onChange={(e) => {
+                            setRole(e.target.value as StaffRole);
+                            if (fieldErrors.role) {
+                              setFieldErrors((prev) => ({ ...prev, role: undefined }));
+                            }
+                          }}
+                          className={`min-h-[44px] w-full appearance-none pl-3.5 pr-10 py-2.5 rounded-xl border bg-[#F8FAFC] text-sm text-[#0F172A] focus:outline-none focus:bg-white transition-colors cursor-pointer ${
+                            fieldErrors.role
+                              ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-1 focus:ring-[#DC2626]'
+                              : 'border-[#CBD5E1] focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]'
+                          }`}
+                        >
+                          {ROLE_OPTIONS.map((option) => (
+                            <option key={option.value} value={option.value}>
+                              {option.label}
+                            </option>
+                          ))}
+                        </select>
+                        <CaretDown
+                          size={14}
+                          weight="bold"
+                          className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#475569]"
+                          aria-hidden="true"
+                        />
+                      </div>
+                      {fieldErrors.role && (
+                        <p id="staff-role-error" role="alert" className="mt-1.5 text-xs text-[#DC2626] font-medium">
+                          {fieldErrors.role}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex justify-end pt-2">
+                    <PrimaryButton
+                      type="submit"
+                      fullWidth={false}
+                      isLoading={createMutation.isPending}
+                      className="px-5"
+                    >
+                      Crear cuenta
+                    </PrimaryButton>
+                  </div>
+                </form>
+              </SurfaceCard>
+            )}
+          </div>
+        </div>,
+          document.body
+        )}
 
       {rosterError && (
         <AlertBanner
@@ -277,11 +317,10 @@ export const StaffManagementSection: React.FC = () => {
 
       {rosterSuccess && (
         <AlertBanner
-          variant="warning"
+          variant="success"
           role="status"
           message={rosterSuccess}
           onDismiss={() => setRosterSuccess(null)}
-          className="border-[#BBF7D0] bg-[#DCFCE7] text-[#166534]"
         />
       )}
 
@@ -323,10 +362,10 @@ export const StaffManagementSection: React.FC = () => {
           <table className="w-full border-collapse text-left">
             <thead>
               <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold text-[#475569]">
-                <th scope="col" className="py-3.5 px-5">Nombre completo</th>
-                <th scope="col" className="py-3.5 px-5">Email corporativo</th>
-                <th scope="col" className="py-3.5 px-5">Email personal</th>
-                <th scope="col" className="py-3.5 px-5">Rol</th>
+                <th scope="col" className="py-3.5 px-4 sm:px-5">Nombre completo</th>
+                <th scope="col" className="hidden sm:table-cell py-3.5 px-5">Email corporativo</th>
+                <th scope="col" className="hidden md:table-cell py-3.5 px-5">Email personal</th>
+                <th scope="col" className="py-3.5 px-4 sm:px-5">Rol</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E2E8F0] text-sm">
@@ -337,30 +376,43 @@ export const StaffManagementSection: React.FC = () => {
 
                 return (
                   <tr key={member.id} className="bg-white hover:bg-[#F8FAFC]/60 transition-colors">
-                    <td className="py-3.5 px-5 font-semibold text-[#0F172A]">{fullName}</td>
-                    <td className="py-3.5 px-5 font-mono tabular-nums text-xs text-[#334155]">
+                    <td className="py-3.5 px-4 sm:px-5 font-semibold text-[#0F172A]">{fullName}</td>
+                    <td className="hidden sm:table-cell py-3.5 px-5 font-mono tabular-nums text-xs text-[#334155]">
                       {member.corporateEmail}
                     </td>
-                    <td className="py-3.5 px-5 text-xs text-[#475569]">{member.contactEmail}</td>
-                    <td className="py-3.5 px-5">
-                      <select
-                        aria-label={`Rol de ${fullName}`}
-                        value={member.role}
-                        disabled={isUpdatingThis}
-                        onChange={(e) =>
-                          roleMutation.mutate({
-                            staffId: member.id,
-                            nextRole: e.target.value as StaffRole,
-                          })
-                        }
-                        className="min-h-[44px] px-3 py-2 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] text-xs font-semibold text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-[#2563EB] disabled:opacity-60"
-                      >
-                        {ROLE_OPTIONS.map((option) => (
-                          <option key={option.value} value={option.value}>
-                            {option.label}
-                          </option>
-                        ))}
-                      </select>
+                    <td className="hidden md:table-cell py-3.5 px-5 text-xs text-[#475569]">{member.contactEmail}</td>
+                    <td className="py-3.5 px-4 sm:px-5">
+                      <div className="flex items-center gap-2">
+                        <div className="relative">
+                          <select
+                            aria-label={`Rol de ${fullName}`}
+                            value={member.role}
+                            disabled={isUpdatingThis}
+                            onChange={(e) =>
+                              roleMutation.mutate({
+                                staffId: member.id,
+                                nextRole: e.target.value as StaffRole,
+                              })
+                            }
+                            className="min-h-[44px] appearance-none pl-3 pr-9 py-2 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] text-xs font-semibold text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] focus:bg-white transition-colors disabled:opacity-60 cursor-pointer"
+                          >
+                            {ROLE_OPTIONS.map((option) => (
+                              <option key={option.value} value={option.value}>
+                                {option.label}
+                              </option>
+                            ))}
+                          </select>
+                          <CaretDown
+                            size={13}
+                            weight="bold"
+                            className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#475569]"
+                            aria-hidden="true"
+                          />
+                        </div>
+                        {isUpdatingThis && (
+                          <span className="text-xs text-[#475569]">Guardando...</span>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 );

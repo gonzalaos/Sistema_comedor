@@ -147,7 +147,12 @@ export const LoginPage: React.FC = () => {
                 autoComplete="email"
                 required
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (fieldErrors.email) {
+                    setFieldErrors((prev) => ({ ...prev, email: '' }));
+                  }
+                }}
                 error={fieldErrors.email}
                 placeholder="tu.nombre@correo.com"
               />
@@ -159,7 +164,12 @@ export const LoginPage: React.FC = () => {
                 autoComplete="current-password"
                 required
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (fieldErrors.password) {
+                    setFieldErrors((prev) => ({ ...prev, password: '' }));
+                  }
+                }}
                 error={fieldErrors.password}
                 hint="¿Olvidaste tu contraseña? Solicita asistencia en el mostrador o administración de tu comedor."
                 placeholder="Ingresa tu contraseña"

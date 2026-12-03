@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowClockwise, CheckCircle, Clock } from '@phosphor-icons/react';
+import { ArrowClockwise, Clock } from '@phosphor-icons/react';
 import { apiClient, ApiError } from '../api/apiClient';
 import {
   DailyOperatingHours,
@@ -11,7 +11,6 @@ import {
 import { AlertBanner } from '../components/ui/AlertBanner';
 import { PrimaryButton } from '../components/ui/PrimaryButton';
 import { SecondaryButton } from '../components/ui/SecondaryButton';
-import { StatusBadge } from '../components/ui/StatusBadge';
 import { SurfaceCard } from '../components/ui/SurfaceCard';
 
 interface OperatingHoursSectionProps {
@@ -49,6 +48,14 @@ export const OperatingHoursSection: React.FC<OperatingHoursSectionProps> = ({
   const [dayErrors, setDayErrors] = useState<Partial<Record<DayOfWeek, string>>>({});
   const [bannerError, setBannerError] = useState<string | null>(null);
   const [saveSuccess, setSaveSuccess] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!saveSuccess) {
+      return;
+    }
+    const timer = window.setTimeout(() => setSaveSuccess(null), 4000);
+    return () => window.clearTimeout(timer);
+  }, [saveSuccess]);
 
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['admin', 'operating-hours'],
@@ -193,6 +200,24 @@ export const OperatingHoursSection: React.FC<OperatingHoursSectionProps> = ({
     saveMutation.mutate({ days: normalizedDays });
   };
 
+  const hasChanges = Boolean(
+    data &&
+      days.some((day) => {
+        const baseline = data.days.find((item) => item.dayOfWeek === day.dayOfWeek);
+        if (!baseline) {
+          return true;
+        }
+        const currentOpen = day.open;
+        const currentOpenTime = currentOpen ? day.openTime : null;
+        const currentCloseTime = currentOpen ? day.closeTime : null;
+        return (
+          baseline.open !== currentOpen ||
+          (baseline.open ? baseline.openTime : null) !== currentOpenTime ||
+          (baseline.open ? baseline.closeTime : null) !== currentCloseTime
+        );
+      })
+  );
+
   if (isLoading) {
     return (
       <SurfaceCard className="p-6">
@@ -238,24 +263,22 @@ export const OperatingHoursSection: React.FC<OperatingHoursSectionProps> = ({
       )}
 
       {saveSuccess && (
-        <div
-          role="status"
-          className="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-[#BBF7D0] bg-[#DCFCE7] text-[#166534] text-sm font-medium"
-        >
-          <span className="flex items-center gap-2.5">
-            <CheckCircle size={20} weight="fill" className="text-[#16A34A] shrink-0" aria-hidden="true" />
-            <span>{saveSuccess}</span>
-          </span>
+        <div className="fixed bottom-5 right-5 z-50 w-[calc(100%-2.5rem)] max-w-sm shadow-lg rounded-xl">
+          <AlertBanner
+            variant="success"
+            role="status"
+            message={saveSuccess}
+            onDismiss={() => setSaveSuccess(null)}
+          />
         </div>
       )}
 
       <SurfaceCard className="p-0 overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3 bg-[#F8FAFC]">
+        <div className="px-6 py-4 border-b border-[#E2E8F0] flex items-center bg-[#F8FAFC]">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#475569]">
             <Clock size={16} className="text-[#2563EB]" aria-hidden="true" />
             <span>Grilla semanal</span>
           </div>
-          <span className="font-mono text-xs tabular-nums text-[#475569]">{data.timezone}</span>
         </div>
 
         <div className="divide-y divide-[#E2E8F0]">
@@ -268,15 +291,10 @@ export const OperatingHoursSection: React.FC<OperatingHoursSectionProps> = ({
             return (
               <div
                 key={day.dayOfWeek}
-                className="px-5 py-4 flex flex-col gap-2 bg-white hover:bg-[#F8FAFC]/60 transition-colors"
+                className="px-6 py-4 bg-white hover:bg-[#F8FAFC]/60 transition-colors"
               >
-                <div className="grid grid-cols-1 sm:grid-cols-[150px_130px_1fr] items-center gap-3">
-                  <div className="flex items-center justify-between sm:justify-start gap-2.5">
-                    <span className="text-sm font-semibold text-[#0F172A] min-w-[84px]">{label}</span>
-                    <StatusBadge variant={day.open ? 'success' : 'neutral'} dot>
-                      {day.open ? 'Abierto' : 'Cerrado'}
-                    </StatusBadge>
-                  </div>
+                <div className="grid grid-cols-1 sm:grid-cols-[110px_140px_1fr] items-center gap-x-6 gap-y-3">
+                  <span className="text-sm font-semibold text-[#0F172A]">{label}</span>
 
                   <div>
                     <button
@@ -284,8 +302,9 @@ export const OperatingHoursSection: React.FC<OperatingHoursSectionProps> = ({
                       role="switch"
                       aria-checked={day.open}
                       aria-label={`Estado de ${label}`}
+                      onMouseDown={(e) => e.preventDefault()}
                       onClick={() => handleToggleDay(day.dayOfWeek)}
-                      className={`min-h-[44px] px-3 rounded-xl border text-xs font-semibold transition-colors inline-flex items-center gap-2 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
+                      className={`min-h-[44px] px-3.5 rounded-xl border text-xs font-semibold transition-colors inline-flex items-center gap-2 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#2563EB] ${
                         day.open
                           ? 'border-[#BFDBFE] bg-[#EFF6FF] text-[#1D4ED8] hover:bg-[#DBEAFE]'
                           : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:bg-[#F1F5F9]'
@@ -303,8 +322,8 @@ export const OperatingHoursSection: React.FC<OperatingHoursSectionProps> = ({
                     </button>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-3">
-                    <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-4">
+                    <div className="flex items-center gap-2.5">
                       <label htmlFor={openInputId} className="text-xs font-medium text-[#475569]">
                         Apertura
                       </label>
@@ -317,13 +336,15 @@ export const OperatingHoursSection: React.FC<OperatingHoursSectionProps> = ({
                         onChange={(e) => handleTimeChange(day.dayOfWeek, 'openTime', e.target.value)}
                         aria-invalid={Boolean(errorMsg)}
                         aria-describedby={errorMsg ? `hours-error-${day.dayOfWeek}` : undefined}
-                        className={`min-h-[44px] font-mono tabular-nums text-sm px-3 py-2 rounded-xl border bg-[#F8FAFC] text-[#0F172A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB] disabled:bg-[#F1F5F9] disabled:text-[#64748B] disabled:cursor-not-allowed ${
-                          errorMsg ? 'border-[#DC2626]' : 'border-[#CBD5E1]'
+                        className={`min-h-[44px] font-mono tabular-nums text-xs px-3 py-2 rounded-xl border bg-[#F8FAFC] text-[#0F172A] transition-colors focus:bg-white focus:outline-none disabled:bg-[#F1F5F9] disabled:border-[#E2E8F0] disabled:text-[#64748B] disabled:cursor-not-allowed ${
+                          errorMsg
+                            ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-1 focus:ring-[#DC2626]'
+                            : 'border-[#CBD5E1] focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]'
                         }`}
                       />
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2.5">
                       <label htmlFor={closeInputId} className="text-xs font-medium text-[#475569]">
                         Cierre
                       </label>
@@ -336,36 +357,40 @@ export const OperatingHoursSection: React.FC<OperatingHoursSectionProps> = ({
                         onChange={(e) => handleTimeChange(day.dayOfWeek, 'closeTime', e.target.value)}
                         aria-invalid={Boolean(errorMsg)}
                         aria-describedby={errorMsg ? `hours-error-${day.dayOfWeek}` : undefined}
-                        className={`min-h-[44px] font-mono tabular-nums text-sm px-3 py-2 rounded-xl border bg-[#F8FAFC] text-[#0F172A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB] disabled:bg-[#F1F5F9] disabled:text-[#64748B] disabled:cursor-not-allowed ${
-                          errorMsg ? 'border-[#DC2626]' : 'border-[#CBD5E1]'
+                        className={`min-h-[44px] font-mono tabular-nums text-xs px-3 py-2 rounded-xl border bg-[#F8FAFC] text-[#0F172A] transition-colors focus:bg-white focus:outline-none disabled:bg-[#F1F5F9] disabled:border-[#E2E8F0] disabled:text-[#64748B] disabled:cursor-not-allowed ${
+                          errorMsg
+                            ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-1 focus:ring-[#DC2626]'
+                            : 'border-[#CBD5E1] focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]'
                         }`}
                       />
                     </div>
                   </div>
-                </div>
 
-                {errorMsg && (
-                  <p
-                    id={`hours-error-${day.dayOfWeek}`}
-                    role="alert"
-                    className="text-xs font-medium text-[#DC2626] sm:pl-[304px]"
-                  >
-                    {errorMsg}
-                  </p>
-                )}
+                  {errorMsg && (
+                    <p
+                      id={`hours-error-${day.dayOfWeek}`}
+                      role="alert"
+                      className="text-xs font-medium text-[#DC2626] sm:col-start-3"
+                    >
+                      {errorMsg}
+                    </p>
+                  )}
+                </div>
               </div>
             );
           })}
         </div>
 
-        <div className="px-5 py-4 border-t border-[#E2E8F0] bg-[#F8FAFC] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="px-6 py-4 border-t border-[#E2E8F0] bg-[#F8FAFC] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <p className="text-xs text-[#475569]">
             Los comensales verán el estado abierto o cerrado en vivo según este cronograma.
           </p>
           <PrimaryButton
             type="submit"
+            fullWidth={false}
+            disabled={!hasChanges}
             isLoading={saveMutation.isPending}
-            className="sm:w-auto sm:px-6 gap-2"
+            className="sm:px-6 gap-2"
           >
             <span>Guardar horarios</span>
           </PrimaryButton>

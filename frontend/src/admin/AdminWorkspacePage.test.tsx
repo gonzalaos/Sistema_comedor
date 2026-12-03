@@ -152,6 +152,7 @@ describe('AdminWorkspacePage', () => {
       expect(screen.getByRole('button', { name: /guardar horarios/i })).toBeInTheDocument();
     });
 
+    await user.click(screen.getByRole('switch', { name: /estado de martes/i }));
     await user.click(screen.getByRole('button', { name: /guardar horarios/i }));
 
     const sidebar = screen.getByLabelText('Navegación de administración');

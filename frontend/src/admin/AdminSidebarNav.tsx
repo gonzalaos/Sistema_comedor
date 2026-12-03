@@ -14,7 +14,7 @@ export type AdminSectionId = 'staff' | 'hours';
 interface AdminSidebarNavProps {
   establishmentName: string;
   isOpenNow: boolean;
-  timezone: string;
+  timezone?: string;
   activeSection: AdminSectionId;
   onSelectSection: (section: AdminSectionId) => void;
   staffCount?: number;
@@ -29,7 +29,6 @@ const UPCOMING_ITEMS = [
 export const AdminSidebarNav: React.FC<AdminSidebarNavProps> = ({
   establishmentName,
   isOpenNow,
-  timezone,
   activeSection,
   onSelectSection,
   staffCount,
@@ -48,10 +47,9 @@ export const AdminSidebarNav: React.FC<AdminSidebarNavProps> = ({
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <StatusBadge variant={isOpenNow ? 'success' : 'warning'} dot>
+          <StatusBadge variant={isOpenNow ? 'success' : 'neutral'} dot>
             {isOpenNow ? 'Abierto' : 'Cerrado'}
           </StatusBadge>
-          <span className="font-mono text-[11px] text-[#475569] tabular-nums">{timezone}</span>
         </div>
       </div>
 
@@ -62,9 +60,10 @@ export const AdminSidebarNav: React.FC<AdminSidebarNavProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 gap-1.5">
           <button
             type="button"
+            onMouseDown={(e) => e.preventDefault()}
             onClick={() => onSelectSection('staff')}
             aria-current={activeSection === 'staff' ? 'page' : undefined}
-            className={`min-h-[44px] w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] active:scale-[0.99] motion-reduce:active:scale-100 cursor-pointer ${
+            className={`min-h-[44px] w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-[#2563EB] active:scale-[0.99] motion-reduce:active:scale-100 cursor-pointer ${
               activeSection === 'staff'
                 ? 'bg-[#EFF6FF] text-[#1D4ED8]'
                 : 'text-[#334155] hover:bg-[#F8FAFC] hover:text-[#0F172A]'
@@ -83,9 +82,10 @@ export const AdminSidebarNav: React.FC<AdminSidebarNavProps> = ({
 
           <button
             type="button"
+            onMouseDown={(e) => e.preventDefault()}
             onClick={() => onSelectSection('hours')}
             aria-current={activeSection === 'hours' ? 'page' : undefined}
-            className={`min-h-[44px] w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] active:scale-[0.99] motion-reduce:active:scale-100 cursor-pointer ${
+            className={`min-h-[44px] w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-[#2563EB] active:scale-[0.99] motion-reduce:active:scale-100 cursor-pointer ${
               activeSection === 'hours'
                 ? 'bg-[#EFF6FF] text-[#1D4ED8]'
                 : 'text-[#334155] hover:bg-[#F8FAFC] hover:text-[#0F172A]'
@@ -95,7 +95,6 @@ export const AdminSidebarNav: React.FC<AdminSidebarNavProps> = ({
               <Clock size={18} weight={activeSection === 'hours' ? 'fill' : 'regular'} aria-hidden="true" />
               <span className="truncate">Días y horarios</span>
             </span>
-            <span className="font-mono text-[11px] tabular-nums text-[#475569]">Lun–Dom</span>
           </button>
         </div>
       </nav>

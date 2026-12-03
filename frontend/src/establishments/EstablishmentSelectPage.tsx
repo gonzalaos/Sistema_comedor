@@ -443,11 +443,12 @@ export const EstablishmentSelectPage: React.FC = () => {
                                   aria-label={`${
                                     expandedVenueIds[est.id] ? 'Ocultar' : 'Ver'
                                   } horarios de ${est.name}`}
+                                  onMouseDown={(e) => e.preventDefault()}
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     toggleExpandedSchedule(est.id);
                                   }}
-                                  className="min-h-[44px] inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded-md px-2.5 py-2 cursor-pointer"
+                                  className="min-h-[44px] inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#2563EB] rounded-md px-2.5 py-2 cursor-pointer"
                                 >
                                   <span>
                                     {expandedVenueIds[est.id] ? 'Ocultar horarios' : 'Ver horarios'}

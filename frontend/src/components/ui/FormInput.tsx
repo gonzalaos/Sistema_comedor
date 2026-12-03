@@ -10,8 +10,8 @@ interface FormInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
 export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
   ({ id, label, error, hint, className = '', ...props }, ref) => {
     const borderClasses = error
-      ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]'
-      : 'border-[#CBD5E1] focus:border-[#2563EB] focus:ring-[#2563EB]';
+      ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-1 focus:ring-[#DC2626]'
+      : 'border-[#CBD5E1] focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]';
 
     const describedBy = [error ? `${id}-error` : null, hint ? `${id}-hint` : null]
       .filter(Boolean)
@@ -30,7 +30,7 @@ export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
           id={id}
           aria-invalid={Boolean(error)}
           aria-describedby={describedBy}
-          className={`w-full px-3.5 py-2.5 rounded-xl border bg-[#F8FAFC] text-[#0F172A] placeholder-[#64748B] text-sm focus:outline-none focus:ring-1 focus:bg-white transition-colors ${borderClasses} ${className}`.trim()}
+          className={`w-full px-3.5 py-2.5 rounded-xl border bg-[#F8FAFC] text-[#0F172A] placeholder-[#64748B] text-sm focus:outline-none focus:bg-white transition-colors ${borderClasses} ${className}`.trim()}
           {...props}
         />
         {hint && !error && (

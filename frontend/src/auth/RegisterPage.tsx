@@ -162,7 +162,12 @@ export const RegisterPage: React.FC = () => {
                 autoComplete="email"
                 required
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (fieldErrors.email) {
+                    setFieldErrors((prev) => ({ ...prev, email: '' }));
+                  }
+                }}
                 error={fieldErrors.email}
                 placeholder="tu.nombre@correo.com"
               />
@@ -175,7 +180,12 @@ export const RegisterPage: React.FC = () => {
                   autoComplete="new-password"
                   required
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    if (fieldErrors.password) {
+                      setFieldErrors((prev) => ({ ...prev, password: '' }));
+                    }
+                  }}
                   error={fieldErrors.password}
                   hint="Debe tener entre 8 y 72 caracteres, al menos una letra y un número."
                   placeholder="Mínimo 8 caracteres, letra y número"
