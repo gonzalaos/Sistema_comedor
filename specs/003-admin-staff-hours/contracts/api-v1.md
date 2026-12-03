@@ -155,5 +155,9 @@
 
 ## 3. Existing Endpoints Dynamically Reflecting Schedule & Role Updates
 
-- `GET /api/v1/establishments` & `POST /api/v1/establishments/select`: `open` boolean in `EstablishmentSummaryDto` reflects live `OperatingHoursEvaluator`.
-- `POST /api/v1/staff/auth/login` & `GET /api/v1/staff/me`: `establishment.open` reflects live `OperatingHoursEvaluator`; `role` reflects the database's latest `User.role` immediately on every call.
+- `GET /api/v1/establishments` & `PUT /api/v1/diner/active-establishment` (`EstablishmentSummaryDto`):
+  - `open` boolean reflects live `EstablishmentScheduleService` evaluation.
+  - `todayHours` (`DailyOperatingHoursDto | null`): today's local weekday schedule in `America/Argentina/Buenos_Aires`.
+  - `operatingHours` (`DailyOperatingHoursDto[]`): ordered Monday–Sunday schedule list for the establishment.
+- `GET /api/v1/diner/me` & `POST /api/v1/diner/auth/login`: `activeEstablishment` reflects live `open`, `todayHours`, and `operatingHours`.
+- `POST /api/v1/staff/auth/login` & `GET /api/v1/staff/me`: `establishment.open` reflects live `EstablishmentScheduleService`; `role` reflects the database's latest `User.role` immediately on every call.

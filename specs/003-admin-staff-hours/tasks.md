@@ -100,6 +100,18 @@ description: "Autonomous milestone TDD task list for feature 003"
 - [X] T045 [US1] Implement `OperatingHoursSection.tsx` using `frontend/src/components/ui/` primitives (`SurfaceCard`, `PrimaryButton`, `StatusBadge`, `AlertBanner`) satisfying `T044` in `frontend/src/admin/OperatingHoursSection.tsx`
 - [X] T046 [US1] Wire `OperatingHoursSection` into `AdminWorkspacePage.tsx` (syncing establishment live open/closed badge on save) in `frontend/src/admin/AdminWorkspacePage.tsx`
 
+### Diner Live Schedule & Status Extension (`[US1]`)
+
+- [ ] T046b [US1] Extend `EstablishmentScheduleServiceTest` and `EstablishmentServiceTest` to verify `todayHours` and Monday–Sunday `operatingHours` in `EstablishmentSummaryDto`
+- [ ] T046c [US1] Update `EstablishmentSummaryDto`, `EstablishmentScheduleService`, `EstablishmentService`, `DinerAuthService`, `StaffAuthService`, and `EstablishmentIntegrationTest` to populate `todayHours` and `operatingHours`
+- [ ] T046d [US1] Update `EstablishmentSummary` TypeScript contract (`todayHours`, `operatingHours`) in `frontend/src/api/types.ts`
+- [ ] T046e [US1] Extend `AuthContext.test.tsx` verifying `refreshDinerProfile` (`GET /diner/me` and throttled `window` `focus` sync for `DINER`)
+- [ ] T046f [US1] Implement `refreshDinerProfile` and `DINER` focus synchronization in `frontend/src/auth/AuthContext.tsx`
+- [ ] T046g [US1] Extend `DinerHomePage.test.tsx` verifying live `refreshDinerProfile` status update on `/` mount without rendering schedule tables
+- [ ] T046h [US1] Wire `refreshDinerProfile` on mount in `frontend/src/establishments/DinerHomePage.tsx`
+- [ ] T046i [US1] Extend `EstablishmentSelectPage.test.tsx` verifying `Hoy: Abierto 24 hs` / `Hoy: HH:mm–HH:mm` / `Hoy: Cerrado`, expandable `Ver horarios` (`stopPropagation`), and `refetchOnWindowFocus`
+- [ ] T046j [US1] Implement today/weekly schedule display and `refetchOnWindowFocus: true` in `frontend/src/establishments/EstablishmentSelectPage.tsx`
+
 **Checkpoint (Hito Fase 2 — `US1` — Issue #18)**: Presentar reporte pedagógico en español resumiendo la implementación completa de Horarios de Apertura y Cierre (`Administrador 2.1.1`), resultados de `./mvnw test` y `vitest run`, y commits atómicos (`ref #18`), esperando confirmación antes de iniciar `US2`.
 
 ---

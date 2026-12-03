@@ -35,3 +35,13 @@
   - 7-row timetable matrix (`Lunes`–`Domingo`) with accessible open/closed toggle (`Abierto` / `Cerrado`), `Apertura` and `Cierre` time inputs (`IBM Plex Mono` `tabular-nums`, disabled/muted when day is closed), per-day inline error highlighting when `closeTime <= openTime`, `"Guardar horarios"` primary button, and immediate confirmation feedback updating the sidebar's live `"Abierto"` / `"Cerrado"` badge.
 - **Required States & Governance**:
   - Loading skeleton placeholders (`animate-pulse motion-reduce:animate-none`), empty/single-admin helpful onboarding cue, inline Spanish error alerts with retry actions, `@phosphor-icons/react` exclusively, zero emojis, `DM Sans` + `IBM Plex Mono` (`tabular-nums`), and `impeccable` `craft-floor.md` + `critique` + `audit` + `polish` closeout.
+
+## 4. Diner Views Live Schedule & Status Synchronization (`US1` Extension)
+
+- **Establishment Selection (`/establishments`, `EstablishmentSelectPage`)**:
+  - Enables `refetchOnWindowFocus: true` on `['establishments']` in addition to mount/navigation fetching.
+  - Displays today's schedule inline in `IBM Plex Mono` (`tabular-nums`): `Hoy: Abierto 24 hs` (`00:00`–`23:59`), `Hoy: HH:mm–HH:mm`, or `Hoy: Cerrado`.
+  - Includes an expandable `"Ver horarios"` button inside each row (isolating clicks with `stopPropagation`) revealing the Monday–Sunday schedule without selecting the venue.
+- **Diner Home (`/`, `DinerHomePage`) & `AuthContext`**:
+  - Adds `refreshDinerProfile()` backed by `GET /api/v1/diner/me` (invoked on `/` mount and throttled `window` `focus` while authenticated as `DINER`).
+  - Displays only the live `"Abierto"` / `"Cerrado"` badge on `/` (no schedule table).
