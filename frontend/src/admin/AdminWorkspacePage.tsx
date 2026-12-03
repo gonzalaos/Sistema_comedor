@@ -12,6 +12,7 @@ import { SurfaceCard } from '../components/ui/SurfaceCard';
 import { TopBar } from '../components/ui/TopBar';
 import { AdminSectionId, AdminSidebarNav } from './AdminSidebarNav';
 import { OperatingHoursSection } from './OperatingHoursSection';
+import { StaffManagementSection } from './StaffManagementSection';
 
 const DEFAULT_TIMEZONE = 'America/Argentina/Buenos_Aires';
 
@@ -133,11 +134,7 @@ export const AdminWorkspacePage: React.FC = () => {
                     Administrá las cuentas del equipo y asigná roles operativos para {data.establishment.name}.
                   </p>
                 </div>
-                <SurfaceCard className="p-6">
-                  <p className="text-sm text-[#475569]">
-                    El módulo de gestión de personal estará disponible aquí al completar las historias de personal.
-                  </p>
-                </SurfaceCard>
+                <StaffManagementSection />
               </section>
             ) : (
               <section aria-labelledby="admin-hours-heading" className="space-y-4">
