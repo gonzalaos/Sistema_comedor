@@ -13,6 +13,8 @@ import static org.mockito.Mockito.when;
 
 import com.comedor.auth.dto.CreateStaffRequest;
 import com.comedor.auth.dto.StaffCreatedResponseDto;
+import com.comedor.auth.dto.StaffMemberDto;
+import com.comedor.auth.dto.UpdateStaffRoleRequest;
 import com.comedor.auth.model.User;
 import com.comedor.auth.model.UserRole;
 import com.comedor.auth.repository.UserRepository;
@@ -20,6 +22,7 @@ import com.comedor.establishment.model.Establishment;
 import com.comedor.establishment.repository.EstablishmentRepository;
 import com.comedor.shared.email.EmailSender;
 import com.comedor.shared.exception.ApiException;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -187,5 +190,106 @@ class AdminStaffServiceTest {
         );
         assertThat(result.temporaryPassword()).isEqualTo("Abcdefg12345");
         verify(userRepository).save(any(User.class));
+    }
+
+    @Test
+    @DisplayName("Should list active staff scoped strictly to caller establishment")
+    void shouldListActiveStaff() {
+        User chef = new User(UUID.randomUUID(), "chef@comedor-central.com", "hash", UserRole.CHEF);
+        chef.setFirstName("Carlos");
+        chef.setLastName("Gomez");
+        chef.setContactEmail("carlos@mail.com");
+        chef.setEstablishmentId(establishmentId);
+        chef.setActive(true);
+
+        when(userRepository.findByEstablishmentIdAndActiveTrueAndDeletedAtIsNullOrderByCreatedAtAsc(establishmentId))
+                .thenReturn(List.of(chef));
+
+        List<StaffMemberDto> roster = service.listActiveStaff(establishmentId);
+
+        assertThat(roster).hasSize(1);
+        assertThat(roster.get(0).corporateEmail()).isEqualTo("chef@comedor-central.com");
+        assertThat(roster.get(0).role()).isEqualTo(UserRole.CHEF);
+    }
+
+    @Test
+    @DisplayName("Should update role across operational roles when last-admin invariant holds")
+    void shouldUpdateStaffRole() {
+        UUID staffId = UUID.randomUUID();
+        User target = new User(staffId, "admin2@comedor-central.com", "hash", UserRole.ADMIN);
+        target.setFirstName("Lucia");
+        target.setLastName("Perez");
+        target.setContactEmail("lucia2@mail.com");
+        target.setEstablishmentId(establishmentId);
+        target.setActive(true);
+
+        when(userRepository.findByIdAndEstablishmentIdAndActiveTrueAndDeletedAtIsNull(staffId, establishmentId))
+                .thenReturn(Optional.of(target));
+        when(userRepository.countByEstablishmentIdAndRoleAndActiveTrueAndDeletedAtIsNull(establishmentId, UserRole.ADMIN))
+                .thenReturn(2L);
+        when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        StaffMemberDto updated = service.updateStaffRole(
+                establishmentId,
+                staffId,
+                new UpdateStaffRoleRequest(UserRole.CHEF)
+        );
+
+        assertThat(updated.role()).isEqualTo(UserRole.CHEF);
+        verify(userRepository).save(target);
+    }
+
+    @Test
+    @DisplayName("Should reject demoting the sole active ADMIN with 409 LAST_ADMIN_REQUIRED")
+    void shouldRejectLastAdminDemotion() {
+        UUID adminId = UUID.randomUUID();
+        User soleAdmin = new User(adminId, "admin@comedor-central.com", "hash", UserRole.ADMIN);
+        soleAdmin.setEstablishmentId(establishmentId);
+        soleAdmin.setActive(true);
+
+        when(userRepository.findByIdAndEstablishmentIdAndActiveTrueAndDeletedAtIsNull(adminId, establishmentId))
+                .thenReturn(Optional.of(soleAdmin));
+        when(userRepository.countByEstablishmentIdAndRoleAndActiveTrueAndDeletedAtIsNull(establishmentId, UserRole.ADMIN))
+                .thenReturn(1L);
+
+        assertThatThrownBy(() -> service.updateStaffRole(
+                establishmentId,
+                adminId,
+                new UpdateStaffRoleRequest(UserRole.CHEF)
+        )).isInstanceOf(ApiException.class).satisfies(ex -> {
+            ApiException api = (ApiException) ex;
+            assertThat(api.getStatus()).isEqualTo(HttpStatus.CONFLICT);
+            assertThat(api.getCode()).isEqualTo("LAST_ADMIN_REQUIRED");
+            assertThat(api.getMessage()).isEqualTo("No puedes dejar al establecimiento sin al menos un administrador activo.");
+        });
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Should reject DINER role and return 404 STAFF_NOT_FOUND for cross-establishment targets")
+    void shouldRejectDinerRoleAndMissingStaff() {
+        UUID staffId = UUID.randomUUID();
+        assertThatThrownBy(() -> service.updateStaffRole(
+                establishmentId,
+                staffId,
+                new UpdateStaffRoleRequest(UserRole.DINER)
+        )).isInstanceOf(ApiException.class).satisfies(ex -> {
+            ApiException api = (ApiException) ex;
+            assertThat(api.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST);
+            assertThat(api.getFieldErrors()).containsKey("role");
+        });
+
+        when(userRepository.findByIdAndEstablishmentIdAndActiveTrueAndDeletedAtIsNull(staffId, establishmentId))
+                .thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.updateStaffRole(
+                establishmentId,
+                staffId,
+                new UpdateStaffRoleRequest(UserRole.COUNTER_MANAGER)
+        )).isInstanceOf(ApiException.class).satisfies(ex -> {
+            ApiException api = (ApiException) ex;
+            assertThat(api.getStatus()).isEqualTo(HttpStatus.NOT_FOUND);
+            assertThat(api.getCode()).isEqualTo("STAFF_NOT_FOUND");
+        });
     }
 }
