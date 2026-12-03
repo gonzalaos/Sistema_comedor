@@ -109,7 +109,7 @@ description: "Autonomous milestone TDD task list for feature 003"
 - [X] T046f [US1] Implement `refreshDinerProfile` and `DINER` focus synchronization in `frontend/src/auth/AuthContext.tsx`
 - [X] T046g [US1] Extend `DinerHomePage.test.tsx` verifying live `refreshDinerProfile` status update on `/` mount without rendering schedule tables
 - [X] T046h [US1] Wire `refreshDinerProfile` on mount in `frontend/src/establishments/DinerHomePage.tsx`
-- [ ] T046i [US1] Extend `EstablishmentSelectPage.test.tsx` verifying `Hoy: Abierto 24 hs` / `Hoy: HH:mm–HH:mm` / `Hoy: Cerrado`, expandable `Ver horarios` (`stopPropagation`), and `refetchOnWindowFocus`
+- [X] T046i [US1] Extend `EstablishmentSelectPage.test.tsx` verifying `Hoy: Abierto 24 hs` / `Hoy: HH:mm–HH:mm` / `Hoy: Cerrado`, expandable `Ver horarios` (`stopPropagation`), and `refetchOnWindowFocus`
 - [ ] T046j [US1] Implement today/weekly schedule display and `refetchOnWindowFocus: true` in `frontend/src/establishments/EstablishmentSelectPage.tsx`
 
 **Checkpoint (Hito Fase 2 — `US1` — Issue #18)**: Presentar reporte pedagógico en español resumiendo la implementación completa de Horarios de Apertura y Cierre (`Administrador 2.1.1`), resultados de `./mvnw test` y `vitest run`, y commits atómicos (`ref #18`), esperando confirmación antes de iniciar `US2`.

@@ -282,4 +282,109 @@ describe('EstablishmentSelectPage', () => {
     expect(screen.queryByText('Pantalla de Login')).not.toBeInTheDocument();
     expect(localStorage.getItem('auth_token')).toBe('valid-jwt');
   });
+
+  it('displays today schedule (24h, range, closed) and toggles weekly schedule without selecting venue', async () => {
+    const user = userEvent.setup();
+    const mockGet = vi.mocked(apiClientModule.apiClient.get);
+    const mockPut = vi.mocked(apiClientModule.apiClient.put);
+
+    mockGet.mockResolvedValueOnce([
+      {
+        id: 'est-1',
+        name: 'Comedor Central',
+        open: true,
+        todayHours: { dayOfWeek: 'THURSDAY', open: true, openTime: '00:00', closeTime: '23:59' },
+        operatingHours: [
+          { dayOfWeek: 'MONDAY', open: true, openTime: '00:00', closeTime: '23:59' },
+          { dayOfWeek: 'TUESDAY', open: true, openTime: '00:00', closeTime: '23:59' },
+          { dayOfWeek: 'WEDNESDAY', open: true, openTime: '00:00', closeTime: '23:59' },
+          { dayOfWeek: 'THURSDAY', open: true, openTime: '00:00', closeTime: '23:59' },
+          { dayOfWeek: 'FRIDAY', open: true, openTime: '00:00', closeTime: '23:59' },
+          { dayOfWeek: 'SATURDAY', open: false, openTime: null, closeTime: null },
+          { dayOfWeek: 'SUNDAY', open: false, openTime: null, closeTime: null },
+        ],
+      },
+      {
+        id: 'est-2',
+        name: 'Comedor Facultad',
+        open: true,
+        todayHours: { dayOfWeek: 'THURSDAY', open: true, openTime: '08:00', closeTime: '16:00' },
+        operatingHours: [
+          { dayOfWeek: 'THURSDAY', open: true, openTime: '08:00', closeTime: '16:00' },
+        ],
+      },
+      {
+        id: 'est-3',
+        name: 'Comedor Norte',
+        open: false,
+        todayHours: { dayOfWeek: 'THURSDAY', open: false, openTime: null, closeTime: null },
+        operatingHours: [
+          { dayOfWeek: 'THURSDAY', open: false, openTime: null, closeTime: null },
+        ],
+      },
+    ]);
+
+    renderComponent();
+
+    await waitFor(() => {
+      expect(screen.getByText('Comedor Central')).toBeInTheDocument();
+    });
+
+    const today24h = screen.getByText('Hoy: Abierto 24 hs');
+    const todayRange = screen.getByText('Hoy: 08:00–16:00');
+    const todayClosed = screen.getByText('Hoy: Cerrado');
+
+    expect(today24h.className).toContain('font-mono');
+    expect(today24h.className).toContain('tabular-nums');
+    expect(todayRange).toBeInTheDocument();
+    expect(todayClosed).toBeInTheDocument();
+
+    const expandButton = screen.getByRole('button', { name: /Ver horarios de Comedor Central/i });
+    expect(expandButton).toHaveAttribute('aria-expanded', 'false');
+
+    await user.click(expandButton);
+
+    expect(expandButton).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('Lunes')).toBeInTheDocument();
+    expect(screen.getByText('Sábado')).toBeInTheDocument();
+    expect(mockPut).not.toHaveBeenCalled();
+    expect(screen.queryByText('Home del Comedor')).not.toBeInTheDocument();
+  });
+
+  it('refetches establishments when window regains focus', async () => {
+    const mockGet = vi.mocked(apiClientModule.apiClient.get);
+    mockGet
+      .mockResolvedValueOnce([
+        {
+          id: 'est-1',
+          name: 'Comedor Central',
+          open: true,
+          todayHours: { dayOfWeek: 'THURSDAY', open: true, openTime: '08:00', closeTime: '16:00' },
+          operatingHours: [],
+        },
+      ])
+      .mockResolvedValueOnce([
+        {
+          id: 'est-1',
+          name: 'Comedor Central',
+          open: false,
+          todayHours: { dayOfWeek: 'THURSDAY', open: false, openTime: null, closeTime: null },
+          operatingHours: [],
+        },
+      ]);
+
+    renderComponent();
+
+    await waitFor(() => {
+      expect(screen.getByText('Abierto')).toBeInTheDocument();
+    });
+
+    window.dispatchEvent(new Event('focus'));
+    document.dispatchEvent(new Event('visibilitychange'));
+
+    await waitFor(() => {
+      expect(screen.getByText('Cerrado')).toBeInTheDocument();
+    });
+    expect(mockGet).toHaveBeenCalledTimes(2);
+  });
 });
