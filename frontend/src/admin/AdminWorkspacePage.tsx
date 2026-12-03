@@ -11,6 +11,7 @@ import { SecondaryButton } from '../components/ui/SecondaryButton';
 import { SurfaceCard } from '../components/ui/SurfaceCard';
 import { TopBar } from '../components/ui/TopBar';
 import { AdminSectionId, AdminSidebarNav } from './AdminSidebarNav';
+import { OperatingHoursSection } from './OperatingHoursSection';
 
 const DEFAULT_TIMEZONE = 'America/Argentina/Buenos_Aires';
 
@@ -24,6 +25,21 @@ export const AdminWorkspacePage: React.FC = () => {
     queryKey: ['staff', 'context', 'ADMIN'],
     queryFn: () => apiClient.get<StaffProfile>('/admin/context'),
   });
+
+  const handleScheduleUpdated = (openNow: boolean) => {
+    queryClient.setQueryData<StaffProfile>(['staff', 'context', 'ADMIN'], (prev) => {
+      if (!prev) {
+        return prev;
+      }
+      return {
+        ...prev,
+        establishment: {
+          ...prev.establishment,
+          open: openNow,
+        },
+      };
+    });
+  };
 
   const handleSignOut = () => {
     queryClient.clear();
@@ -133,11 +149,7 @@ export const AdminWorkspacePage: React.FC = () => {
                     Configurá la grilla semanal de apertura y cierre para {data.establishment.name}.
                   </p>
                 </div>
-                <SurfaceCard className="p-6">
-                  <p className="text-sm text-[#475569]">
-                    La configuración de días y horarios semanales estará disponible aquí al completar la historia de horarios.
-                  </p>
-                </SurfaceCard>
+                <OperatingHoursSection onScheduleUpdated={handleScheduleUpdated} />
               </section>
             )}
           </div>

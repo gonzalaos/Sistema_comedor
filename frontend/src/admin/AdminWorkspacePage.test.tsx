@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
@@ -94,6 +94,70 @@ describe('AdminWorkspacePage', () => {
 
     expect(hoursNav).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('heading', { name: /días y horarios de atención/i })).toBeInTheDocument();
+  });
+
+  it('updates live sidebar status badge when OperatingHoursSection saves a new schedule', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(apiClientModule.apiClient, 'get').mockImplementation(async (path: string) => {
+      if (path === '/admin/establishment/operating-hours') {
+        return {
+          establishmentId: 'est-1',
+          establishmentName: 'Comedor Central',
+          timezone: 'America/Argentina/Buenos_Aires',
+          openNow: false,
+          days: [
+            { dayOfWeek: 'MONDAY', open: false, openTime: null, closeTime: null },
+            { dayOfWeek: 'TUESDAY', open: false, openTime: null, closeTime: null },
+            { dayOfWeek: 'WEDNESDAY', open: false, openTime: null, closeTime: null },
+            { dayOfWeek: 'THURSDAY', open: false, openTime: null, closeTime: null },
+            { dayOfWeek: 'FRIDAY', open: false, openTime: null, closeTime: null },
+            { dayOfWeek: 'SATURDAY', open: false, openTime: null, closeTime: null },
+            { dayOfWeek: 'SUNDAY', open: false, openTime: null, closeTime: null },
+          ],
+        };
+      }
+      return {
+        id: 'staff-1',
+        email: 'admin.dev@comedor.local',
+        role: 'ADMIN',
+        establishment: { id: 'est-1', name: 'Comedor Central', open: false },
+      };
+    });
+
+    vi.spyOn(apiClientModule.apiClient, 'put').mockResolvedValue({
+      establishmentId: 'est-1',
+      establishmentName: 'Comedor Central',
+      timezone: 'America/Argentina/Buenos_Aires',
+      openNow: true,
+      days: [
+        { dayOfWeek: 'MONDAY', open: true, openTime: '08:00', closeTime: '18:00' },
+        { dayOfWeek: 'TUESDAY', open: false, openTime: null, closeTime: null },
+        { dayOfWeek: 'WEDNESDAY', open: false, openTime: null, closeTime: null },
+        { dayOfWeek: 'THURSDAY', open: false, openTime: null, closeTime: null },
+        { dayOfWeek: 'FRIDAY', open: false, openTime: null, closeTime: null },
+        { dayOfWeek: 'SATURDAY', open: false, openTime: null, closeTime: null },
+        { dayOfWeek: 'SUNDAY', open: false, openTime: null, closeTime: null },
+      ],
+    });
+
+    renderAdminWorkspace(false);
+
+    await waitFor(() => {
+      expect(screen.getByText('Cerrado')).toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole('button', { name: /días y horarios/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /guardar horarios/i })).toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole('button', { name: /guardar horarios/i }));
+
+    const sidebar = screen.getByLabelText('Navegación de administración');
+    await waitFor(() => {
+      expect(within(sidebar).getByText('Abierto')).toBeInTheDocument();
+    });
   });
 
   it('renders error recovery state and supports Cerrar sesión', async () => {
