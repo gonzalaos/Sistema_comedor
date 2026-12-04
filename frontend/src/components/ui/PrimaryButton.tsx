@@ -24,7 +24,7 @@ export const PrimaryButton: React.FC<PrimaryButtonProps> = ({
       type={type}
       disabled={isDisabled}
       aria-busy={isLoading || undefined}
-      className={`${widthClass} flex justify-center items-center rounded-xl bg-[#2563EB] px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[#1D4ED8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 disabled:bg-[#CBD5E1] disabled:text-[#334155] disabled:cursor-not-allowed active:scale-[0.99] motion-reduce:active:scale-100 transition-colors cursor-pointer ${className}`.trim()}
+      className={`${widthClass} flex justify-center items-center gap-2 rounded-xl bg-[#2563EB] px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[#1D4ED8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/50 focus-visible:ring-offset-2 disabled:bg-[#CBD5E1] disabled:text-[#334155] disabled:cursor-not-allowed enabled:active:scale-[0.98] motion-reduce:enabled:active:scale-100 transition-[colors,transform] duration-150 cursor-pointer ${className}`.trim()}
       {...props}
     >
       {isLoading && (

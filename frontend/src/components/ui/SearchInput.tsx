@@ -47,7 +47,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
             type="button"
             onClick={onClear}
             aria-label={clearLabel}
-            className="absolute right-1 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-[#64748B] hover:text-[#0F172A] rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] cursor-pointer"
+            className="absolute right-1 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-[#64748B] hover:text-[#0F172A] rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 cursor-pointer"
           >
             <XCircle size={18} weight="fill" aria-hidden="true" />
           </button>

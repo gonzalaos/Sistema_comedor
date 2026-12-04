@@ -60,6 +60,7 @@ export const OperatingHoursSection: React.FC<OperatingHoursSectionProps> = ({
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['admin', 'operating-hours'],
     queryFn: () => apiClient.get<OperatingHoursResponse>('/admin/establishment/operating-hours'),
+    staleTime: 30_000,
   });
 
   useEffect(() => {
@@ -304,7 +305,7 @@ export const OperatingHoursSection: React.FC<OperatingHoursSectionProps> = ({
                       aria-label={`Estado de ${label}`}
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={() => handleToggleDay(day.dayOfWeek)}
-                      className={`min-h-[44px] px-3.5 rounded-xl border text-xs font-semibold transition-colors inline-flex items-center gap-2 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#2563EB] ${
+                      className={`min-h-[44px] px-3.5 rounded-xl border text-xs font-semibold transition-colors inline-flex items-center gap-2 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 ${
                         day.open
                           ? 'border-[#BFDBFE] bg-[#EFF6FF] text-[#1D4ED8] hover:bg-[#DBEAFE]'
                           : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:bg-[#F1F5F9]'

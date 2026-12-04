@@ -89,7 +89,8 @@ export const EstablishmentSelectPage: React.FC = () => {
     queryKey: ['establishments'],
     queryFn: () => apiClient.get<EstablishmentSummary[]>('/establishments'),
     enabled: isAuthenticated,
-    refetchOnWindowFocus: true,
+    staleTime: 0,
+    refetchOnWindowFocus: false,
   });
 
   useEffect(() => {
@@ -386,34 +387,35 @@ export const EstablishmentSelectPage: React.FC = () => {
                     <tr
                       key={est.id}
                       onClick={() => handleSelectRow(est.id)}
-                      className={`group border-b border-[#E2E8F0] last:border-b-0 transition-colors hover:bg-[#EFF6FF]/60 active:bg-[#DBEAFE] focus-within:bg-[#EFF6FF]/60 focus-within:ring-2 focus-within:ring-inset focus-within:ring-[#2563EB] ${
+                      className={`group border-b border-[#E2E8F0] last:border-b-0 transition-colors hover:bg-[#EFF6FF]/60 active:bg-[#DBEAFE] has-[:focus-visible]:bg-[#EFF6FF]/80 has-[:focus-visible]:shadow-[inset_3px_0_0_0_#2563EB] ${
                         isBusy ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
                       }`}
                     >
-                      <td className="py-4 px-5">
+                      <td className="py-3 px-5">
                         <button
                           ref={(el) => {
                             rowButtonRefs.current[index] = el;
                           }}
                           type="button"
                           disabled={isBusy}
+                          onMouseDown={(e) => e.preventDefault()}
                           onKeyDown={(e) => handleRowKeyDown(e, index)}
                           onClick={(e) => {
                             e.stopPropagation();
                             handleSelectRow(est.id);
                           }}
                           aria-label={`Seleccionar ${est.name}, ${statusLabel}${isCurrent ? ', Actual' : ''}`}
-                          className="w-full text-left focus:outline-none rounded-lg cursor-pointer disabled:cursor-not-allowed"
+                          className="w-full text-left focus:outline-none focus-visible:outline-none rounded-lg cursor-pointer disabled:cursor-not-allowed"
                         >
                           <div className="flex flex-wrap items-center gap-2.5">
-                            <span className="text-base font-semibold text-[#0F172A] group-hover:text-[#2563EB] transition-colors">
+                            <span className="text-base font-semibold text-[#0F172A] group-hover:text-[#2563EB] group-has-[:focus-visible]:text-[#2563EB] transition-colors">
                               {est.name}
                             </span>
                             {isCurrent && (
                               <StatusBadge variant="accent">Actual</StatusBadge>
                             )}
                           </div>
-                          <p className="mt-1 text-xs text-[#475569]">
+                          <p className="mt-0.5 text-xs text-[#475569]">
                             {isSelectingThis
                               ? 'Seleccionando...'
                               : est.open
@@ -422,10 +424,7 @@ export const EstablishmentSelectPage: React.FC = () => {
                           </p>
                         </button>
                         {(est.todayHours || (est.operatingHours && est.operatingHours.length > 0)) && (
-                          <div
-                            className="mt-2.5 space-y-2"
-                            onClick={(e) => e.stopPropagation()}
-                          >
+                          <div className="mt-1 space-y-1.5">
                             <div className="flex flex-wrap items-center gap-3">
                               {est.todayHours && (
                                 <span className="inline-flex items-center gap-1.5 text-xs text-[#475569]">
@@ -448,7 +447,7 @@ export const EstablishmentSelectPage: React.FC = () => {
                                     e.stopPropagation();
                                     toggleExpandedSchedule(est.id);
                                   }}
-                                  className="min-h-[44px] inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#2563EB] rounded-md px-2.5 py-2 cursor-pointer"
+                                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 rounded-md px-2 py-1 cursor-pointer"
                                 >
                                   <span>
                                     {expandedVenueIds[est.id] ? 'Ocultar horarios' : 'Ver horarios'}
@@ -489,7 +488,7 @@ export const EstablishmentSelectPage: React.FC = () => {
                           </div>
                         )}
                       </td>
-                      <td className="py-4 px-5 text-right whitespace-nowrap">
+                      <td className="py-3 px-5 text-right whitespace-nowrap">
                         <div className="inline-flex items-center justify-end gap-3">
                           <StatusBadge
                             variant={est.open ? 'success' : 'neutral'}
@@ -502,7 +501,7 @@ export const EstablishmentSelectPage: React.FC = () => {
                             size={16}
                             weight="bold"
                             aria-hidden="true"
-                            className="w-4 shrink-0 text-[#64748B] group-hover:text-[#2563EB] group-hover:translate-x-0.5 transition-[transform,color]"
+                            className="w-4 shrink-0 text-[#64748B] group-hover:text-[#2563EB] group-hover:translate-x-0.5 group-has-[:focus-visible]:text-[#2563EB] group-has-[:focus-visible]:translate-x-0.5 transition-[transform,color]"
                           />
                         </div>
                       </td>
