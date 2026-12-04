@@ -128,7 +128,6 @@ describe('InventoryManagementSection', () => {
     vi.spyOn(inventoryApi, 'listAdminIngredients')
       .mockRejectedValueOnce(
         new ApiError(500, {
-          status: 500,
           code: 'SERVER_ERROR',
           message: 'Error al cargar inventario',
           timestamp: '',

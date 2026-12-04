@@ -536,7 +536,7 @@ export const InventoryManagementSection: React.FC = () => {
                           {formatQuantity(item.totalStock)}
                         </td>
                         <td className="px-4 py-3.5">
-                          <StatusBadge variant={isActive ? 'open' : 'closed'}>
+                          <StatusBadge variant={isActive ? 'success' : 'neutral'}>
                             {isActive ? 'Activo' : 'Discontinuado'}
                           </StatusBadge>
                         </td>
