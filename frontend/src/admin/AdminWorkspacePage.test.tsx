@@ -196,4 +196,33 @@ describe('AdminWorkspacePage', () => {
       expect(screen.getByText('Login Personal')).toBeInTheDocument();
     });
   });
+
+  it('switches to Inventario tab and renders InventoryManagementSection', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(apiClientModule.apiClient, 'get').mockImplementation(async (endpoint: string) => {
+      if (endpoint.startsWith('/admin/ingredients')) {
+        return [];
+      }
+      return {
+        id: 'staff-1',
+        email: 'admin.dev@comedor.local',
+        role: 'ADMIN',
+        establishment: { id: 'est-1', name: 'Comedor Central', open: true },
+      };
+    });
+
+    renderAdminWorkspace(true);
+
+    await waitFor(() => {
+      expect(screen.getByText('Comedor Central')).toBeInTheDocument();
+    });
+
+    const inventoryNav = screen.getByRole('button', { name: /inventario/i });
+    await user.click(inventoryNav);
+
+    expect(inventoryNav).toHaveAttribute('aria-current', 'page');
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: /inventario de ingredientes/i })).toBeInTheDocument();
+    });
+  });
 });
