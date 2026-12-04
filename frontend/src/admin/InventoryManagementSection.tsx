@@ -9,6 +9,8 @@ import {
   Package,
   PencilSimple,
   Plus,
+  Scales,
+  StackPlus,
   X,
 } from '@phosphor-icons/react';
 import { ApiError } from '../api/apiClient';
@@ -24,6 +26,8 @@ import {
   AdminIngredientFilterStatus,
   INGREDIENT_UNITS,
   IngredientUnit,
+  addIngredientBatch,
+  adjustIngredientStock,
   createAdminIngredient,
   discontinueAdminIngredient,
   listAdminIngredients,
@@ -34,7 +38,9 @@ import {
 type FormMode =
   | { type: 'closed' }
   | { type: 'create' }
-  | { type: 'edit'; ingredient: AdminIngredient };
+  | { type: 'edit'; ingredient: AdminIngredient }
+  | { type: 'restock'; ingredient: AdminIngredient }
+  | { type: 'adjust'; ingredient: AdminIngredient };
 
 const STATUS_FILTERS: ReadonlyArray<{ value: AdminIngredientFilterStatus; label: string }> = [
   { value: 'ACTIVE', label: 'Activos' },
@@ -87,6 +93,8 @@ export const InventoryManagementSection: React.FC = () => {
   const [unitInput, setUnitInput] = useState<IngredientUnit>('kg');
   const [initialStockInput, setInitialStockInput] = useState('0');
   const [unitCostInput, setUnitCostInput] = useState('');
+  const [quantityInput, setQuantityInput] = useState('');
+  const [targetStockInput, setTargetStockInput] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
@@ -200,6 +208,45 @@ export const InventoryManagementSection: React.FC = () => {
     },
   });
 
+  const addBatchMutation = useMutation({
+    mutationFn: ({ id, payload }: { id: string; payload: { quantity: number; unitCost: number } }) =>
+      addIngredientBatch(id, payload),
+    onSuccess: (updated) => {
+      queryClient.setQueryData<AdminIngredient[]>(['admin', 'ingredients', statusFilter], (prev) =>
+        prev ? prev.map((item) => (item.id === updated.id ? updated : item)) : prev
+      );
+      syncIngredientCaches();
+      setFormMode({ type: 'closed' });
+      setActionError(null);
+      setActionSuccess(`Stock ingresado para "${updated.name}".`);
+    },
+    onError: (err) => {
+      setFormError(extractApiMessage(err, 'No se pudo ingresar el stock.'));
+    },
+  });
+
+  const adjustStockMutation = useMutation({
+    mutationFn: ({
+      id,
+      payload,
+    }: {
+      id: string;
+      payload: { targetStock: number; unitCost?: number | null };
+    }) => adjustIngredientStock(id, payload),
+    onSuccess: (updated) => {
+      queryClient.setQueryData<AdminIngredient[]>(['admin', 'ingredients', statusFilter], (prev) =>
+        prev ? prev.map((item) => (item.id === updated.id ? updated : item)) : prev
+      );
+      syncIngredientCaches();
+      setFormMode({ type: 'closed' });
+      setActionError(null);
+      setActionSuccess(`Stock ajustado para "${updated.name}".`);
+    },
+    onError: (err) => {
+      setFormError(extractApiMessage(err, 'No se pudo ajustar el stock.'));
+    },
+  });
+
   const openCreateForm = () => {
     setFormMode({ type: 'create' });
     setNameInput('');
@@ -213,6 +260,20 @@ export const InventoryManagementSection: React.FC = () => {
     setFormMode({ type: 'edit', ingredient });
     setNameInput(ingredient.name);
     setUnitInput(ingredient.unit);
+    setFormError(null);
+  };
+
+  const openRestockForm = (ingredient: AdminIngredient) => {
+    setFormMode({ type: 'restock', ingredient });
+    setQuantityInput('');
+    setUnitCostInput('');
+    setFormError(null);
+  };
+
+  const openAdjustForm = (ingredient: AdminIngredient) => {
+    setFormMode({ type: 'adjust', ingredient });
+    setTargetStockInput(String(ingredient.totalStock));
+    setUnitCostInput('');
     setFormError(null);
   };
 
@@ -231,10 +292,57 @@ export const InventoryManagementSection: React.FC = () => {
   const parsedInitialStock = Number(initialStockInput);
   const requiresInitialCost =
     formMode.type === 'create' && Number.isFinite(parsedInitialStock) && parsedInitialStock > 0;
+  const parsedTargetStock = Number(targetStockInput);
+  const requiresAdjustmentCost =
+    formMode.type === 'adjust' &&
+    Number.isFinite(parsedTargetStock) &&
+    parsedTargetStock > formMode.ingredient.totalStock;
 
   const handleSubmitForm = (event: React.FormEvent) => {
     event.preventDefault();
     setFormError(null);
+
+    if (formMode.type === 'restock') {
+      const parsedQty = Number(quantityInput);
+      const parsedCost = Number(unitCostInput);
+      if (!quantityInput.trim() || Number.isNaN(parsedQty) || parsedQty <= 0) {
+        setFormError('La cantidad a ingresar debe ser mayor a cero.');
+        return;
+      }
+      if (!unitCostInput.trim() || Number.isNaN(parsedCost) || parsedCost <= 0) {
+        setFormError('El costo unitario debe ser mayor a cero.');
+        return;
+      }
+      addBatchMutation.mutate({
+        id: formMode.ingredient.id,
+        payload: { quantity: parsedQty, unitCost: parsedCost },
+      });
+      return;
+    }
+
+    if (formMode.type === 'adjust') {
+      if (!targetStockInput.trim() || Number.isNaN(parsedTargetStock) || parsedTargetStock < 0) {
+        setFormError('El stock no puede ser menor a cero.');
+        return;
+      }
+      if (parsedTargetStock > formMode.ingredient.totalStock) {
+        const parsedCost = Number(unitCostInput);
+        if (!unitCostInput.trim() || Number.isNaN(parsedCost) || parsedCost <= 0) {
+          setFormError('El costo unitario debe ser mayor a cero para incrementar el stock.');
+          return;
+        }
+        adjustStockMutation.mutate({
+          id: formMode.ingredient.id,
+          payload: { targetStock: parsedTargetStock, unitCost: parsedCost },
+        });
+        return;
+      }
+      adjustStockMutation.mutate({
+        id: formMode.ingredient.id,
+        payload: { targetStock: parsedTargetStock, unitCost: null },
+      });
+      return;
+    }
 
     const trimmedName = nameInput.trim();
     if (!trimmedName) {
@@ -283,7 +391,11 @@ export const InventoryManagementSection: React.FC = () => {
     }
   };
 
-  const isSubmitting = createMutation.isPending || updateMutation.isPending;
+  const isSubmitting =
+    createMutation.isPending ||
+    updateMutation.isPending ||
+    addBatchMutation.isPending ||
+    adjustStockMutation.isPending;
 
   return (
     <section aria-labelledby="inventory-heading" className="space-y-6">
@@ -320,7 +432,11 @@ export const InventoryManagementSection: React.FC = () => {
             <h3 className="text-base font-semibold text-[#0F172A]">
               {formMode.type === 'create'
                 ? 'Nuevo ingrediente'
-                : `Editar ${formMode.ingredient.name}`}
+                : formMode.type === 'edit'
+                  ? `Editar ${formMode.ingredient.name}`
+                  : formMode.type === 'restock'
+                    ? `Ingresar stock — ${formMode.ingredient.name}`
+                    : `Ajustar stock — ${formMode.ingredient.name}`}
             </h3>
             <button
               type="button"
@@ -336,41 +452,45 @@ export const InventoryManagementSection: React.FC = () => {
             {formError && <AlertBanner variant="error" message={formError} />}
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <FormInput
-                id="ingredient-name"
-                label="Nombre del ingrediente"
-                value={nameInput}
-                onChange={(e) => setNameInput(e.target.value)}
-                placeholder="Ej. Tomate perita"
-                required
-              />
+              {(formMode.type === 'create' || formMode.type === 'edit') && (
+                <>
+                  <FormInput
+                    id="ingredient-name"
+                    label="Nombre del ingrediente"
+                    value={nameInput}
+                    onChange={(e) => setNameInput(e.target.value)}
+                    placeholder="Ej. Tomate perita"
+                    required
+                  />
 
-              <div>
-                <label
-                  htmlFor="ingredient-unit"
-                  className="mb-1.5 block text-sm font-medium text-[#0F172A]"
-                >
-                  Unidad de medida
-                </label>
-                <select
-                  id="ingredient-unit"
-                  value={unitInput}
-                  onChange={(e) => setUnitInput(e.target.value as IngredientUnit)}
-                  disabled={formMode.type === 'edit' && formMode.ingredient.hasBatches}
-                  className="w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-sm text-[#0F172A] transition focus-visible:border-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 disabled:cursor-not-allowed disabled:bg-[#F1F5F9] disabled:text-[#64748B]"
-                >
-                  {INGREDIENT_UNITS.map((unit) => (
-                    <option key={unit.value} value={unit.value}>
-                      {unit.label}
-                    </option>
-                  ))}
-                </select>
-                {formMode.type === 'edit' && formMode.ingredient.hasBatches && (
-                  <p className="mt-1 text-xs text-[#64748B]">
-                    La unidad queda bloqueada porque el ingrediente ya tiene lotes registrados.
-                  </p>
-                )}
-              </div>
+                  <div>
+                    <label
+                      htmlFor="ingredient-unit"
+                      className="mb-1.5 block text-sm font-medium text-[#0F172A]"
+                    >
+                      Unidad de medida
+                    </label>
+                    <select
+                      id="ingredient-unit"
+                      value={unitInput}
+                      onChange={(e) => setUnitInput(e.target.value as IngredientUnit)}
+                      disabled={formMode.type === 'edit' && formMode.ingredient.hasBatches}
+                      className="w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-sm text-[#0F172A] transition focus-visible:border-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 disabled:cursor-not-allowed disabled:bg-[#F1F5F9] disabled:text-[#64748B]"
+                    >
+                      {INGREDIENT_UNITS.map((unit) => (
+                        <option key={unit.value} value={unit.value}>
+                          {unit.label}
+                        </option>
+                      ))}
+                    </select>
+                    {formMode.type === 'edit' && formMode.ingredient.hasBatches && (
+                      <p className="mt-1 text-xs text-[#64748B]">
+                        La unidad queda bloqueada porque el ingrediente ya tiene lotes registrados.
+                      </p>
+                    )}
+                  </div>
+                </>
+              )}
 
               {formMode.type === 'create' && (
                 <>
@@ -400,6 +520,63 @@ export const InventoryManagementSection: React.FC = () => {
                   )}
                 </>
               )}
+
+              {formMode.type === 'restock' && (
+                <>
+                  <FormInput
+                    id="restock-quantity"
+                    label={`Cantidad a ingresar (${formMode.ingredient.unit})`}
+                    type="number"
+                    step="0.001"
+                    min="0.001"
+                    value={quantityInput}
+                    onChange={(e) => setQuantityInput(e.target.value)}
+                    placeholder="Ej. 10"
+                    className="font-mono tabular-nums"
+                  />
+
+                  <FormInput
+                    id="restock-unit-cost"
+                    label="Costo unitario ($)"
+                    type="number"
+                    step="0.01"
+                    min="0.01"
+                    value={unitCostInput}
+                    onChange={(e) => setUnitCostInput(e.target.value)}
+                    placeholder="Ej. 1400.00"
+                    className="font-mono tabular-nums"
+                  />
+                </>
+              )}
+
+              {formMode.type === 'adjust' && (
+                <>
+                  <FormInput
+                    id="adjust-target-stock"
+                    label={`Nuevo stock total (${formMode.ingredient.unit})`}
+                    type="number"
+                    step="0.001"
+                    min="0"
+                    value={targetStockInput}
+                    onChange={(e) => setTargetStockInput(e.target.value)}
+                    className="font-mono tabular-nums"
+                  />
+
+                  {requiresAdjustmentCost && (
+                    <FormInput
+                      id="adjust-unit-cost"
+                      label="Costo unitario de la diferencia ($)"
+                      type="number"
+                      step="0.01"
+                      min="0.01"
+                      value={unitCostInput}
+                      onChange={(e) => setUnitCostInput(e.target.value)}
+                      placeholder="Ej. 1500.00"
+                      className="font-mono tabular-nums"
+                    />
+                  )}
+                </>
+              )}
             </div>
 
             <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
@@ -409,7 +586,13 @@ export const InventoryManagementSection: React.FC = () => {
               <PrimaryButton type="submit" disabled={isSubmitting}>
                 {isSubmitting && <CircleNotch size={16} className="animate-spin" aria-hidden="true" />}
                 <span>
-                  {formMode.type === 'create' ? 'Guardar ingrediente' : 'Guardar cambios'}
+                  {formMode.type === 'create'
+                    ? 'Guardar ingrediente'
+                    : formMode.type === 'edit'
+                      ? 'Guardar cambios'
+                      : formMode.type === 'restock'
+                        ? 'Confirmar ingreso'
+                        : 'Confirmar ajuste'}
                 </span>
               </PrimaryButton>
             </div>
@@ -541,7 +724,29 @@ export const InventoryManagementSection: React.FC = () => {
                           </StatusBadge>
                         </td>
                         <td className="px-4 py-3.5">
-                          <div className="flex items-center justify-end gap-2">
+                          <div className="flex flex-wrap items-center justify-end gap-2">
+                            <SecondaryButton
+                              type="button"
+                              onClick={() => openRestockForm(item)}
+                              disabled={!isActive}
+                              aria-label={`Ingresar stock para ${item.name}`}
+                              className="px-2.5 py-1.5 text-xs"
+                            >
+                              <StackPlus size={14} aria-hidden="true" />
+                              <span>Ingresar stock</span>
+                            </SecondaryButton>
+
+                            <SecondaryButton
+                              type="button"
+                              onClick={() => openAdjustForm(item)}
+                              disabled={!isActive}
+                              aria-label={`Ajustar stock de ${item.name}`}
+                              className="px-2.5 py-1.5 text-xs"
+                            >
+                              <Scales size={14} aria-hidden="true" />
+                              <span>Ajustar stock</span>
+                            </SecondaryButton>
+
                             <SecondaryButton
                               type="button"
                               onClick={() => openEditForm(item)}

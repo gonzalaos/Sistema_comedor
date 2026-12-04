@@ -242,17 +242,23 @@ describe('InventoryManagementSection', () => {
   });
 
   it('supports Ingresar stock and Ajustar stock (downward FIFO and upward with cost) and blocks DISCONTINUED stock actions', async () => {
+    let currentTomato = { ...ACTIVE_TOMATO };
     vi.spyOn(inventoryApi, 'listAdminIngredients').mockImplementation(async (status) => {
       if (status === 'DISCONTINUED') return [DISCONTINUED_PEPPER];
-      return [ACTIVE_TOMATO];
+      return [currentTomato];
     });
     const addBatchSpy = vi
       .spyOn(inventoryApi, 'addIngredientBatch')
-      .mockResolvedValue({ ...ACTIVE_TOMATO, totalStock: 15 });
+      .mockImplementation(async () => {
+        currentTomato = { ...currentTomato, totalStock: 15 };
+        return currentTomato;
+      });
     const adjustSpy = vi
       .spyOn(inventoryApi, 'adjustIngredientStock')
-      .mockResolvedValueOnce({ ...ACTIVE_TOMATO, totalStock: 8 })
-      .mockResolvedValueOnce({ ...ACTIVE_TOMATO, totalStock: 12 });
+      .mockImplementation(async (_id, payload) => {
+        currentTomato = { ...currentTomato, totalStock: payload.targetStock };
+        return currentTomato;
+      });
     const user = userEvent.setup();
 
     renderSection();
