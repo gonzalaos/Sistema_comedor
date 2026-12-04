@@ -8,6 +8,8 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.comedor.inventory.dto.AddIngredientBatchRequest;
+import com.comedor.inventory.dto.AdjustIngredientStockRequest;
 import com.comedor.inventory.dto.AdminIngredientDto;
 import com.comedor.inventory.dto.CreateIngredientRequest;
 import com.comedor.inventory.dto.UpdateIngredientRequest;
@@ -277,5 +279,197 @@ class InventoryServiceTest {
 
         assertThat(filtered).hasSize(1);
         assertThat(filtered.get(0).name()).isEqualTo("Tomate");
+    }
+
+    @Test
+    void addIngredientBatchCreatesChronologicalBatchAndPublishesStockEvent() {
+        UUID ingredientId = UUID.randomUUID();
+        Ingredient ingredient = new Ingredient(
+                ingredientId,
+                establishmentId,
+                "Tomate",
+                IngredientUnit.KILOGRAM,
+                IngredientStatus.ACTIVE
+        );
+        IngredientBatch existingBatch = new IngredientBatch(
+                UUID.randomUUID(),
+                ingredientId,
+                new BigDecimal("5.000"),
+                new BigDecimal("5.000"),
+                new BigDecimal("1000.00"),
+                Instant.parse("2026-12-04T19:00:00Z")
+        );
+        when(ingredientRepository.findLockedByIdAndEstablishmentId(ingredientId, establishmentId))
+                .thenReturn(Optional.of(ingredient));
+        when(batchRepository.save(any(IngredientBatch.class)))
+                .thenAnswer(inv -> inv.getArgument(0));
+        when(batchRepository.findByIngredientIdOrderByCreatedAtAscIdAsc(ingredientId))
+                .thenAnswer(inv -> List.of(
+                        existingBatch,
+                        new IngredientBatch(
+                                UUID.randomUUID(),
+                                ingredientId,
+                                new BigDecimal("10.000"),
+                                new BigDecimal("10.000"),
+                                new BigDecimal("1400.00"),
+                                Instant.parse("2026-12-04T19:10:00Z")
+                        )
+                ));
+
+        AdminIngredientDto result = inventoryService.addIngredientBatch(
+                establishmentId,
+                ingredientId,
+                new AddIngredientBatchRequest(new BigDecimal("10.000"), new BigDecimal("1400.00"))
+        );
+
+        assertThat(result.totalStock()).isEqualByComparingTo("15.000");
+        assertThat(result.batches()).hasSize(2);
+        ArgumentCaptor<IngredientStockChangedEvent> eventCaptor =
+                ArgumentCaptor.forClass(IngredientStockChangedEvent.class);
+        verify(eventPublisher).publishEvent(eventCaptor.capture());
+        assertThat(eventCaptor.getValue().newTotalStock()).isEqualByComparingTo("15.000");
+    }
+
+    @Test
+    void addIngredientBatchRejectsDiscontinuedIngredient() {
+        UUID ingredientId = UUID.randomUUID();
+        Ingredient discontinued = new Ingredient(
+                ingredientId,
+                establishmentId,
+                "Tomate",
+                IngredientUnit.KILOGRAM,
+                IngredientStatus.DISCONTINUED
+        );
+        when(ingredientRepository.findLockedByIdAndEstablishmentId(ingredientId, establishmentId))
+                .thenReturn(Optional.of(discontinued));
+
+        assertThatThrownBy(() -> inventoryService.addIngredientBatch(
+                establishmentId,
+                ingredientId,
+                new AddIngredientBatchRequest(new BigDecimal("5.000"), new BigDecimal("1000.00"))
+        ))
+                .isInstanceOf(ApiException.class)
+                .extracting(ex -> ((ApiException) ex).getStatus())
+                .isEqualTo(HttpStatus.CONFLICT);
+    }
+
+    @Test
+    void adjustIngredientStockDownwardDeductsInStrictFifoOrderAcrossMultipleBatches() {
+        UUID ingredientId = UUID.randomUUID();
+        Ingredient ingredient = new Ingredient(
+                ingredientId,
+                establishmentId,
+                "Tomate",
+                IngredientUnit.KILOGRAM,
+                IngredientStatus.ACTIVE
+        );
+        IngredientBatch batch1 = new IngredientBatch(
+                UUID.randomUUID(),
+                ingredientId,
+                new BigDecimal("5.000"),
+                new BigDecimal("5.000"),
+                new BigDecimal("1000.00"),
+                Instant.parse("2026-12-04T19:00:00Z")
+        );
+        IngredientBatch batch2 = new IngredientBatch(
+                UUID.randomUUID(),
+                ingredientId,
+                new BigDecimal("10.000"),
+                new BigDecimal("10.000"),
+                new BigDecimal("1400.00"),
+                Instant.parse("2026-12-04T19:10:00Z")
+        );
+        when(ingredientRepository.findLockedByIdAndEstablishmentId(ingredientId, establishmentId))
+                .thenReturn(Optional.of(ingredient));
+        when(batchRepository.findByIngredientIdOrderByCreatedAtAscIdAsc(ingredientId))
+                .thenReturn(List.of(batch1, batch2));
+
+        AdminIngredientDto result = inventoryService.adjustIngredientStock(
+                establishmentId,
+                ingredientId,
+                new AdjustIngredientStockRequest(new BigDecimal("8.000"), null)
+        );
+
+        assertThat(batch1.getRemainingQuantity()).isEqualByComparingTo("0.000");
+        assertThat(batch2.getRemainingQuantity()).isEqualByComparingTo("8.000");
+        assertThat(result.totalStock()).isEqualByComparingTo("8.000");
+        verify(eventPublisher).publishEvent(any(IngredientStockChangedEvent.class));
+    }
+
+    @Test
+    void adjustIngredientStockUpwardCreatesNewBatchAndRequiresPositiveCost() {
+        UUID ingredientId = UUID.randomUUID();
+        Ingredient ingredient = new Ingredient(
+                ingredientId,
+                establishmentId,
+                "Tomate",
+                IngredientUnit.KILOGRAM,
+                IngredientStatus.ACTIVE
+        );
+        IngredientBatch batch2 = new IngredientBatch(
+                UUID.randomUUID(),
+                ingredientId,
+                new BigDecimal("10.000"),
+                new BigDecimal("8.000"),
+                new BigDecimal("1400.00"),
+                Instant.parse("2026-12-04T19:10:00Z")
+        );
+        when(ingredientRepository.findLockedByIdAndEstablishmentId(ingredientId, establishmentId))
+                .thenReturn(Optional.of(ingredient));
+        when(batchRepository.findByIngredientIdOrderByCreatedAtAscIdAsc(ingredientId))
+                .thenReturn(List.of(batch2));
+
+        assertThatThrownBy(() -> inventoryService.adjustIngredientStock(
+                establishmentId,
+                ingredientId,
+                new AdjustIngredientStockRequest(new BigDecimal("12.000"), null)
+        ))
+                .isInstanceOf(ApiException.class)
+                .extracting(ex -> ((ApiException) ex).getStatus())
+                .isEqualTo(HttpStatus.BAD_REQUEST);
+
+        when(batchRepository.save(any(IngredientBatch.class)))
+                .thenAnswer(inv -> inv.getArgument(0));
+
+        AdminIngredientDto increased = inventoryService.adjustIngredientStock(
+                establishmentId,
+                ingredientId,
+                new AdjustIngredientStockRequest(new BigDecimal("12.000"), new BigDecimal("1500.00"))
+        );
+
+        assertThat(increased.totalStock()).isEqualByComparingTo("12.000");
+        verify(batchRepository).save(any(IngredientBatch.class));
+    }
+
+    @Test
+    void adjustIngredientStockRejectsNegativeValuesAndDiscontinuedIngredients() {
+        UUID ingredientId = UUID.randomUUID();
+        Ingredient discontinued = new Ingredient(
+                ingredientId,
+                establishmentId,
+                "Tomate",
+                IngredientUnit.KILOGRAM,
+                IngredientStatus.DISCONTINUED
+        );
+        when(ingredientRepository.findLockedByIdAndEstablishmentId(ingredientId, establishmentId))
+                .thenReturn(Optional.of(discontinued));
+
+        assertThatThrownBy(() -> inventoryService.adjustIngredientStock(
+                establishmentId,
+                ingredientId,
+                new AdjustIngredientStockRequest(new BigDecimal("5.000"), null)
+        ))
+                .isInstanceOf(ApiException.class)
+                .extracting(ex -> ((ApiException) ex).getStatus())
+                .isEqualTo(HttpStatus.CONFLICT);
+
+        assertThatThrownBy(() -> inventoryService.adjustIngredientStock(
+                establishmentId,
+                ingredientId,
+                new AdjustIngredientStockRequest(new BigDecimal("-1.000"), null)
+        ))
+                .isInstanceOf(ApiException.class)
+                .extracting(ex -> ((ApiException) ex).getStatus())
+                .isEqualTo(HttpStatus.BAD_REQUEST);
     }
 }
