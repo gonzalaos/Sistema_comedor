@@ -35,3 +35,9 @@ All frontend work in this repository (`frontend/src/**`) MUST strictly adhere to
 
 8. **Verification & Quality Gate**:
    - Read `.agent/skills/impeccable/reference/craft-floor.md` before any UI edit, keep `impeccable hooks` enabled, and close surfaces with `critique`, `audit`, and `polish`.
+
+9. **Performance, Route Splitting & Query Caching**:
+   - **Route Code-Splitting (`React.lazy`)**: Keep public auth entry pages (`/login`, `/register`, `/staff/login`) eager, and lazy-load all authenticated/role workspaces and secondary pages (`/admin`, `/kitchen`, `/counter`, `/establishments`, `/`, `/design-system`, and future feature routes) with `React.lazy` inside `<Suspense>` (`min-h-[100dvh] bg-[#F8FAFC]`) in `frontend/src/App.tsx`.
+   - **Scoped TanStack Query `staleTime`**:
+     - Use `staleTime: 0` for shared live/real-time views where external state changes must reflect immediately (e.g., diner `/establishments` open/closed status, live kitchen/counter order queues).
+     - Use `staleTime: 30_000` for admin/management queries that mutate and update their own cache via `setQueryData` / `invalidateQueries` (e.g., `/admin` staff roster and operating hours) so tab switching stays instant.
