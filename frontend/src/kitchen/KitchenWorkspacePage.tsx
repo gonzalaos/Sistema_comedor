@@ -179,48 +179,48 @@ export const KitchenWorkspacePage: React.FC = () => {
         </aside>
 
         <main className="p-4 sm:p-6 lg:p-8 min-w-0">
-          <div className="max-w-5xl mx-auto space-y-6">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="max-w-4xl mx-auto space-y-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between border-b border-[#E2E8F0] pb-4">
               <div>
-                <h1 className="text-2xl font-bold tracking-tight text-[#0F172A]">
+                <h1 className="text-xl font-bold tracking-tight text-[#0F172A]">
                   Catálogo de ingredientes
                 </h1>
-                <p className="mt-1 text-sm text-[#475569]">
-                  Disponibilidad actual en depósito para {establishmentName} (solo lectura).
+                <p className="text-xs text-[#475569] mt-0.5">
+                  Hoja compacta de lectura rápida · {establishmentName}
                 </p>
               </div>
-              <SecondaryButton
-                type="button"
-                onClick={() => refetch()}
-                disabled={isFetching}
-                className="self-start sm:self-auto"
-              >
-                <ArrowClockwise
-                  size={16}
-                  className={isFetching ? 'animate-spin' : ''}
-                  aria-hidden="true"
-                />
-                <span>Actualizar</span>
-              </SecondaryButton>
-            </div>
-
-            <div className="w-full sm:max-w-sm">
-              <SearchInput
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onClear={() => setSearchQuery('')}
-                placeholder="Buscar ingrediente por nombre..."
-                aria-label="Buscar ingrediente por nombre"
-              />
+              <div className="flex items-center gap-2">
+                <div className="w-56">
+                  <SearchInput
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onClear={() => setSearchQuery('')}
+                    placeholder="Buscar ingrediente..."
+                    aria-label="Buscar ingrediente por nombre"
+                  />
+                </div>
+                <SecondaryButton
+                  type="button"
+                  onClick={() => refetch()}
+                  disabled={isFetching}
+                >
+                  <ArrowClockwise
+                    size={16}
+                    className={isFetching ? 'animate-spin' : ''}
+                    aria-hidden="true"
+                  />
+                  <span>Actualizar</span>
+                </SecondaryButton>
+              </div>
             </div>
 
             {isLoading ? (
-              <SurfaceCard className="p-6">
-                <div data-testid="kitchen-loading-skeleton" className="space-y-3">
+              <SurfaceCard className="p-4">
+                <div data-testid="kitchen-loading-skeleton" className="space-y-2">
                   {[0, 1, 2].map((idx) => (
                     <div
                       key={idx}
-                      className="h-12 animate-pulse rounded-xl bg-[#E2E8F0]/70 motion-reduce:animate-none"
+                      className="h-10 animate-pulse rounded-lg bg-[#E2E8F0]/70 motion-reduce:animate-none"
                     />
                   ))}
                 </div>
@@ -241,15 +241,9 @@ export const KitchenWorkspacePage: React.FC = () => {
                 </div>
               </div>
             ) : filteredIngredients.length === 0 ? (
-              <SurfaceCard className="p-10 text-center">
-                <Package size={36} className="mx-auto text-[#64748B]" aria-hidden="true" />
-                <p className="mt-3 text-base font-semibold text-[#0F172A]">
+              <SurfaceCard className="p-8 text-center">
+                <p className="text-sm font-semibold text-[#0F172A]">
                   No hay ingredientes disponibles
-                </p>
-                <p className="mt-1 text-sm text-[#475569]">
-                  {searchQuery.trim()
-                    ? 'No se encontraron ingredientes activos que coincidan con tu búsqueda.'
-                    : 'El administrador todavía no habilitó ingredientes activos en este establecimiento.'}
                 </p>
               </SurfaceCard>
             ) : (
@@ -257,11 +251,10 @@ export const KitchenWorkspacePage: React.FC = () => {
                 <div className="overflow-x-auto">
                   <table className="w-full border-collapse text-left text-sm">
                     <thead>
-                      <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold uppercase tracking-wide text-[#475569]">
-                        <th className="px-4 py-3">Ingrediente</th>
-                        <th className="px-4 py-3">Unidad</th>
-                        <th className="px-4 py-3 text-right">Stock disponible</th>
-                        <th className="px-4 py-3">Disponibilidad</th>
+                      <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[11px] font-semibold uppercase tracking-wide text-[#475569]">
+                        <th className="px-4 py-2.5">Ingrediente</th>
+                        <th className="px-4 py-2.5 text-right">Stock</th>
+                        <th className="px-4 py-2.5 text-right">Estado</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#E2E8F0]">
@@ -271,14 +264,14 @@ export const KitchenWorkspacePage: React.FC = () => {
                           <tr
                             key={item.id}
                             data-testid={`kitchen-ingredient-${item.id}`}
-                            className="transition hover:bg-[#F8FAFC]/80"
+                            className="transition hover:bg-[#F8FAFC]"
                           >
-                            <td className="px-4 py-3.5 font-medium text-[#0F172A]">{item.name}</td>
-                            <td className="px-4 py-3.5 text-[#475569]">{item.unit}</td>
-                            <td className="px-4 py-3.5 text-right font-mono font-semibold tabular-nums text-[#0F172A]">
-                              {formatQuantity(item.totalStock)}
+                            <td className="px-4 py-2.5 font-medium text-[#0F172A]">{item.name}</td>
+                            <td className="px-4 py-2.5 text-right font-mono font-semibold tabular-nums text-[#0F172A]">
+                              <span>{formatQuantity(item.totalStock)}</span>{' '}
+                              <span className="text-[#475569]">{item.unit}</span>
                             </td>
-                            <td className="px-4 py-3.5">
+                            <td className="px-4 py-2.5 text-right">
                               {outOfStock ? (
                                 <StatusBadge
                                   variant="warning"
