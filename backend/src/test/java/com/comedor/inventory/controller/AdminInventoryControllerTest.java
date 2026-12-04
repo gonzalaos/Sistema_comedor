@@ -227,4 +227,74 @@ class AdminInventoryControllerTest {
                                 """))
                 .andExpect(status().isForbidden());
     }
+
+    @Test
+    void addBatchAndAdjustStockReturnExpectedStatusesAndRejectInvalidInputs() throws Exception {
+        UUID ingredientId = UUID.randomUUID();
+        AdminIngredientDto afterRestock = new AdminIngredientDto(
+                ingredientId,
+                "Tomate",
+                IngredientUnit.KILOGRAM,
+                IngredientStatus.ACTIVE,
+                new BigDecimal("15.000"),
+                true,
+                List.of()
+        );
+        AdminIngredientDto afterAdjust = new AdminIngredientDto(
+                ingredientId,
+                "Tomate",
+                IngredientUnit.KILOGRAM,
+                IngredientStatus.ACTIVE,
+                new BigDecimal("8.000"),
+                true,
+                List.of()
+        );
+        when(inventoryService.addIngredientBatch(eq(establishmentId), eq(ingredientId), any()))
+                .thenReturn(afterRestock);
+        when(inventoryService.adjustIngredientStock(eq(establishmentId), eq(ingredientId), any()))
+                .thenReturn(afterAdjust)
+                .thenThrow(ApiException.conflict("INGREDIENT_DISCONTINUED", "El ingrediente está discontinuado."));
+
+        mockMvc.perform(post("/api/v1/admin/ingredients/{id}/batches", ingredientId)
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "quantity": 10, "unitCost": 1400 }
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.totalStock").value(15.000));
+
+        mockMvc.perform(patch("/api/v1/admin/ingredients/{id}/stock", ingredientId)
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "targetStock": 8 }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalStock").value(8.000));
+
+        mockMvc.perform(patch("/api/v1/admin/ingredients/{id}/stock", ingredientId)
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "targetStock": 8 }
+                                """))
+                .andExpect(status().isConflict());
+
+        mockMvc.perform(patch("/api/v1/admin/ingredients/{id}/stock", ingredientId)
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "targetStock": -1 }
+                                """))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(post("/api/v1/admin/ingredients/{id}/batches", ingredientId)
+                        .header("Authorization", "Bearer " + chefToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "quantity": 10, "unitCost": 1400 }
+                                """))
+                .andExpect(status().isForbidden());
+    }
 }
