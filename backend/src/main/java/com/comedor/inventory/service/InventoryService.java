@@ -1,5 +1,7 @@
 package com.comedor.inventory.service;
 
+import com.comedor.inventory.dto.AddIngredientBatchRequest;
+import com.comedor.inventory.dto.AdjustIngredientStockRequest;
 import com.comedor.inventory.dto.AdminIngredientDto;
 import com.comedor.inventory.dto.CreateIngredientRequest;
 import com.comedor.inventory.dto.IngredientBatchDto;
@@ -184,6 +186,134 @@ public class InventoryService {
     @Transactional
     public AdminIngredientDto reactivateIngredient(UUID establishmentId, UUID ingredientId) {
         return updateIngredientStatus(establishmentId, ingredientId, IngredientStatus.ACTIVE);
+    }
+
+    @Transactional
+    public AdminIngredientDto addIngredientBatch(
+            UUID establishmentId,
+            UUID ingredientId,
+            AddIngredientBatchRequest request
+    ) {
+        UUID validEstablishmentId = requireEstablishmentId(establishmentId);
+        Ingredient ingredient = requireActiveLockedIngredient(validEstablishmentId, ingredientId);
+
+        BigDecimal quantity = normalizeQuantity(request.quantity());
+        if (quantity.compareTo(BigDecimal.ZERO) <= 0) {
+            throw ApiException.badRequest(
+                    "INVALID_BATCH_QUANTITY",
+                    "La cantidad a ingresar debe ser mayor a cero."
+            );
+        }
+        BigDecimal unitCost = requirePositiveCost(request.unitCost());
+
+        IngredientBatch newBatch = new IngredientBatch(
+                UUID.randomUUID(),
+                ingredient.getId(),
+                quantity,
+                quantity,
+                unitCost,
+                Instant.now()
+        );
+        batchRepository.save(newBatch);
+
+        List<IngredientBatch> allBatches = batchRepository.findByIngredientIdOrderByCreatedAtAscIdAsc(ingredientId);
+        BigDecimal newTotalStock = sumRemainingStock(allBatches);
+        publishStockChanged(validEstablishmentId, ingredient.getId(), newTotalStock);
+        return toAdminDto(ingredient, allBatches);
+    }
+
+    @Transactional
+    public AdminIngredientDto adjustIngredientStock(
+            UUID establishmentId,
+            UUID ingredientId,
+            AdjustIngredientStockRequest request
+    ) {
+        UUID validEstablishmentId = requireEstablishmentId(establishmentId);
+        if (request.targetStock() == null || request.targetStock().compareTo(BigDecimal.ZERO) < 0) {
+            throw ApiException.badRequest(
+                    "INVALID_STOCK_QUANTITY",
+                    "El stock no puede ser menor a cero."
+            );
+        }
+
+        Ingredient ingredient = requireActiveLockedIngredient(validEstablishmentId, ingredientId);
+        BigDecimal targetStock = normalizeQuantity(request.targetStock());
+        List<IngredientBatch> batches = batchRepository.findByIngredientIdOrderByCreatedAtAscIdAsc(ingredientId);
+        BigDecimal currentTotal = sumRemainingStock(batches);
+
+        int comparison = targetStock.compareTo(currentTotal);
+        if (comparison == 0) {
+            return toAdminDto(ingredient, batches);
+        }
+
+        if (comparison < 0) {
+            BigDecimal toDeduct = currentTotal.subtract(targetStock);
+            for (IngredientBatch batch : batches) {
+                if (toDeduct.compareTo(BigDecimal.ZERO) <= 0) {
+                    break;
+                }
+                BigDecimal available = batch.getRemainingQuantity();
+                if (available.compareTo(BigDecimal.ZERO) <= 0) {
+                    continue;
+                }
+                BigDecimal deducted = available.min(toDeduct);
+                batch.setRemainingQuantity(available.subtract(deducted));
+                toDeduct = toDeduct.subtract(deducted);
+            }
+            publishStockChanged(validEstablishmentId, ingredient.getId(), targetStock);
+            return toAdminDto(ingredient, batches);
+        }
+
+        BigDecimal addedQuantity = targetStock.subtract(currentTotal);
+        BigDecimal unitCost = requirePositiveCost(request.unitCost());
+        IngredientBatch addedBatch = new IngredientBatch(
+                UUID.randomUUID(),
+                ingredient.getId(),
+                addedQuantity,
+                addedQuantity,
+                unitCost,
+                Instant.now()
+        );
+        batchRepository.save(addedBatch);
+
+        List<IngredientBatch> updatedBatches = new java.util.ArrayList<>(batches);
+        updatedBatches.add(addedBatch);
+        publishStockChanged(validEstablishmentId, ingredient.getId(), targetStock);
+        return toAdminDto(ingredient, updatedBatches);
+    }
+
+    private Ingredient requireActiveLockedIngredient(UUID establishmentId, UUID ingredientId) {
+        Ingredient ingredient = ingredientRepository.findLockedByIdAndEstablishmentId(ingredientId, establishmentId)
+                .orElseThrow(() -> ApiException.notFound(
+                        "INGREDIENT_NOT_FOUND",
+                        "No se encontró el ingrediente en el establecimiento."
+                ));
+        if (ingredient.getStatus() == IngredientStatus.DISCONTINUED) {
+            throw ApiException.conflict(
+                    "INGREDIENT_DISCONTINUED",
+                    "El ingrediente está discontinuado. Reactívalo antes de modificar su stock."
+            );
+        }
+        return ingredient;
+    }
+
+    private void publishStockChanged(UUID establishmentId, UUID ingredientId, BigDecimal newTotalStock) {
+        eventPublisher.publishEvent(new IngredientStockChangedEvent(
+                establishmentId,
+                ingredientId,
+                newTotalStock,
+                Instant.now()
+        ));
+    }
+
+    private static BigDecimal requirePositiveCost(BigDecimal unitCost) {
+        if (unitCost == null || unitCost.compareTo(BigDecimal.ZERO) <= 0) {
+            throw ApiException.badRequest(
+                    "INVALID_UNIT_COST",
+                    "El costo unitario debe ser mayor a cero."
+            );
+        }
+        return unitCost.setScale(2, RoundingMode.HALF_UP);
     }
 
     private AdminIngredientDto updateIngredientStatus(
