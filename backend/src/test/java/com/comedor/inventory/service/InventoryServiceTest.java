@@ -12,6 +12,7 @@ import com.comedor.inventory.dto.AddIngredientBatchRequest;
 import com.comedor.inventory.dto.AdjustIngredientStockRequest;
 import com.comedor.inventory.dto.AdminIngredientDto;
 import com.comedor.inventory.dto.CreateIngredientRequest;
+import com.comedor.inventory.dto.KitchenIngredientDto;
 import com.comedor.inventory.dto.UpdateIngredientRequest;
 import com.comedor.inventory.model.Ingredient;
 import com.comedor.inventory.model.IngredientBatch;
@@ -471,5 +472,52 @@ class InventoryServiceTest {
                 .isInstanceOf(ApiException.class)
                 .extracting(ex -> ((ApiException) ex).getStatus())
                 .isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void listKitchenIngredientsReturnsOnlyActiveIngredientsForEstablishmentWithSearchAndNoCosts() {
+        UUID tomatoId = UUID.randomUUID();
+        UUID basilId = UUID.randomUUID();
+        Ingredient tomato = new Ingredient(
+                tomatoId,
+                establishmentId,
+                "Tomate",
+                IngredientUnit.KILOGRAM,
+                IngredientStatus.ACTIVE
+        );
+        Ingredient basil = new Ingredient(
+                basilId,
+                establishmentId,
+                "Albahaca",
+                IngredientUnit.GRAM,
+                IngredientStatus.ACTIVE
+        );
+        IngredientBatch tomatoBatch = new IngredientBatch(
+                UUID.randomUUID(),
+                tomatoId,
+                new BigDecimal("10.000"),
+                new BigDecimal("8.000"),
+                new BigDecimal("1400.00"),
+                Instant.now()
+        );
+        when(ingredientRepository.findByEstablishmentIdAndStatusOrderByNameAsc(
+                establishmentId,
+                IngredientStatus.ACTIVE
+        )).thenReturn(List.of(basil, tomato));
+        when(batchRepository.findByIngredientIdInOrderByCreatedAtAscIdAsc(eq(List.of(basilId, tomatoId))))
+                .thenReturn(List.of(tomatoBatch));
+
+        List<KitchenIngredientDto> allActive = inventoryService.listKitchenIngredients(establishmentId, null);
+        assertThat(allActive).hasSize(2);
+        assertThat(allActive.get(0).name()).isEqualTo("Albahaca");
+        assertThat(allActive.get(0).totalStock()).isEqualByComparingTo("0.000");
+        assertThat(allActive.get(1).name()).isEqualTo("Tomate");
+        assertThat(allActive.get(1).totalStock()).isEqualByComparingTo("8.000");
+
+        when(batchRepository.findByIngredientIdInOrderByCreatedAtAscIdAsc(eq(List.of(tomatoId))))
+                .thenReturn(List.of(tomatoBatch));
+        List<KitchenIngredientDto> searched = inventoryService.listKitchenIngredients(establishmentId, "tom");
+        assertThat(searched).hasSize(1);
+        assertThat(searched.get(0).name()).isEqualTo("Tomate");
     }
 }
