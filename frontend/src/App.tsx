@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './auth/AuthContext';
@@ -6,17 +6,38 @@ import { AppLayout } from './components/AppLayout';
 import { RegisterPage } from './auth/RegisterPage';
 import { LoginPage } from './auth/LoginPage';
 import { StaffLoginPage } from './auth/StaffLoginPage';
-import { EstablishmentSelectPage } from './establishments/EstablishmentSelectPage';
-import { DinerHomePage } from './establishments/DinerHomePage';
-import { StaffLandingShell } from './staff/StaffLandingShell';
-import { AdminWorkspacePage } from './admin/AdminWorkspacePage';
-import { DesignSystemPage } from './design-system/DesignSystemPage';
 import {
   DevPreviewSwitcher,
   MOCK_DINER_PROFILE,
   MOCK_STAFF_PROFILES,
   PreviewSessionProvider,
 } from './dev/DevPreview';
+
+const EstablishmentSelectPage = lazy(() =>
+  import('./establishments/EstablishmentSelectPage').then((m) => ({
+    default: m.EstablishmentSelectPage,
+  }))
+);
+const DinerHomePage = lazy(() =>
+  import('./establishments/DinerHomePage').then((m) => ({
+    default: m.DinerHomePage,
+  }))
+);
+const StaffLandingShell = lazy(() =>
+  import('./staff/StaffLandingShell').then((m) => ({
+    default: m.StaffLandingShell,
+  }))
+);
+const AdminWorkspacePage = lazy(() =>
+  import('./admin/AdminWorkspacePage').then((m) => ({
+    default: m.AdminWorkspacePage,
+  }))
+);
+const DesignSystemPage = lazy(() =>
+  import('./design-system/DesignSystemPage').then((m) => ({
+    default: m.DesignSystemPage,
+  }))
+);
 import {
   PublicOnlyRoute,
   RequireDinerAuth,
@@ -44,7 +65,8 @@ export const App: React.FC = () => {
       <AuthProvider>
         <BrowserRouter>
           <AppLayout>
-            <Routes>
+            <Suspense fallback={<div className="min-h-[100dvh] bg-[#F8FAFC]" aria-busy="true" />}>
+              <Routes>
               <Route
                 path="/register"
                 element={
@@ -157,7 +179,8 @@ export const App: React.FC = () => {
                 </>
               )}
               <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
+              </Routes>
+            </Suspense>
             {isDevPreview && <DevPreviewSwitcher />}
           </AppLayout>
         </BrowserRouter>

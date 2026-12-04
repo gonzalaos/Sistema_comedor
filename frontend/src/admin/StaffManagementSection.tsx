@@ -51,6 +51,7 @@ export const StaffManagementSection: React.FC = () => {
   } = useQuery<StaffMember[]>({
     queryKey: ['admin', 'staff'],
     queryFn: () => apiClient.get<StaffMember[]>('/admin/staff'),
+    staleTime: 30_000,
   });
   const roster = Array.isArray(rawRoster) ? rawRoster : [];
 

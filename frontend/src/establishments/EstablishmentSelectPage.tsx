@@ -89,6 +89,7 @@ export const EstablishmentSelectPage: React.FC = () => {
     queryKey: ['establishments'],
     queryFn: () => apiClient.get<EstablishmentSummary[]>('/establishments'),
     enabled: isAuthenticated,
+    staleTime: 0,
     refetchOnWindowFocus: false,
   });
 

@@ -60,6 +60,7 @@ export const OperatingHoursSection: React.FC<OperatingHoursSectionProps> = ({
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['admin', 'operating-hours'],
     queryFn: () => apiClient.get<OperatingHoursResponse>('/admin/establishment/operating-hours'),
+    staleTime: 30_000,
   });
 
   useEffect(() => {
