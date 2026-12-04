@@ -20,9 +20,11 @@ import { SurfaceCard } from '../components/ui/SurfaceCard';
 import { TopBar } from '../components/ui/TopBar';
 import { KitchenIngredient, listKitchenIngredients } from '../services/inventoryApi';
 
+type AvailabilityFilter = 'ALL' | 'AVAILABLE' | 'OUT_OF_STOCK';
+
 const UPCOMING_KITCHEN_MODULES = [
-  { id: 'recipes', label: 'Recetas y fichas', sprint: 'Sprint 2', icon: CookingPot },
-  { id: 'orders', label: 'Pedidos en cocina', sprint: 'Sprint 4', icon: ListChecks },
+  { id: 'recipes', label: 'Recetas', sprint: 'Sprint 2', icon: CookingPot },
+  { id: 'orders', label: 'Pedidos', sprint: 'Sprint 4', icon: ListChecks },
 ] as const;
 
 function formatQuantity(value: number): string {
@@ -46,6 +48,7 @@ export const KitchenWorkspacePage: React.FC = () => {
   const queryClient = useQueryClient();
   const { sessionUser, logout } = useAuth();
   const [searchQuery, setSearchQuery] = useState('');
+  const [availabilityFilter, setAvailabilityFilter] = useState<AvailabilityFilter>('ALL');
 
   const { data: contextProfile } = useQuery<StaffProfile>({
     queryKey: ['staff', 'context', 'CHEF'],
@@ -67,13 +70,30 @@ export const KitchenWorkspacePage: React.FC = () => {
 
   const ingredients = Array.isArray(rawIngredients) ? rawIngredients : [];
 
+  const availableCount = useMemo(
+    () => ingredients.filter((item) => item.totalStock > 0).length,
+    [ingredients]
+  );
+  const outOfStockCount = useMemo(
+    () => ingredients.filter((item) => item.totalStock <= 0).length,
+    [ingredients]
+  );
+
   const filteredIngredients = useMemo(() => {
     const normalized = searchQuery.trim().toLowerCase();
-    if (!normalized) {
-      return ingredients;
-    }
-    return ingredients.filter((item) => item.name.toLowerCase().includes(normalized));
-  }, [ingredients, searchQuery]);
+    return ingredients.filter((item) => {
+      if (availabilityFilter === 'AVAILABLE' && item.totalStock <= 0) {
+        return false;
+      }
+      if (availabilityFilter === 'OUT_OF_STOCK' && item.totalStock > 0) {
+        return false;
+      }
+      if (!normalized) {
+        return true;
+      }
+      return item.name.toLowerCase().includes(normalized);
+    });
+  }, [ingredients, searchQuery, availabilityFilter]);
 
   const staffSession =
     sessionUser && 'establishment' in sessionUser ? sessionUser : null;
@@ -90,214 +110,228 @@ export const KitchenWorkspacePage: React.FC = () => {
     navigate('/staff/login', { replace: true });
   };
 
-  const signOutAction = (
-    <SecondaryButton
-      type="button"
-      variant="ghost-dark"
-      onClick={handleSignOut}
-      className="text-xs font-semibold"
-    >
-      <SignOut size={16} aria-hidden="true" />
-      <span>Cerrar sesión</span>
-    </SecondaryButton>
+  const kitchenNav = (
+    <nav aria-label="Navegación de cocina" className="hidden md:flex items-center gap-1.5 ml-4">
+      <button
+        type="button"
+        onMouseDown={(e) => e.preventDefault()}
+        aria-current="page"
+        className="inline-flex items-center gap-2 rounded-xl bg-[#2563EB] px-3 py-1.5 text-xs font-semibold text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#60A5FA] cursor-pointer"
+      >
+        <Package size={15} weight="fill" aria-hidden="true" />
+        <span>Ingredientes</span>
+      </button>
+      {UPCOMING_KITCHEN_MODULES.map((item) => {
+        const Icon = item.icon;
+        return (
+          <span
+            key={item.id}
+            aria-disabled="true"
+            className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium text-[#94A3B8] select-none"
+          >
+            <Icon size={14} aria-hidden="true" />
+            <span>{item.label}</span>
+            <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#CBD5E1]">
+              {item.sprint}
+            </span>
+          </span>
+        );
+      })}
+    </nav>
   );
+
+  const rightContent = (
+    <div className="flex items-center gap-3">
+      <div className="hidden sm:flex items-center gap-2 text-xs text-[#E2E8F0]">
+        <Buildings size={15} className="text-[#60A5FA]" aria-hidden="true" />
+        <span className="font-semibold">{establishmentName}</span>
+        <StatusBadge variant={isOpenNow ? 'success' : 'neutral'} dot>
+          {isOpenNow ? 'Abierto' : 'Cerrado'}
+        </StatusBadge>
+      </div>
+      <SecondaryButton
+        type="button"
+        variant="ghost-dark"
+        onClick={handleSignOut}
+        className="text-xs font-semibold"
+      >
+        <SignOut size={16} aria-hidden="true" />
+        <span>Cerrar sesión</span>
+      </SecondaryButton>
+    </div>
+  );
+
+  const filterPills: ReadonlyArray<{ id: AvailabilityFilter; label: string; count: number }> = [
+    { id: 'ALL', label: 'Todos', count: ingredients.length },
+    { id: 'AVAILABLE', label: 'Disponibles', count: availableCount },
+    { id: 'OUT_OF_STOCK', label: 'Sin stock', count: outOfStockCount },
+  ];
 
   return (
     <div className="min-h-[100dvh] bg-[#F8FAFC] text-[#0F172A] flex flex-col">
-      <TopBar rightContent={signOutAction} />
+      <TopBar leftExtra={kitchenNav} rightContent={rightContent} />
 
-      <div className="flex-1 grid grid-cols-1 md:grid-cols-[260px_1fr]">
-        <aside
-          aria-label="Navegación de cocina"
-          className="bg-white border-b md:border-b-0 md:border-r border-[#E2E8F0] px-4 py-5 md:py-6 flex flex-col gap-6"
-        >
-          <div className="pb-5 border-b border-[#E2E8F0] space-y-2.5">
-            <div className="flex items-start gap-2.5">
-              <Buildings
-                size={20}
-                weight="duotone"
-                className="text-[#2563EB] shrink-0 mt-0.5"
-                aria-hidden="true"
-              />
-              <div className="min-w-0">
-                <p className="text-sm font-bold text-[#0F172A] leading-snug truncate">
-                  {establishmentName}
-                </p>
-                <p className="text-xs font-medium text-[#475569] mt-0.5">Chef</p>
-              </div>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <StatusBadge variant={isOpenNow ? 'success' : 'neutral'} dot>
-                {isOpenNow ? 'Abierto' : 'Cerrado'}
-              </StatusBadge>
-            </div>
-          </div>
-
-          <nav aria-label="Módulos de cocina" className="flex flex-col gap-1.5">
-            <span className="px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-[#475569]">
-              Operación actual
-            </span>
-            <button
-              type="button"
-              onMouseDown={(e) => e.preventDefault()}
-              aria-current="page"
-              className="min-h-[44px] w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold bg-[#EFF6FF] text-[#1D4ED8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 cursor-pointer"
-            >
-              <span className="flex items-center gap-2.5 min-w-0">
-                <Package size={18} weight="fill" aria-hidden="true" />
-                <span className="truncate">Ingredientes</span>
-              </span>
-              <span className="font-mono text-xs tabular-nums px-2 py-0.5 rounded-full bg-white/80 border border-[#E2E8F0] text-[#0F172A]">
-                {ingredients.length}
-              </span>
-            </button>
-          </nav>
-
-          <div className="hidden md:flex flex-col gap-1 pt-2 border-t border-[#E2E8F0]">
-            <span className="px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-[#475569]">
-              Próximos módulos
-            </span>
-            {UPCOMING_KITCHEN_MODULES.map((item) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={item.id}
-                  aria-disabled="true"
-                  className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-medium text-[#64748B] select-none"
-                >
-                  <span className="flex items-center gap-2 min-w-0">
-                    <Icon size={16} aria-hidden="true" />
-                    <span className="truncate">{item.label}</span>
-                  </span>
-                  <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-[#F1F5F9] text-[#475569]">
-                    {item.sprint}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </aside>
-
-        <main className="p-4 sm:p-6 lg:p-8 min-w-0">
-          <div className="max-w-4xl mx-auto space-y-4">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between border-b border-[#E2E8F0] pb-4">
+      <main className="flex-1 p-4 sm:p-6 lg:p-8 min-w-0">
+        <div className="max-w-5xl mx-auto space-y-6">
+          <SurfaceCard className="p-5 sm:p-6 space-y-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h1 className="text-xl font-bold tracking-tight text-[#0F172A]">
+                <h1 className="text-2xl font-bold tracking-tight text-[#0F172A]">
                   Catálogo de ingredientes
                 </h1>
-                <p className="text-xs text-[#475569] mt-0.5">
-                  Hoja compacta de lectura rápida · {establishmentName}
+                <p className="mt-1 text-sm text-[#475569]">
+                  Disponibilidad en tiempo real para {establishmentName} (solo lectura).
                 </p>
               </div>
-              <div className="flex items-center gap-2">
-                <div className="w-56">
-                  <SearchInput
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    onClear={() => setSearchQuery('')}
-                    placeholder="Buscar ingrediente..."
-                    aria-label="Buscar ingrediente por nombre"
+              <SecondaryButton
+                type="button"
+                onClick={() => refetch()}
+                disabled={isFetching}
+                className="self-start sm:self-auto"
+              >
+                <ArrowClockwise
+                  size={16}
+                  className={isFetching ? 'animate-spin' : ''}
+                  aria-hidden="true"
+                />
+                <span>Actualizar</span>
+              </SecondaryButton>
+            </div>
+
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <div className="w-full lg:max-w-md">
+                <SearchInput
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onClear={() => setSearchQuery('')}
+                  placeholder="Buscar ingrediente por nombre..."
+                  aria-label="Buscar ingrediente por nombre"
+                />
+              </div>
+
+              <div
+                role="group"
+                aria-label="Filtrar disponibilidad de ingredientes"
+                className="flex flex-wrap items-center gap-2"
+              >
+                {filterPills.map((pill) => {
+                  const active = availabilityFilter === pill.id;
+                  return (
+                    <button
+                      key={pill.id}
+                      type="button"
+                      onClick={() => setAvailabilityFilter(pill.id)}
+                      aria-pressed={active}
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 cursor-pointer ${
+                        active
+                          ? 'border-[#0F172A] bg-[#0F172A] text-white'
+                          : 'border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A]'
+                      }`}
+                    >
+                      <span>{pill.label}</span>
+                      <span
+                        className={`font-mono tabular-nums text-[11px] ${
+                          active ? 'text-[#CBD5E1]' : 'text-[#64748B]'
+                        }`}
+                      >
+                        ({pill.count})
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </SurfaceCard>
+
+          {isLoading ? (
+            <SurfaceCard className="p-6">
+              <div data-testid="kitchen-loading-skeleton" className="space-y-3">
+                {[0, 1, 2].map((idx) => (
+                  <div
+                    key={idx}
+                    className="h-12 animate-pulse rounded-xl bg-[#E2E8F0]/70 motion-reduce:animate-none"
                   />
-                </div>
-                <SecondaryButton
-                  type="button"
-                  onClick={() => refetch()}
-                  disabled={isFetching}
-                >
-                  <ArrowClockwise
-                    size={16}
-                    className={isFetching ? 'animate-spin' : ''}
-                    aria-hidden="true"
-                  />
-                  <span>Actualizar</span>
+                ))}
+              </div>
+            </SurfaceCard>
+          ) : isError ? (
+            <div className="space-y-3">
+              <AlertBanner
+                variant="error"
+                message={extractApiMessage(
+                  error,
+                  'No pudimos cargar el catálogo de ingredientes de cocina.'
+                )}
+              />
+              <div>
+                <SecondaryButton type="button" onClick={() => refetch()}>
+                  Reintentar
                 </SecondaryButton>
               </div>
             </div>
-
-            {isLoading ? (
-              <SurfaceCard className="p-4">
-                <div data-testid="kitchen-loading-skeleton" className="space-y-2">
-                  {[0, 1, 2].map((idx) => (
-                    <div
-                      key={idx}
-                      className="h-10 animate-pulse rounded-lg bg-[#E2E8F0]/70 motion-reduce:animate-none"
-                    />
-                  ))}
-                </div>
-              </SurfaceCard>
-            ) : isError ? (
-              <div className="space-y-3">
-                <AlertBanner
-                  variant="error"
-                  message={extractApiMessage(
-                    error,
-                    'No pudimos cargar el catálogo de ingredientes de cocina.'
-                  )}
-                />
-                <div>
-                  <SecondaryButton type="button" onClick={() => refetch()}>
-                    Reintentar
-                  </SecondaryButton>
-                </div>
+          ) : filteredIngredients.length === 0 ? (
+            <SurfaceCard className="p-10 text-center">
+              <Package size={36} className="mx-auto text-[#64748B]" aria-hidden="true" />
+              <p className="mt-3 text-base font-semibold text-[#0F172A]">
+                No hay ingredientes disponibles
+              </p>
+              <p className="mt-1 text-sm text-[#475569]">
+                {searchQuery.trim() || availabilityFilter !== 'ALL'
+                  ? 'No se encontraron ingredientes activos con los filtros aplicados.'
+                  : 'El administrador todavía no habilitó ingredientes activos en este establecimiento.'}
+              </p>
+            </SurfaceCard>
+          ) : (
+            <SurfaceCard className="overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold uppercase tracking-wide text-[#475569]">
+                      <th className="px-5 py-3">Ingrediente</th>
+                      <th className="px-5 py-3 text-right">Stock</th>
+                      <th className="px-5 py-3 text-right">Estado</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E2E8F0]">
+                    {filteredIngredients.map((item) => {
+                      const outOfStock = item.totalStock <= 0;
+                      return (
+                        <tr
+                          key={item.id}
+                          data-testid={`kitchen-ingredient-${item.id}`}
+                          className="transition hover:bg-[#F8FAFC]"
+                        >
+                          <td className="px-5 py-3.5 font-medium text-[#0F172A]">{item.name}</td>
+                          <td className="px-5 py-3.5 text-right font-mono font-semibold tabular-nums text-[#0F172A]">
+                            <span>{formatQuantity(item.totalStock)}</span>{' '}
+                            <span className="text-[#475569]">{item.unit}</span>
+                          </td>
+                          <td className="px-5 py-3.5 text-right">
+                            {outOfStock ? (
+                              <StatusBadge
+                                variant="warning"
+                                dot
+                                dotColorClass="bg-[#DC2626]"
+                                className="!bg-[#FEF2F2] !text-[#991B1B] !border-[#FECACA]"
+                              >
+                                Sin stock
+                              </StatusBadge>
+                            ) : (
+                              <StatusBadge variant="success" dot>
+                                Disponible
+                              </StatusBadge>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
-            ) : filteredIngredients.length === 0 ? (
-              <SurfaceCard className="p-8 text-center">
-                <p className="text-sm font-semibold text-[#0F172A]">
-                  No hay ingredientes disponibles
-                </p>
-              </SurfaceCard>
-            ) : (
-              <SurfaceCard className="overflow-hidden">
-                <div className="overflow-x-auto">
-                  <table className="w-full border-collapse text-left text-sm">
-                    <thead>
-                      <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[11px] font-semibold uppercase tracking-wide text-[#475569]">
-                        <th className="px-4 py-2.5">Ingrediente</th>
-                        <th className="px-4 py-2.5 text-right">Stock</th>
-                        <th className="px-4 py-2.5 text-right">Estado</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#E2E8F0]">
-                      {filteredIngredients.map((item) => {
-                        const outOfStock = item.totalStock <= 0;
-                        return (
-                          <tr
-                            key={item.id}
-                            data-testid={`kitchen-ingredient-${item.id}`}
-                            className="transition hover:bg-[#F8FAFC]"
-                          >
-                            <td className="px-4 py-2.5 font-medium text-[#0F172A]">{item.name}</td>
-                            <td className="px-4 py-2.5 text-right font-mono font-semibold tabular-nums text-[#0F172A]">
-                              <span>{formatQuantity(item.totalStock)}</span>{' '}
-                              <span className="text-[#475569]">{item.unit}</span>
-                            </td>
-                            <td className="px-4 py-2.5 text-right">
-                              {outOfStock ? (
-                                <StatusBadge
-                                  variant="warning"
-                                  dot
-                                  dotColorClass="bg-[#DC2626]"
-                                  className="!bg-[#FEF2F2] !text-[#991B1B] !border-[#FECACA]"
-                                >
-                                  Sin stock
-                                </StatusBadge>
-                              ) : (
-                                <StatusBadge variant="success" dot>
-                                  Disponible
-                                </StatusBadge>
-                              )}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </SurfaceCard>
-            )}
-          </div>
-        </main>
-      </div>
+            </SurfaceCard>
+          )}
+        </div>
+      </main>
     </div>
   );
 };

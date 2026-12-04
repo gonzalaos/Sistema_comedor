@@ -98,6 +98,15 @@ describe('KitchenWorkspacePage', () => {
     await user.clear(searchInput);
     await user.type(searchInput, 'inexistente');
     expect(screen.getByText(/No hay ingredientes disponibles/i)).toBeInTheDocument();
+
+    await user.clear(searchInput);
+    await user.click(screen.getByRole('button', { name: /Sin stock \(1\)/i }));
+    expect(screen.queryByText('Tomate')).not.toBeInTheDocument();
+    expect(screen.getByText('Albahaca')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Disponibles \(1\)/i }));
+    expect(screen.getByText('Tomate')).toBeInTheDocument();
+    expect(screen.queryByText('Albahaca')).not.toBeInTheDocument();
   });
 
   it('handles catalog error with retry and supports Cerrar sesión', async () => {
