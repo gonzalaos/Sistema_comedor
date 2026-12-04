@@ -131,11 +131,11 @@ description: "Autonomous milestone TDD task list for feature 004 (Ingredient Inv
 
 **Purpose**: Close frontend surfaces with `impeccable` (`critique`, `audit`, `polish` + zero detector flags) and run complete backend + frontend verification gates (`mvn test`, `vitest run`, `vite build` lazy chunk check, and `quickstart.md` scenarios).
 
-- [ ] T040 Run `impeccable` `critique`, `audit`, and `polish` across `frontend/src/admin/InventoryManagementSection.tsx` and `frontend/src/kitchen/KitchenWorkspacePage.tsx` (fixing any contrast, keyboard focus, token, or copy issues) in `frontend/src/kitchen/KitchenWorkspacePage.tsx`
-- [ ] T041 Run `impeccable` detector check (`npx impeccable detect --json` or repository equivalent) ensuring zero violations across `frontend/src/admin/` and `frontend/src/kitchen/` in `frontend/src/admin/InventoryManagementSection.tsx`
-- [ ] T042 Run full backend test suite (`./backend/mvnw -B -f backend/pom.xml test -Daether.syncContext.named.factory=noop`) and verify 0 failures/errors/skipped tests in `backend/pom.xml`
-- [ ] T043 Run full frontend test suite and production build (`npm --prefix frontend test -- --run && npm --prefix frontend run build`), verifying `KitchenWorkspacePage` emits as a separate lazy chunk in `frontend/src/App.tsx`
-- [ ] T044 Validate all `quickstart.md` scenarios and confirm `git status` is clean before merging `spec-004-ingredient-inventory-fifo` into `sprint-2` in `specs/004-ingredient-inventory-fifo/quickstart.md`
+- [X] T040 Run `impeccable` `critique`, `audit`, and `polish` across `frontend/src/admin/InventoryManagementSection.tsx` and `frontend/src/kitchen/KitchenWorkspacePage.tsx` (fixing any contrast, keyboard focus, token, or copy issues) in `frontend/src/kitchen/KitchenWorkspacePage.tsx`
+- [X] T041 Run `impeccable` detector check (`npx impeccable detect --json` or repository equivalent) ensuring zero violations across `frontend/src/admin/` and `frontend/src/kitchen/` in `frontend/src/admin/InventoryManagementSection.tsx`
+- [X] T042 Run full backend test suite (`./backend/mvnw -B -f backend/pom.xml test -Daether.syncContext.named.factory=noop`) and verify 0 failures/errors/skipped tests in `backend/pom.xml`
+- [X] T043 Run full frontend test suite and production build (`npm --prefix frontend test -- --run && npm --prefix frontend run build`), verifying `KitchenWorkspacePage` emits as a separate lazy chunk in `frontend/src/App.tsx`
+- [X] T044 Validate all `quickstart.md` scenarios and confirm `git status` is clean before merging `spec-004-ingredient-inventory-fifo` into `sprint-2` in `specs/004-ingredient-inventory-fifo/quickstart.md`
 
 **Milestone Checkpoint 5**: Present final Spanish summary of all 44 completed tasks, test/build results, and merge readiness (`spec-004-ingredient-inventory-fifo` -> `sprint-2`).
 
