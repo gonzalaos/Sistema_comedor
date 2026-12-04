@@ -266,7 +266,7 @@ class InventoryServiceTest {
                 establishmentId,
                 IngredientStatus.ACTIVE
         )).thenReturn(List.of(activeSalt, activeTomato));
-        when(batchRepository.findByIngredientIdInOrderByCreatedAtAscIdAsc(eq(List.of(activeSalt.getId(), id1))))
+        when(batchRepository.findByIngredientIdInOrderByCreatedAtAscIdAsc(eq(List.of(id1))))
                 .thenReturn(List.of());
 
         List<AdminIngredientDto> filtered = inventoryService.listAdminIngredients(
