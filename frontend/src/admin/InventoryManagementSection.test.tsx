@@ -240,4 +240,67 @@ describe('InventoryManagementSection', () => {
       expect(reactivateSpy).toHaveBeenCalledWith('ing-3');
     });
   });
+
+  it('supports Ingresar stock and Ajustar stock (downward FIFO and upward with cost) and blocks DISCONTINUED stock actions', async () => {
+    vi.spyOn(inventoryApi, 'listAdminIngredients').mockImplementation(async (status) => {
+      if (status === 'DISCONTINUED') return [DISCONTINUED_PEPPER];
+      return [ACTIVE_TOMATO];
+    });
+    const addBatchSpy = vi
+      .spyOn(inventoryApi, 'addIngredientBatch')
+      .mockResolvedValue({ ...ACTIVE_TOMATO, totalStock: 15 });
+    const adjustSpy = vi
+      .spyOn(inventoryApi, 'adjustIngredientStock')
+      .mockResolvedValueOnce({ ...ACTIVE_TOMATO, totalStock: 8 })
+      .mockResolvedValueOnce({ ...ACTIVE_TOMATO, totalStock: 12 });
+    const user = userEvent.setup();
+
+    renderSection();
+
+    await waitFor(() => {
+      expect(screen.getByText('Tomate')).toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole('button', { name: /Ingresar stock para Tomate/i }));
+    await user.type(screen.getByLabelText(/Cantidad a ingresar/i), '10');
+    await user.type(screen.getByLabelText(/Costo unitario/i), '1400');
+    await user.click(screen.getByRole('button', { name: /Confirmar ingreso/i }));
+
+    await waitFor(() => {
+      expect(addBatchSpy).toHaveBeenCalledWith('ing-1', { quantity: 10, unitCost: 1400 });
+    });
+
+    await user.click(screen.getByRole('button', { name: /Ajustar stock de Tomate/i }));
+    await user.clear(screen.getByLabelText(/Nuevo stock total/i));
+    await user.type(screen.getByLabelText(/Nuevo stock total/i), '-1');
+    await user.click(screen.getByRole('button', { name: /Confirmar ajuste/i }));
+    expect(screen.getByText(/El stock no puede ser menor a cero/i)).toBeInTheDocument();
+
+    await user.clear(screen.getByLabelText(/Nuevo stock total/i));
+    await user.type(screen.getByLabelText(/Nuevo stock total/i), '8');
+    expect(screen.queryByLabelText(/Costo unitario de la diferencia/i)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Confirmar ajuste/i }));
+
+    await waitFor(() => {
+      expect(adjustSpy).toHaveBeenCalledWith('ing-1', { targetStock: 8, unitCost: null });
+    });
+
+    await user.click(screen.getByRole('button', { name: /Ajustar stock de Tomate/i }));
+    await user.clear(screen.getByLabelText(/Nuevo stock total/i));
+    await user.type(screen.getByLabelText(/Nuevo stock total/i), '12');
+    expect(screen.getByLabelText(/Costo unitario de la diferencia/i)).toBeInTheDocument();
+    await user.type(screen.getByLabelText(/Costo unitario de la diferencia/i), '1500');
+    await user.click(screen.getByRole('button', { name: /Confirmar ajuste/i }));
+
+    await waitFor(() => {
+      expect(adjustSpy).toHaveBeenCalledWith('ing-1', { targetStock: 12, unitCost: 1500 });
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Discontinuados' }));
+    await waitFor(() => {
+      expect(screen.getByText('Pimienta negra')).toBeInTheDocument();
+    });
+    expect(screen.getByRole('button', { name: /Ingresar stock para Pimienta negra/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Ajustar stock de Pimienta negra/i })).toBeDisabled();
+  });
 });
