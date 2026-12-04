@@ -63,7 +63,7 @@ export const AdminSidebarNav: React.FC<AdminSidebarNavProps> = ({
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => onSelectSection('staff')}
             aria-current={activeSection === 'staff' ? 'page' : undefined}
-            className={`min-h-[44px] w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-[#2563EB] active:scale-[0.99] motion-reduce:active:scale-100 cursor-pointer ${
+            className={`min-h-[44px] w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 active:scale-[0.99] motion-reduce:active:scale-100 cursor-pointer ${
               activeSection === 'staff'
                 ? 'bg-[#EFF6FF] text-[#1D4ED8]'
                 : 'text-[#334155] hover:bg-[#F8FAFC] hover:text-[#0F172A]'
@@ -85,7 +85,7 @@ export const AdminSidebarNav: React.FC<AdminSidebarNavProps> = ({
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => onSelectSection('hours')}
             aria-current={activeSection === 'hours' ? 'page' : undefined}
-            className={`min-h-[44px] w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-[#2563EB] active:scale-[0.99] motion-reduce:active:scale-100 cursor-pointer ${
+            className={`min-h-[44px] w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 active:scale-[0.99] motion-reduce:active:scale-100 cursor-pointer ${
               activeSection === 'hours'
                 ? 'bg-[#EFF6FF] text-[#1D4ED8]'
                 : 'text-[#334155] hover:bg-[#F8FAFC] hover:text-[#0F172A]'

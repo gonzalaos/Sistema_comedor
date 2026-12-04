@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowClockwise, CaretDown, Plus, UsersThree, X } from '@phosphor-icons/react';
+import { ArrowClockwise, CaretDown, CircleNotch, Plus, UsersThree, X } from '@phosphor-icons/react';
 import { apiClient, ApiError } from '../api/apiClient';
 import {
   CreateStaffPayload,
@@ -154,6 +154,22 @@ export const StaffManagementSection: React.FC = () => {
 
   const isModalOpen = isPanelOpen || Boolean(credentials);
 
+  useEffect(() => {
+    if (!rosterSuccess) {
+      return;
+    }
+    const timer = window.setTimeout(() => setRosterSuccess(null), 4000);
+    return () => window.clearTimeout(timer);
+  }, [rosterSuccess]);
+
+  useEffect(() => {
+    if (!rosterError) {
+      return;
+    }
+    const timer = window.setTimeout(() => setRosterError(null), 4000);
+    return () => window.clearTimeout(timer);
+  }, [rosterError]);
+
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
@@ -197,7 +213,7 @@ export const StaffManagementSection: React.FC = () => {
                         setIsPanelOpen(false);
                         resetForm();
                       }}
-                      className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-[#475569] hover:bg-[#F1F5F9] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] cursor-pointer"
+                      className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-[#475569] hover:bg-[#F1F5F9] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 cursor-pointer"
                     >
                       <X size={18} aria-hidden="true" />
                     </button>
@@ -307,21 +323,28 @@ export const StaffManagementSection: React.FC = () => {
           document.body
         )}
 
-      {rosterError && (
-        <AlertBanner
-          variant="error"
-          message={rosterError}
-          onDismiss={() => setRosterError(null)}
-        />
-      )}
-
-      {rosterSuccess && (
-        <AlertBanner
-          variant="success"
-          role="status"
-          message={rosterSuccess}
-          onDismiss={() => setRosterSuccess(null)}
-        />
+      {(rosterError || rosterSuccess) && (
+        <div className="fixed bottom-5 right-5 z-50 w-[calc(100%-2.5rem)] max-w-sm space-y-2">
+          {rosterError && (
+            <div className="shadow-lg rounded-xl">
+              <AlertBanner
+                variant="error"
+                message={rosterError}
+                onDismiss={() => setRosterError(null)}
+              />
+            </div>
+          )}
+          {rosterSuccess && (
+            <div className="shadow-lg rounded-xl">
+              <AlertBanner
+                variant="success"
+                role="status"
+                message={rosterSuccess}
+                onDismiss={() => setRosterSuccess(null)}
+              />
+            </div>
+          )}
+        </div>
       )}
 
       {isRosterLoading ? (
@@ -382,35 +405,39 @@ export const StaffManagementSection: React.FC = () => {
                     </td>
                     <td className="hidden md:table-cell py-3.5 px-5 text-xs text-[#475569]">{member.contactEmail}</td>
                     <td className="py-3.5 px-4 sm:px-5">
-                      <div className="flex items-center gap-2">
-                        <div className="relative">
-                          <select
-                            aria-label={`Rol de ${fullName}`}
-                            value={member.role}
-                            disabled={isUpdatingThis}
-                            onChange={(e) =>
-                              roleMutation.mutate({
-                                staffId: member.id,
-                                nextRole: e.target.value as StaffRole,
-                              })
-                            }
-                            className="min-h-[44px] appearance-none pl-3 pr-9 py-2 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] text-xs font-semibold text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] focus:bg-white transition-colors disabled:opacity-60 cursor-pointer"
-                          >
-                            {ROLE_OPTIONS.map((option) => (
-                              <option key={option.value} value={option.value}>
-                                {option.label}
-                              </option>
-                            ))}
-                          </select>
+                      <div className="relative inline-block">
+                        <select
+                          aria-label={`Rol de ${fullName}`}
+                          value={member.role}
+                          disabled={isUpdatingThis}
+                          onChange={(e) =>
+                            roleMutation.mutate({
+                              staffId: member.id,
+                              nextRole: e.target.value as StaffRole,
+                            })
+                          }
+                          className="min-h-[44px] appearance-none pl-3 pr-9 py-2 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] text-xs font-semibold text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] focus:bg-white transition-colors disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+                        >
+                          {ROLE_OPTIONS.map((option) => (
+                            <option key={option.value} value={option.value}>
+                              {option.label}
+                            </option>
+                          ))}
+                        </select>
+                        {isUpdatingThis ? (
+                          <CircleNotch
+                            size={13}
+                            weight="bold"
+                            className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#2563EB] animate-spin motion-reduce:animate-none"
+                            aria-hidden="true"
+                          />
+                        ) : (
                           <CaretDown
                             size={13}
                             weight="bold"
                             className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#475569]"
                             aria-hidden="true"
                           />
-                        </div>
-                        {isUpdatingThis && (
-                          <span className="text-xs text-[#475569]">Guardando...</span>
                         )}
                       </div>
                     </td>
