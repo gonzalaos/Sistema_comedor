@@ -5,6 +5,7 @@ import com.comedor.inventory.dto.AdjustIngredientStockRequest;
 import com.comedor.inventory.dto.AdminIngredientDto;
 import com.comedor.inventory.dto.CreateIngredientRequest;
 import com.comedor.inventory.dto.IngredientBatchDto;
+import com.comedor.inventory.dto.KitchenIngredientDto;
 import com.comedor.inventory.dto.UpdateIngredientRequest;
 import com.comedor.inventory.model.Ingredient;
 import com.comedor.inventory.model.IngredientBatch;
@@ -53,22 +54,12 @@ public class InventoryService {
         UUID validEstablishmentId = requireEstablishmentId(establishmentId);
         List<Ingredient> ingredients = findIngredientsByStatus(validEstablishmentId, statusFilter);
 
-        String normalizedQuery = searchQuery == null ? "" : searchQuery.trim().toLowerCase(Locale.ROOT);
-        List<Ingredient> filtered = normalizedQuery.isEmpty()
-                ? ingredients
-                : ingredients.stream()
-                        .filter(i -> i.getName().toLowerCase(Locale.ROOT).contains(normalizedQuery))
-                        .toList();
-
+        List<Ingredient> filtered = filterByNameQuery(ingredients, searchQuery);
         if (filtered.isEmpty()) {
             return List.of();
         }
 
-        List<UUID> ingredientIds = filtered.stream().map(Ingredient::getId).toList();
-        Map<UUID, List<IngredientBatch>> batchesByIngredient = batchRepository
-                .findByIngredientIdInOrderByCreatedAtAscIdAsc(ingredientIds)
-                .stream()
-                .collect(Collectors.groupingBy(IngredientBatch::getIngredientId));
+        Map<UUID, List<IngredientBatch>> batchesByIngredient = groupBatchesByIngredient(filtered);
 
         return filtered.stream()
                 .map(ingredient -> toAdminDto(
@@ -76,6 +67,47 @@ public class InventoryService {
                         batchesByIngredient.getOrDefault(ingredient.getId(), List.of())
                 ))
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<KitchenIngredientDto> listKitchenIngredients(UUID establishmentId, String searchQuery) {
+        UUID validEstablishmentId = requireEstablishmentId(establishmentId);
+        List<Ingredient> activeIngredients = ingredientRepository.findByEstablishmentIdAndStatusOrderByNameAsc(
+                validEstablishmentId,
+                IngredientStatus.ACTIVE
+        );
+        List<Ingredient> filtered = filterByNameQuery(activeIngredients, searchQuery);
+        if (filtered.isEmpty()) {
+            return List.of();
+        }
+
+        Map<UUID, List<IngredientBatch>> batchesByIngredient = groupBatchesByIngredient(filtered);
+        return filtered.stream()
+                .map(ingredient -> new KitchenIngredientDto(
+                        ingredient.getId(),
+                        ingredient.getName(),
+                        ingredient.getUnit(),
+                        sumRemainingStock(batchesByIngredient.getOrDefault(ingredient.getId(), List.of()))
+                ))
+                .toList();
+    }
+
+    private static List<Ingredient> filterByNameQuery(List<Ingredient> ingredients, String searchQuery) {
+        String normalizedQuery = searchQuery == null ? "" : searchQuery.trim().toLowerCase(Locale.ROOT);
+        if (normalizedQuery.isEmpty()) {
+            return ingredients;
+        }
+        return ingredients.stream()
+                .filter(i -> i.getName().toLowerCase(Locale.ROOT).contains(normalizedQuery))
+                .toList();
+    }
+
+    private Map<UUID, List<IngredientBatch>> groupBatchesByIngredient(List<Ingredient> ingredients) {
+        List<UUID> ingredientIds = ingredients.stream().map(Ingredient::getId).toList();
+        return batchRepository
+                .findByIngredientIdInOrderByCreatedAtAscIdAsc(ingredientIds)
+                .stream()
+                .collect(Collectors.groupingBy(IngredientBatch::getIngredientId));
     }
 
     @Transactional
