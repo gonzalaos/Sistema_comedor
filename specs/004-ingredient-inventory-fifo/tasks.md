@@ -113,15 +113,15 @@ description: "Autonomous milestone TDD task list for feature 004 (Ingredient Inv
 
 ### Backend Tests & Implementation (Red -> Green)
 
-- [ ] T034 [US3] Write failing unit tests in `InventoryServiceTest` for `listKitchenIngredients` verifying `ACTIVE`-only filtering, `establishment_id` isolation, name search (`q`), and absence of cost/batch fields in `backend/src/test/java/com/comedor/inventory/service/InventoryServiceTest.java`
-- [ ] T035 [US3] Implement `listKitchenIngredients` in `InventoryService.java` mapping active establishment ingredients to `KitchenIngredientDto` in `backend/src/main/java/com/comedor/inventory/service/InventoryService.java`
-- [ ] T036 [US3] Write failing MockMvc tests in `KitchenInventoryControllerTest` verifying `GET /api/v1/kitchen/ingredients` allows `ROLE_CHEF`, filters by `q`, omits `unitCost`/`batches`, and denies `DINER`/`COUNTER_MANAGER`/`ADMIN` (`403`) in `backend/src/test/java/com/comedor/inventory/controller/KitchenInventoryControllerTest.java`
-- [ ] T037 [US3] Implement `KitchenInventoryController` (`GET /api/v1/kitchen/ingredients`) extracting `establishmentId` from `AuthenticatedUser` in `backend/src/main/java/com/comedor/inventory/controller/KitchenInventoryController.java`
+- [X] T034 [US3] Write failing unit tests in `InventoryServiceTest` for `listKitchenIngredients` verifying `ACTIVE`-only filtering, `establishment_id` isolation, name search (`q`), and absence of cost/batch fields in `backend/src/test/java/com/comedor/inventory/service/InventoryServiceTest.java`
+- [X] T035 [US3] Implement `listKitchenIngredients` in `InventoryService.java` mapping active establishment ingredients to `KitchenIngredientDto` in `backend/src/main/java/com/comedor/inventory/service/InventoryService.java`
+- [X] T036 [US3] Write failing MockMvc tests in `KitchenInventoryControllerTest` verifying `GET /api/v1/kitchen/ingredients` allows `ROLE_CHEF`, filters by `q`, omits `unitCost`/`batches`, and denies `DINER`/`COUNTER_MANAGER`/`ADMIN` (`403`) in `backend/src/test/java/com/comedor/inventory/controller/KitchenInventoryControllerTest.java`
+- [X] T037 [US3] Implement `KitchenInventoryController` (`GET /api/v1/kitchen/ingredients`) extracting `establishmentId` from `AuthenticatedUser` in `backend/src/main/java/com/comedor/inventory/controller/KitchenInventoryController.java`
 
 ### Frontend Tests & Implementation (Red -> Green)
 
-- [ ] T038 [US3] Write failing Vitest + RTL tests in `KitchenWorkspacePage.test.tsx` covering loading/empty/error states, active navigation (`Ingredientes` active + `Recetas`/`Pedidos` upcoming badges), rendering active ingredients (`name`, `unit`, `totalStock`), `"Sin stock"` badge when `totalStock === 0`, name search filtering, zero cost/mutation UI, and `staleTime: 0` refetching in `frontend/src/kitchen/KitchenWorkspacePage.test.tsx`
-- [ ] T039 [US3] Implement `KitchenWorkspacePage.tsx` under `impeccable` ("Porcelana & Azul Real") with prepared kitchen navigation, `staleTime: 0` TanStack Query hook, search bar, `"Sin stock"` semantic badge, and full keyboard accessibility in `frontend/src/kitchen/KitchenWorkspacePage.tsx`
+- [X] T038 [US3] Write failing Vitest + RTL tests in `KitchenWorkspacePage.test.tsx` covering loading/empty/error states, active navigation (`Ingredientes` active + `Recetas`/`Pedidos` upcoming badges), rendering active ingredients (`name`, `unit`, `totalStock`), `"Sin stock"` badge when `totalStock === 0`, name search filtering, zero cost/mutation UI, and `staleTime: 0` refetching in `frontend/src/kitchen/KitchenWorkspacePage.test.tsx`
+- [X] T039 [US3] Implement `KitchenWorkspacePage.tsx` under `impeccable` ("Porcelana & Azul Real") with prepared kitchen navigation, `staleTime: 0` TanStack Query hook, search bar, `"Sin stock"` semantic badge, and full keyboard accessibility in `frontend/src/kitchen/KitchenWorkspacePage.tsx`
 
 **Milestone Checkpoint 4**: Pause, run backend + frontend test suites, present consolidated Spanish report for `US3`, and await confirmation before Phase 5 (Polish).
 
