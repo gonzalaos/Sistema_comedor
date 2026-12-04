@@ -1,5 +1,7 @@
 package com.comedor.inventory.controller;
 
+import com.comedor.inventory.dto.AddIngredientBatchRequest;
+import com.comedor.inventory.dto.AdjustIngredientStockRequest;
 import com.comedor.inventory.dto.AdminIngredientDto;
 import com.comedor.inventory.dto.CreateIngredientRequest;
 import com.comedor.inventory.dto.UpdateIngredientRequest;
@@ -72,5 +74,24 @@ public class AdminInventoryController {
             @PathVariable UUID ingredientId
     ) {
         return ResponseEntity.ok(inventoryService.reactivateIngredient(user.establishmentId(), ingredientId));
+    }
+
+    @PostMapping("/{ingredientId}/batches")
+    public ResponseEntity<AdminIngredientDto> addIngredientBatch(
+            @AuthenticationPrincipal AuthenticatedUser user,
+            @PathVariable UUID ingredientId,
+            @Valid @RequestBody AddIngredientBatchRequest request
+    ) {
+        AdminIngredientDto updated = inventoryService.addIngredientBatch(user.establishmentId(), ingredientId, request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(updated);
+    }
+
+    @PatchMapping("/{ingredientId}/stock")
+    public ResponseEntity<AdminIngredientDto> adjustIngredientStock(
+            @AuthenticationPrincipal AuthenticatedUser user,
+            @PathVariable UUID ingredientId,
+            @Valid @RequestBody AdjustIngredientStockRequest request
+    ) {
+        return ResponseEntity.ok(inventoryService.adjustIngredientStock(user.establishmentId(), ingredientId, request));
     }
 }
