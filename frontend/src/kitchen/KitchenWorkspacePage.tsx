@@ -291,8 +291,8 @@ export const KitchenWorkspacePage: React.FC = () => {
                   <thead>
                     <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold uppercase tracking-wide text-[#475569]">
                       <th className="px-5 py-3">Ingrediente</th>
-                      <th className="px-5 py-3 text-right">Stock</th>
-                      <th className="px-5 py-3 text-right">Estado</th>
+                      <th className="px-5 py-3">Stock</th>
+                      <th className="w-px px-5 py-3 whitespace-nowrap">Estado</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#E2E8F0]">
@@ -302,25 +302,23 @@ export const KitchenWorkspacePage: React.FC = () => {
                         <tr
                           key={item.id}
                           data-testid={`kitchen-ingredient-${item.id}`}
-                          className="transition hover:bg-[#F8FAFC]"
+                          className="transition-[background-color] hover:bg-[#F8FAFC]"
                         >
                           <td className="px-5 py-3.5 font-medium text-[#0F172A]">{item.name}</td>
-                          <td className="px-5 py-3.5 text-right font-mono font-semibold tabular-nums text-[#0F172A]">
+                          <td className="px-5 py-3.5 font-mono font-medium tabular-nums text-[#0F172A]">
                             <span>{formatQuantity(item.totalStock)}</span>{' '}
-                            <span className="text-[#475569]">{item.unit}</span>
+                            <span className="font-sans text-xs font-normal text-[#64748B]">{item.unit}</span>
                           </td>
-                          <td className="px-5 py-3.5 text-right">
+                          <td className="w-px px-5 py-3.5 whitespace-nowrap">
                             {outOfStock ? (
                               <StatusBadge
                                 variant="warning"
-                                dot
-                                dotColorClass="bg-[#DC2626]"
                                 className="!bg-[#FEF2F2] !text-[#991B1B] !border-[#FECACA]"
                               >
                                 Sin stock
                               </StatusBadge>
                             ) : (
-                              <StatusBadge variant="success" dot>
+                              <StatusBadge variant="success">
                                 Disponible
                               </StatusBadge>
                             )}

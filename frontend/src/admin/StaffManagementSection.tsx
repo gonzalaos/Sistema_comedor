@@ -210,11 +210,12 @@ export const StaffManagementSection: React.FC = () => {
                     <button
                       type="button"
                       aria-label="Cerrar formulario"
+                      disabled={createMutation.isPending}
                       onClick={() => {
                         setIsPanelOpen(false);
                         resetForm();
                       }}
-                      className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-[#475569] hover:bg-[#F1F5F9] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 cursor-pointer"
+                      className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-[#475569] hover:bg-[#F1F5F9] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                     >
                       <X size={18} aria-hidden="true" />
                     </button>

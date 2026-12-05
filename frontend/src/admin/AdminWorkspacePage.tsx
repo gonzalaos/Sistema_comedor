@@ -150,7 +150,17 @@ export const AdminWorkspacePage: React.FC = () => {
                 <OperatingHoursSection onScheduleUpdated={handleScheduleUpdated} />
               </section>
             ) : (
-              <InventoryManagementSection />
+              <section aria-labelledby="admin-inventory-heading" className="space-y-4">
+                <div>
+                  <h1 id="admin-inventory-heading" className="text-2xl font-bold tracking-tight text-[#0F172A]">
+                    Inventario de ingredientes
+                  </h1>
+                  <p className="mt-1 text-sm text-[#475569]">
+                    Gestiona la materia prima y los lotes FIFO para {data.establishment.name}.
+                  </p>
+                </div>
+                <InventoryManagementSection />
+              </section>
             )}
           </div>
         </main>
