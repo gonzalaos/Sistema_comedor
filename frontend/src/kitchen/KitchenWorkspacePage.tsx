@@ -141,30 +141,15 @@ export const KitchenWorkspacePage: React.FC = () => {
   );
 
   const rightContent = (
-    <div className="flex items-center gap-3">
-      <div className="hidden sm:flex flex-col items-end gap-0.5 text-xs text-[#E2E8F0]">
-        <span className="inline-flex items-center gap-1.5 font-semibold leading-tight">
-          <Buildings size={14} className="text-[#60A5FA]" aria-hidden="true" />
-          <span>{establishmentName}</span>
-        </span>
-        <StatusBadge
-          variant={isOpenNow ? 'success' : 'neutral'}
-          dot
-          className="px-2 py-0 text-[10px] leading-4"
-        >
-          {isOpenNow ? 'Abierto' : 'Cerrado'}
-        </StatusBadge>
-      </div>
-      <SecondaryButton
-        type="button"
-        variant="ghost-dark"
-        onClick={handleSignOut}
-        className="text-xs font-semibold"
-      >
-        <SignOut size={16} aria-hidden="true" />
-        <span>Cerrar sesión</span>
-      </SecondaryButton>
-    </div>
+    <SecondaryButton
+      type="button"
+      variant="ghost-dark"
+      onClick={handleSignOut}
+      className="text-xs font-semibold"
+    >
+      <SignOut size={16} aria-hidden="true" />
+      <span>Cerrar sesión</span>
+    </SecondaryButton>
   );
 
   const filterPills: ReadonlyArray<{ id: AvailabilityFilter; label: string; count: number }> = [
@@ -185,9 +170,16 @@ export const KitchenWorkspacePage: React.FC = () => {
                 <h1 className="text-2xl font-bold tracking-tight text-[#0F172A]">
                   Catálogo de ingredientes
                 </h1>
-                <p className="mt-1 text-sm text-[#475569]">
-                  Disponibilidad en tiempo real para {establishmentName} (solo lectura).
-                </p>
+                <div className="mt-1.5 flex flex-wrap items-center gap-2.5 text-sm text-[#475569]">
+                  <span className="inline-flex items-center gap-1.5 font-medium text-[#0F172A]">
+                    <Buildings size={15} className="text-[#2563EB]" aria-hidden="true" />
+                    <span>{establishmentName}</span>
+                  </span>
+                  <StatusBadge variant={isOpenNow ? 'success' : 'neutral'} dot>
+                    {isOpenNow ? 'Abierto' : 'Cerrado'}
+                  </StatusBadge>
+                  <span className="text-xs text-[#64748B]">Solo lectura · Tiempo real</span>
+                </div>
               </div>
               <SecondaryButton
                 type="button"
