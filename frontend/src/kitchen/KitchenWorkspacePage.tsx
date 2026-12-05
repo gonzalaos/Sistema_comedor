@@ -142,10 +142,16 @@ export const KitchenWorkspacePage: React.FC = () => {
 
   const rightContent = (
     <div className="flex items-center gap-3">
-      <div className="hidden sm:flex items-center gap-2 text-xs text-[#E2E8F0]">
-        <Buildings size={15} className="text-[#60A5FA]" aria-hidden="true" />
-        <span className="font-semibold">{establishmentName}</span>
-        <StatusBadge variant={isOpenNow ? 'success' : 'neutral'} dot>
+      <div className="hidden sm:flex flex-col items-end gap-0.5 text-xs text-[#E2E8F0]">
+        <span className="inline-flex items-center gap-1.5 font-semibold leading-tight">
+          <Buildings size={14} className="text-[#60A5FA]" aria-hidden="true" />
+          <span>{establishmentName}</span>
+        </span>
+        <StatusBadge
+          variant={isOpenNow ? 'success' : 'neutral'}
+          dot
+          className="px-2 py-0 text-[10px] leading-4"
+        >
           {isOpenNow ? 'Abierto' : 'Cerrado'}
         </StatusBadge>
       </div>
