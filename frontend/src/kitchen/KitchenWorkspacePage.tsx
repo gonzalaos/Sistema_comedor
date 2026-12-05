@@ -110,34 +110,44 @@ export const KitchenWorkspacePage: React.FC = () => {
     navigate('/staff/login', { replace: true });
   };
 
-  const kitchenNav = (
-    <nav aria-label="Navegación de cocina" className="hidden md:flex items-center gap-1.5 ml-4">
-      <button
-        type="button"
-        onMouseDown={(e) => e.preventDefault()}
-        aria-current="page"
-        className="inline-flex items-center gap-2 rounded-xl bg-[#2563EB] px-3 py-1.5 text-xs font-semibold text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#60A5FA] cursor-pointer"
-      >
-        <Package size={15} weight="fill" aria-hidden="true" />
-        <span>Ingredientes</span>
-      </button>
-      {UPCOMING_KITCHEN_MODULES.map((item) => {
-        const Icon = item.icon;
-        return (
-          <span
-            key={item.id}
-            aria-disabled="true"
-            className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium text-[#94A3B8] select-none"
-          >
-            <Icon size={14} aria-hidden="true" />
-            <span>{item.label}</span>
-            <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#CBD5E1]">
-              {item.sprint}
+  const kitchenLeftExtra = (
+    <div className="flex items-center gap-3 min-w-0">
+      <div className="hidden sm:flex items-center gap-2 pl-3 border-l border-white/15 text-xs text-[#E2E8F0]">
+        <Buildings size={15} className="text-[#60A5FA] shrink-0" aria-hidden="true" />
+        <span className="font-semibold truncate">{establishmentName}</span>
+        <StatusBadge variant={isOpenNow ? 'success' : 'neutral'} dot>
+          {isOpenNow ? 'Abierto' : 'Cerrado'}
+        </StatusBadge>
+      </div>
+
+      <nav aria-label="Navegación de cocina" className="hidden md:flex items-center gap-1.5 pl-2 border-l border-white/15">
+        <button
+          type="button"
+          onMouseDown={(e) => e.preventDefault()}
+          aria-current="page"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#2563EB] px-3 py-1.5 text-xs font-semibold text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#60A5FA] cursor-pointer"
+        >
+          <Package size={15} weight="fill" aria-hidden="true" />
+          <span>Ingredientes</span>
+        </button>
+        {UPCOMING_KITCHEN_MODULES.map((item) => {
+          const Icon = item.icon;
+          return (
+            <span
+              key={item.id}
+              aria-disabled="true"
+              className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium text-[#94A3B8] select-none"
+            >
+              <Icon size={14} aria-hidden="true" />
+              <span>{item.label}</span>
+              <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#CBD5E1]">
+                {item.sprint}
+              </span>
             </span>
-          </span>
-        );
-      })}
-    </nav>
+          );
+        })}
+      </nav>
+    </div>
   );
 
   const rightContent = (
@@ -160,7 +170,7 @@ export const KitchenWorkspacePage: React.FC = () => {
 
   return (
     <div className="min-h-[100dvh] bg-[#F8FAFC] text-[#0F172A] flex flex-col">
-      <TopBar leftExtra={kitchenNav} rightContent={rightContent} />
+      <TopBar leftExtra={kitchenLeftExtra} rightContent={rightContent} />
 
       <main className="flex-1 p-4 sm:p-6 lg:p-8 min-w-0">
         <div className="max-w-5xl mx-auto space-y-6">
@@ -170,16 +180,9 @@ export const KitchenWorkspacePage: React.FC = () => {
                 <h1 className="text-2xl font-bold tracking-tight text-[#0F172A]">
                   Catálogo de ingredientes
                 </h1>
-                <div className="mt-1.5 flex flex-wrap items-center gap-2.5 text-sm text-[#475569]">
-                  <span className="inline-flex items-center gap-1.5 font-medium text-[#0F172A]">
-                    <Buildings size={15} className="text-[#2563EB]" aria-hidden="true" />
-                    <span>{establishmentName}</span>
-                  </span>
-                  <StatusBadge variant={isOpenNow ? 'success' : 'neutral'} dot>
-                    {isOpenNow ? 'Abierto' : 'Cerrado'}
-                  </StatusBadge>
-                  <span className="text-xs text-[#64748B]">Solo lectura · Tiempo real</span>
-                </div>
+                <p className="mt-1 text-sm text-[#475569]">
+                  Disponibilidad actual en depósito · Solo lectura en tiempo real.
+                </p>
               </div>
               <SecondaryButton
                 type="button"
