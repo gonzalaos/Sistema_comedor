@@ -125,7 +125,7 @@ export const KitchenWorkspacePage: React.FC = () => {
           type="button"
           onMouseDown={(e) => e.preventDefault()}
           aria-current="page"
-          className="inline-flex items-center gap-2 rounded-xl bg-[#2563EB] px-3 py-1.5 text-xs font-semibold text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#60A5FA] cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-md bg-[#2563EB] px-3 py-1.5 text-xs font-semibold text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#60A5FA] cursor-pointer"
         >
           <Package size={15} weight="fill" aria-hidden="true" />
           <span>Ingredientes</span>
@@ -136,7 +136,7 @@ export const KitchenWorkspacePage: React.FC = () => {
             <span
               key={item.id}
               aria-disabled="true"
-              className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium text-[#94A3B8] select-none"
+              className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium text-[#94A3B8] select-none"
             >
               <Icon size={14} aria-hidden="true" />
               <span>{item.label}</span>
@@ -155,7 +155,7 @@ export const KitchenWorkspacePage: React.FC = () => {
       type="button"
       variant="ghost-dark"
       onClick={handleSignOut}
-      className="text-xs font-semibold"
+      className="!rounded-md text-xs font-semibold"
     >
       <SignOut size={16} aria-hidden="true" />
       <span>Cerrar sesión</span>
@@ -174,7 +174,7 @@ export const KitchenWorkspacePage: React.FC = () => {
 
       <main className="flex-1 p-4 sm:p-6 lg:p-8 min-w-0">
         <div className="max-w-5xl mx-auto space-y-6">
-          <SurfaceCard className="p-5 sm:p-6 space-y-4">
+          <SurfaceCard className="!rounded-lg p-5 sm:p-6 space-y-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h1 className="text-2xl font-bold tracking-tight text-[#0F172A]">
@@ -188,7 +188,7 @@ export const KitchenWorkspacePage: React.FC = () => {
                 type="button"
                 onClick={() => refetch()}
                 disabled={isFetching}
-                className="self-start sm:self-auto"
+                className="!rounded-md self-start sm:self-auto"
               >
                 <ArrowClockwise
                   size={16}
@@ -207,6 +207,7 @@ export const KitchenWorkspacePage: React.FC = () => {
                   onClear={() => setSearchQuery('')}
                   placeholder="Buscar ingrediente por nombre..."
                   aria-label="Buscar ingrediente por nombre"
+                  className="!rounded-md"
                 />
               </div>
 
@@ -223,7 +224,7 @@ export const KitchenWorkspacePage: React.FC = () => {
                       type="button"
                       onClick={() => setAvailabilityFilter(pill.id)}
                       aria-pressed={active}
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 cursor-pointer ${
+                      className={`inline-flex items-center gap-1.5 rounded-md border px-3.5 py-1.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 cursor-pointer ${
                         active
                           ? 'border-[#0F172A] bg-[#0F172A] text-white'
                           : 'border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A]'
@@ -245,12 +246,12 @@ export const KitchenWorkspacePage: React.FC = () => {
           </SurfaceCard>
 
           {isLoading ? (
-            <SurfaceCard className="p-6">
+            <SurfaceCard className="!rounded-lg p-6">
               <div data-testid="kitchen-loading-skeleton" className="space-y-3">
                 {[0, 1, 2].map((idx) => (
                   <div
                     key={idx}
-                    className="h-12 animate-pulse rounded-xl bg-[#E2E8F0]/70 motion-reduce:animate-none"
+                    className="h-12 animate-pulse rounded-md bg-[#E2E8F0]/70 motion-reduce:animate-none"
                   />
                 ))}
               </div>
@@ -263,15 +264,16 @@ export const KitchenWorkspacePage: React.FC = () => {
                   error,
                   'No pudimos cargar el catálogo de ingredientes de cocina.'
                 )}
+                className="!rounded-md"
               />
               <div>
-                <SecondaryButton type="button" onClick={() => refetch()}>
+                <SecondaryButton type="button" onClick={() => refetch()} className="!rounded-md">
                   Reintentar
                 </SecondaryButton>
               </div>
             </div>
           ) : filteredIngredients.length === 0 ? (
-            <SurfaceCard className="p-10 text-center">
+            <SurfaceCard className="!rounded-lg p-10 text-center">
               <Package size={36} className="mx-auto text-[#64748B]" aria-hidden="true" />
               <p className="mt-3 text-base font-semibold text-[#0F172A]">
                 No hay ingredientes disponibles
@@ -283,7 +285,7 @@ export const KitchenWorkspacePage: React.FC = () => {
               </p>
             </SurfaceCard>
           ) : (
-            <SurfaceCard className="overflow-hidden">
+            <SurfaceCard className="!rounded-lg overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-left text-sm">
                   <thead>
