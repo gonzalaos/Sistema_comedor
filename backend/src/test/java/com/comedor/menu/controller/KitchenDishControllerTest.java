@@ -24,6 +24,7 @@ import com.comedor.menu.dto.KitchenDishIngredientDto;
 import com.comedor.menu.dto.KitchenDishSummaryDto;
 import com.comedor.menu.model.DishStatus;
 import com.comedor.menu.service.KitchenDishService;
+import com.comedor.shared.exception.ApiException;
 import com.comedor.shared.exception.GlobalExceptionHandler;
 import com.comedor.shared.security.JwtAuthenticationFilter;
 import com.comedor.shared.security.JwtProperties;
@@ -32,6 +33,7 @@ import com.comedor.shared.security.SecurityConfig;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -39,6 +41,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -212,6 +215,40 @@ class KitchenDishControllerTest {
                         .header("Authorization", "Bearer " + adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"ingredients\":[]}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void submitDishForReviewReturnsPendingReviewOrStructured422() throws Exception {
+        UUID dishId = UUID.randomUUID();
+        KitchenDishDetailDto pending = new KitchenDishDetailDto(
+                dishId, "Milanesa", "Al horno", DishStatus.PENDING_REVIEW,
+                "/api/v1/media/dishes/" + UUID.randomUUID(), List.of(), Instant.now(), Instant.now()
+        );
+        when(kitchenDishService.submitDishForReview(establishmentId, dishId)).thenReturn(pending);
+
+        mockMvc.perform(post("/api/v1/kitchen/dishes/{id}/submit", dishId)
+                        .header("Authorization", "Bearer " + chefToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("PENDING_REVIEW"));
+
+        UUID incompleteId = UUID.randomUUID();
+        when(kitchenDishService.submitDishForReview(establishmentId, incompleteId))
+                .thenThrow(new ApiException(
+                        HttpStatus.UNPROCESSABLE_ENTITY,
+                        "DISH_INCOMPLETE_FOR_REVIEW",
+                        "Completa los requisitos pendientes antes de enviar el plato a revisión.",
+                        Map.of("photo", "Debes subir una foto del plato antes de enviarlo a revisión.")
+                ));
+
+        mockMvc.perform(post("/api/v1/kitchen/dishes/{id}/submit", incompleteId)
+                        .header("Authorization", "Bearer " + chefToken))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("DISH_INCOMPLETE_FOR_REVIEW"))
+                .andExpect(jsonPath("$.fieldErrors.photo").isNotEmpty());
+
+        mockMvc.perform(post("/api/v1/kitchen/dishes/{id}/submit", dishId)
+                        .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isForbidden());
     }
 }
