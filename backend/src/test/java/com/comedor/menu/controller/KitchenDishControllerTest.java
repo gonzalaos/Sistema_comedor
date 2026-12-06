@@ -17,7 +17,10 @@ import com.comedor.auth.model.UserRole;
 import com.comedor.auth.repository.UserRepository;
 import com.comedor.establishment.model.Establishment;
 import com.comedor.establishment.repository.EstablishmentRepository;
+import com.comedor.inventory.model.IngredientStatus;
+import com.comedor.inventory.model.IngredientUnit;
 import com.comedor.menu.dto.KitchenDishDetailDto;
+import com.comedor.menu.dto.KitchenDishIngredientDto;
 import com.comedor.menu.dto.KitchenDishSummaryDto;
 import com.comedor.menu.model.DishStatus;
 import com.comedor.menu.service.KitchenDishService;
@@ -26,6 +29,7 @@ import com.comedor.shared.security.JwtAuthenticationFilter;
 import com.comedor.shared.security.JwtProperties;
 import com.comedor.shared.security.JwtService;
 import com.comedor.shared.security.SecurityConfig;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -166,6 +170,48 @@ class KitchenDishControllerTest {
 
         mockMvc.perform(get("/api/v1/kitchen/dishes")
                         .header("Authorization", "Bearer " + dinerToken))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void replaceDishIngredientsAllowsChefAndValidatesPayload() throws Exception {
+        UUID dishId = UUID.randomUUID();
+        UUID ingId = UUID.randomUUID();
+        KitchenDishDetailDto updated = new KitchenDishDetailDto(
+                dishId,
+                "Milanesa",
+                "Al horno",
+                DishStatus.DRAFT,
+                null,
+                List.of(new KitchenDishIngredientDto(
+                        ingId, "Papa", IngredientUnit.KILOGRAM, "kg",
+                        new BigDecimal("0.300"), IngredientStatus.ACTIVE, BigDecimal.ZERO, true
+                )),
+                Instant.now(),
+                Instant.now()
+        );
+        when(kitchenDishService.replaceDishIngredients(eq(establishmentId), eq(dishId), any()))
+                .thenReturn(updated);
+
+        mockMvc.perform(put("/api/v1/kitchen/dishes/{id}/ingredients", dishId)
+                        .header("Authorization", "Bearer " + chefToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"ingredients\":[{\"ingredientId\":\"" + ingId + "\",\"quantity\":0.300}]}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ingredients[0].ingredientName").value("Papa"))
+                .andExpect(jsonPath("$.ingredients[0].outOfStock").value(true))
+                .andExpect(jsonPath("$.ingredients[0].unitCost").doesNotExist());
+
+        mockMvc.perform(put("/api/v1/kitchen/dishes/{id}/ingredients", dishId)
+                        .header("Authorization", "Bearer " + chefToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"ingredients\":[{\"ingredientId\":\"" + ingId + "\",\"quantity\":0}]}"))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(put("/api/v1/kitchen/dishes/{id}/ingredients", dishId)
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"ingredients\":[]}"))
                 .andExpect(status().isForbidden());
     }
 }
