@@ -20,6 +20,8 @@ import com.comedor.inventory.repository.IngredientRepository;
 import com.comedor.menu.dto.CreateDishRequest;
 import com.comedor.menu.dto.KitchenDishDetailDto;
 import com.comedor.menu.dto.KitchenDishSummaryDto;
+import com.comedor.menu.dto.RecipeIngredientInput;
+import com.comedor.menu.dto.ReplaceDishIngredientsRequest;
 import com.comedor.menu.dto.UpdateDishRequest;
 import com.comedor.menu.model.Dish;
 import com.comedor.menu.model.DishIngredient;
@@ -30,6 +32,7 @@ import com.comedor.shared.exception.ApiException;
 import com.comedor.shared.storage.DishImageValidator;
 import com.comedor.shared.storage.ImageStorageService;
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -237,5 +240,96 @@ class KitchenDishServiceTest {
         assertEquals(1, summary.ingredientCount());
         assertFalse(summary.hasDiscontinuedIngredients());
         assertTrue(summary.hasOutOfStockIngredients());
+    }
+
+    @Test
+    void replaceDishIngredientsReplacesAtomicallyWithActiveIngredientsAndZeroStockFlag() {
+        UUID dishId = UUID.randomUUID();
+        Dish draft = new Dish(dishId, establishmentId, "Milanesa", "Al horno");
+        UUID ing1Id = UUID.randomUUID();
+        UUID ing2Id = UUID.randomUUID();
+        Ingredient ing1 = new Ingredient(ing1Id, establishmentId, "Carne", IngredientUnit.KILOGRAM, IngredientStatus.ACTIVE);
+        Ingredient ing2 = new Ingredient(ing2Id, establishmentId, "Papa", IngredientUnit.KILOGRAM, IngredientStatus.ACTIVE);
+
+        when(dishRepository.findByIdAndEstablishmentId(dishId, establishmentId)).thenReturn(Optional.of(draft));
+        when(ingredientRepository.findByIdAndEstablishmentId(ing1Id, establishmentId)).thenReturn(Optional.of(ing1));
+        when(ingredientRepository.findByIdAndEstablishmentId(ing2Id, establishmentId)).thenReturn(Optional.of(ing2));
+        when(dishRepository.save(any(Dish.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(dishIngredientRepository.findByDishId(dishId)).thenReturn(List.of(
+                new DishIngredient(UUID.randomUUID(), dishId, ing1Id, new BigDecimal("0.250")),
+                new DishIngredient(UUID.randomUUID(), dishId, ing2Id, new BigDecimal("0.300"))
+        ));
+        when(ingredientRepository.findAllById(any())).thenReturn(List.of(ing1, ing2));
+        when(ingredientBatchRepository.findByIngredientIdInOrderByCreatedAtAscIdAsc(any())).thenReturn(List.of(
+                new IngredientBatch(UUID.randomUUID(), ing1Id, new BigDecimal("5.000"), new BigDecimal("5.000"), new BigDecimal("1000.00"), Instant.now())
+        ));
+
+        KitchenDishDetailDto result = kitchenDishService.replaceDishIngredients(
+                establishmentId,
+                dishId,
+                new ReplaceDishIngredientsRequest(List.of(
+                        new RecipeIngredientInput(ing1Id, new BigDecimal("0.250")),
+                        new RecipeIngredientInput(ing2Id, new BigDecimal("0.300"))
+                ))
+        );
+
+        verify(dishIngredientRepository).deleteByDishId(dishId);
+        verify(dishIngredientRepository).flush();
+        verify(dishIngredientRepository).saveAll(any());
+        assertEquals(2, result.ingredients().size());
+        assertEquals("Carne", result.ingredients().get(0).ingredientName());
+        assertFalse(result.ingredients().get(0).outOfStock());
+        assertEquals("Papa", result.ingredients().get(1).ingredientName());
+        assertTrue(result.ingredients().get(1).outOfStock());
+    }
+
+    @Test
+    void replaceDishIngredientsRejectsDuplicatesDiscontinuedAndPendingReview() {
+        UUID dishId = UUID.randomUUID();
+        Dish draft = new Dish(dishId, establishmentId, "Milanesa", "Al horno");
+        UUID ingId = UUID.randomUUID();
+        Ingredient discontinued = new Ingredient(ingId, establishmentId, "Tomate", IngredientUnit.KILOGRAM, IngredientStatus.DISCONTINUED);
+
+        when(dishRepository.findByIdAndEstablishmentId(dishId, establishmentId)).thenReturn(Optional.of(draft));
+
+        ApiException dupEx = assertThrows(
+                ApiException.class,
+                () -> kitchenDishService.replaceDishIngredients(
+                        establishmentId,
+                        dishId,
+                        new ReplaceDishIngredientsRequest(List.of(
+                                new RecipeIngredientInput(ingId, new BigDecimal("0.100")),
+                                new RecipeIngredientInput(ingId, new BigDecimal("0.200"))
+                        ))
+                )
+        );
+        assertEquals(HttpStatus.BAD_REQUEST, dupEx.getStatus());
+        assertEquals("DUPLICATE_RECIPE_INGREDIENT", dupEx.getCode());
+
+        when(ingredientRepository.findByIdAndEstablishmentId(ingId, establishmentId)).thenReturn(Optional.of(discontinued));
+        ApiException discEx = assertThrows(
+                ApiException.class,
+                () -> kitchenDishService.replaceDishIngredients(
+                        establishmentId,
+                        dishId,
+                        new ReplaceDishIngredientsRequest(List.of(
+                                new RecipeIngredientInput(ingId, new BigDecimal("0.100"))
+                        ))
+                )
+        );
+        assertEquals(HttpStatus.BAD_REQUEST, discEx.getStatus());
+        assertEquals("INGREDIENT_DISCONTINUED", discEx.getCode());
+
+        draft.submitForReview();
+        ApiException lockedEx = assertThrows(
+                ApiException.class,
+                () -> kitchenDishService.replaceDishIngredients(
+                        establishmentId,
+                        dishId,
+                        new ReplaceDishIngredientsRequest(List.of())
+                )
+        );
+        assertEquals(HttpStatus.CONFLICT, lockedEx.getStatus());
+        assertEquals("DISH_NOT_EDITABLE", lockedEx.getCode());
     }
 }
