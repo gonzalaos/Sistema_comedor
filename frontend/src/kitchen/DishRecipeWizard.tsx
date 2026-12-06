@@ -400,9 +400,9 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
       )}
 
       {step === 1 && (
-        <SurfaceCard className="!rounded-lg p-5 space-y-5">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
-            <div className="lg:col-span-2 flex flex-col gap-4">
+        <SurfaceCard className="!rounded-lg p-5 sm:p-6 space-y-5">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <div className="lg:col-span-7 flex flex-col gap-4">
               <FormInput
                 id="dish-name"
                 label="Nombre del plato"
@@ -432,7 +432,7 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
                 </label>
                 <textarea
                   id="dish-description"
-                  rows={4}
+                  rows={5}
                   value={description}
                   onChange={(e) => {
                     setDescription(e.target.value);
@@ -446,7 +446,7 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
                   maxLength={1000}
                   aria-invalid={Boolean(fieldErrors.description)}
                   placeholder="Describí la preparación, guarnición y presentación del plato."
-                  className={`w-full flex-1 min-h-[140px] resize-none rounded-md border bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#0F172A] placeholder-[#64748B] focus:outline-none focus:bg-white transition-colors ${
+                  className={`w-full flex-1 min-h-[168px] resize-none rounded-md border bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#0F172A] placeholder-[#64748B] focus:outline-none focus:bg-white transition-colors ${
                     fieldErrors.description
                       ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-1 focus:ring-[#DC2626]'
                       : 'border-[#CBD5E1] focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]'
@@ -460,8 +460,8 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
               </div>
             </div>
 
-            <div className="space-y-3">
-              <span className="block text-xs font-semibold text-[#334155]">
+            <div className="lg:col-span-5 flex flex-col">
+              <span className="block text-xs font-semibold text-[#334155] mb-1.5">
                 Foto del plato
               </span>
               <div className="aspect-[4/3] w-full overflow-hidden rounded-lg border border-dashed border-[#CBD5E1] bg-[#F8FAFC] flex items-center justify-center">
@@ -472,18 +472,21 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
                     className="h-full w-full object-cover object-center"
                   />
                 ) : (
-                  <div className="text-center px-4 py-6 text-[#64748B]">
-                    <ImageSquare size={32} className="mx-auto mb-2 text-[#94A3B8]" aria-hidden="true" />
-                    <p className="text-xs font-medium">
+                  <div className="text-center px-5 py-6 text-[#64748B]">
+                    <ImageSquare size={34} className="mx-auto mb-2 text-[#94A3B8]" aria-hidden="true" />
+                    <p className="text-xs font-medium text-[#475569]">
                       {pendingPhotoFile
                         ? `Archivo listo: ${pendingPhotoFile.name}`
                         : 'Opcional en borrador, obligatoria para enviar a revisión.'}
+                    </p>
+                    <p className="mt-1 text-[11px] text-[#64748B]">
+                      Recomendado: 800×600 px (4:3)
                     </p>
                   </div>
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-2.5">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                 <input
                   id="dish-photo"
                   aria-label="Foto del plato"
@@ -510,19 +513,12 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
                         : 'Seleccionar imagen'}
                   </span>
                 </label>
-                <span className="text-xs text-[#64748B] truncate max-w-[180px]">
-                  {pendingPhotoFile
-                    ? pendingPhotoFile.name
-                    : photoPreviewUrl
-                      ? 'Imagen cargada'
-                      : 'Ningún archivo seleccionado'}
+                <span className="text-[11px] text-[#64748B]">
+                  JPG, PNG o WebP · máx. 5 MB
                 </span>
               </div>
-              <p className="text-xs text-[#64748B]">
-                JPG, PNG o WebP hasta 5 MB. Recomendado: 800×600 px (4:3).
-              </p>
               {fieldErrors.photo && (
-                <p role="alert" className="text-xs font-medium text-[#DC2626]">
+                <p role="alert" className="mt-1.5 text-xs font-medium text-[#DC2626]">
                   {fieldErrors.photo}
                 </p>
               )}
