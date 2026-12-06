@@ -452,7 +452,7 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
                   maxLength={1000}
                   aria-invalid={Boolean(fieldErrors.description)}
                   placeholder="Describí la preparación, guarnición y presentación del plato."
-                  className={`w-full flex-1 min-h-[168px] resize-none rounded-md border bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#0F172A] placeholder-[#64748B] focus:outline-none focus:bg-white transition-colors ${
+                  className={`w-full flex-1 min-h-[168px] resize-none rounded-md border bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#0F172A] placeholder-[#64748B] focus:outline-none focus:bg-white transition-[colors,box-shadow] duration-150 ${
                     fieldErrors.description
                       ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-1 focus:ring-[#DC2626]'
                       : 'border-[#CBD5E1] focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]'
@@ -575,7 +575,7 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
                     setBannerError(null);
                   }
                 }}
-                className="w-full rounded-md border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2.5 text-sm text-[#0F172A] focus:bg-white focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB] transition-colors"
+                className="w-full rounded-md border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2.5 text-sm text-[#0F172A] focus:bg-white focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB] transition-[colors,box-shadow] duration-150"
               >
                 <option value="">Elegí un ingrediente...</option>
                 {availableOptions.map((item) => (
@@ -608,7 +608,7 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
                   }
                 }}
                 placeholder="Ej. 0.250"
-                className="w-full rounded-md border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2.5 font-mono tabular-nums text-sm text-[#0F172A] placeholder-[#64748B] focus:bg-white focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB] transition-colors"
+                className="w-full rounded-md border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2.5 font-mono tabular-nums text-sm text-[#0F172A] placeholder-[#64748B] focus:bg-white focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB] transition-[colors,box-shadow] duration-150"
               />
             </div>
 

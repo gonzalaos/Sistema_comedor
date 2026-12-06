@@ -49,7 +49,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
             type={showPassword ? 'text' : 'password'}
             aria-invalid={Boolean(error)}
             aria-describedby={describedBy}
-            className={`w-full px-3.5 py-2.5 pr-11 rounded-xl border bg-[#F8FAFC] text-[#0F172A] placeholder-[#64748B] text-sm focus:outline-none focus:bg-white transition-colors ${borderClasses} ${className}`.trim()}
+            className={`w-full px-3.5 py-2.5 pr-11 rounded-xl border bg-[#F8FAFC] text-[#0F172A] placeholder-[#64748B] text-sm focus:outline-none focus:bg-white transition-[colors,box-shadow] duration-150 ${borderClasses} ${className}`.trim()}
             {...props}
           />
           <button
