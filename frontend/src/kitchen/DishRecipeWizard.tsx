@@ -354,7 +354,7 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <SecondaryButton type="button" onClick={onBack} className="!w-auto px-3 py-2 text-xs">
+          <SecondaryButton type="button" onClick={onBack} className="!w-auto !rounded-md px-3 py-2 text-xs">
             <ArrowLeft size={15} aria-hidden="true" />
             <span>Volver a recetas</span>
           </SecondaryButton>
@@ -411,13 +411,14 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
                 placeholder="Ej. Milanesa con puré"
                 maxLength={120}
                 error={fieldErrors.name}
+                className="!rounded-md"
                 required
               />
 
               <div>
                 <label
                   htmlFor="dish-description"
-                  className="block text-sm font-medium text-[#0F172A] mb-1.5"
+                  className="block text-xs font-semibold text-[#334155] mb-1.5"
                 >
                   Descripción
                 </label>
@@ -427,15 +428,16 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   maxLength={1000}
+                  aria-invalid={Boolean(fieldErrors.description)}
                   placeholder="Describí la preparación, guarnición y presentación del plato."
-                  className={`w-full rounded-md border bg-white px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 ${
+                  className={`w-full rounded-md border bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#0F172A] placeholder-[#64748B] focus:outline-none focus:bg-white transition-colors ${
                     fieldErrors.description
-                      ? 'border-[#DC2626] focus:ring-[#DC2626]/20'
-                      : 'border-[#CBD5E1] focus:border-[#2563EB] focus:ring-[#2563EB]/20'
+                      ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-1 focus:ring-[#DC2626]'
+                      : 'border-[#CBD5E1] focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]'
                   }`}
                 />
                 {fieldErrors.description && (
-                  <p role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
+                  <p role="alert" className="mt-1.5 text-xs font-medium text-[#DC2626]">
                     {fieldErrors.description}
                   </p>
                 )}
@@ -443,18 +445,15 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
             </div>
 
             <div className="space-y-3">
-              <label
-                htmlFor="dish-photo"
-                className="block text-sm font-medium text-[#0F172A]"
-              >
+              <span className="block text-xs font-semibold text-[#334155]">
                 Foto del plato
-              </label>
+              </span>
               <div className="aspect-[4/3] w-full overflow-hidden rounded-lg border border-dashed border-[#CBD5E1] bg-[#F8FAFC] flex items-center justify-center">
                 {photoPreviewUrl ? (
                   <img
                     src={photoPreviewUrl}
                     alt={`Vista previa de ${dish?.name ?? 'plato'}`}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-cover object-center"
                   />
                 ) : (
                   <div className="text-center px-4 py-6 text-[#64748B]">
@@ -468,17 +467,43 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
                 )}
               </div>
 
-              <input
-                id="dish-photo"
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                onChange={handlePhotoChange}
-                disabled={isUploadingPhoto || isSaving}
-                className="block w-full text-xs text-[#475569] file:mr-3 file:rounded-md file:border file:border-[#CBD5E1] file:bg-white file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#0F172A] hover:file:bg-[#F8FAFC] cursor-pointer"
-              />
-              <p className="text-xs text-[#64748B] flex items-center gap-1.5">
-                <UploadSimple size={14} aria-hidden="true" />
-                <span>JPG, PNG o WebP hasta 5 MB.</span>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <input
+                  id="dish-photo"
+                  aria-label="Foto del plato"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handlePhotoChange}
+                  disabled={isUploadingPhoto || isSaving}
+                  className="sr-only"
+                />
+                <label
+                  htmlFor="dish-photo"
+                  className={`inline-flex items-center gap-1.5 rounded-md border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] shadow-2xs transition-colors hover:bg-[#F8FAFC] ${
+                    isUploadingPhoto || isSaving
+                      ? 'opacity-50 pointer-events-none'
+                      : 'cursor-pointer'
+                  }`}
+                >
+                  <UploadSimple size={14} aria-hidden="true" />
+                  <span>
+                    {isUploadingPhoto
+                      ? 'Subiendo...'
+                      : photoPreviewUrl || pendingPhotoFile
+                        ? 'Cambiar imagen'
+                        : 'Seleccionar imagen'}
+                  </span>
+                </label>
+                <span className="text-xs text-[#64748B] truncate max-w-[180px]">
+                  {pendingPhotoFile
+                    ? pendingPhotoFile.name
+                    : photoPreviewUrl
+                      ? 'Imagen cargada'
+                      : 'Ningún archivo seleccionado'}
+                </span>
+              </div>
+              <p className="text-xs text-[#64748B]">
+                JPG, PNG o WebP hasta 5 MB. Recomendado: 800×600 px (4:3).
               </p>
               {fieldErrors.photo && (
                 <p role="alert" className="text-xs font-medium text-[#DC2626]">
@@ -493,7 +518,7 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
               type="button"
               onClick={() => saveStep1(false)}
               disabled={isSaving || isUploadingPhoto}
-              className="!w-auto px-4"
+              className="!w-auto !rounded-md px-4"
             >
               <CheckCircle size={16} aria-hidden="true" />
               <span>{isSaving ? 'Guardando...' : 'Guardar borrador'}</span>
@@ -502,7 +527,7 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
               type="button"
               onClick={() => saveStep1(true)}
               disabled={isSaving || isUploadingPhoto}
-              className="!w-auto px-5"
+              className="!w-auto !rounded-md px-5"
             >
               <span>Continuar a ingredientes</span>
             </PrimaryButton>
@@ -516,7 +541,7 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
             <div className="md:col-span-6">
               <label
                 htmlFor="recipe-ingredient-select"
-                className="block text-sm font-medium text-[#0F172A] mb-1.5"
+                className="block text-xs font-semibold text-[#334155] mb-1.5"
               >
                 Seleccionar ingrediente activo
               </label>
@@ -524,7 +549,7 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
                 id="recipe-ingredient-select"
                 value={selectedIngredientId}
                 onChange={(e) => setSelectedIngredientId(e.target.value)}
-                className="w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20"
+                className="w-full rounded-md border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2.5 text-sm text-[#0F172A] focus:bg-white focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB] transition-colors"
               >
                 <option value="">Elegí un ingrediente...</option>
                 {availableOptions.map((item) => (
@@ -538,7 +563,7 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
             <div className="md:col-span-3">
               <label
                 htmlFor="recipe-ingredient-qty"
-                className="block text-sm font-medium text-[#0F172A] mb-1.5"
+                className="block text-xs font-semibold text-[#334155] mb-1.5"
               >
                 Cantidad por porción{selectedIngredient ? ` (${selectedIngredient.unit})` : ''}
               </label>
@@ -549,7 +574,7 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
                 value={newQuantity}
                 onChange={(e) => setNewQuantity(e.target.value)}
                 placeholder="Ej. 0.250"
-                className="w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 font-mono tabular-nums text-sm text-[#0F172A] focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20"
+                className="w-full rounded-md border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2.5 font-mono tabular-nums text-sm text-[#0F172A] placeholder-[#64748B] focus:bg-white focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB] transition-colors"
               />
             </div>
 
@@ -557,7 +582,7 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
               <SecondaryButton
                 type="button"
                 onClick={handleAddIngredient}
-                className="w-full py-2 text-sm"
+                className="w-full !rounded-md py-2.5 text-sm"
               >
                 <Plus size={16} aria-hidden="true" />
                 <span>Agregar ingrediente</span>
@@ -638,7 +663,7 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E2E8F0]">
-            <SecondaryButton type="button" onClick={() => setStep(1)} className="!w-auto px-4">
+            <SecondaryButton type="button" onClick={() => setStep(1)} className="!w-auto !rounded-md px-4">
               <span>Volver a ficha base</span>
             </SecondaryButton>
             <div className="flex flex-wrap items-center gap-3">
@@ -646,7 +671,7 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
                 type="button"
                 onClick={() => saveStep2(false)}
                 disabled={isSavingIngredients}
-                className="!w-auto px-4"
+                className="!w-auto !rounded-md px-4"
               >
                 <CheckCircle size={16} aria-hidden="true" />
                 <span>{isSavingIngredients ? 'Guardando...' : 'Guardar ingredientes'}</span>
@@ -655,7 +680,7 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
                 type="button"
                 onClick={() => saveStep2(true)}
                 disabled={isSavingIngredients}
-                className="!w-auto px-5"
+                className="!w-auto !rounded-md px-5"
               >
                 <span>Continuar a revisión</span>
               </PrimaryButton>
@@ -731,14 +756,14 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E2E8F0]">
-            <SecondaryButton type="button" onClick={() => setStep(2)} className="!w-auto px-4">
+            <SecondaryButton type="button" onClick={() => setStep(2)} className="!w-auto !rounded-md px-4">
               <span>Volver a ingredientes</span>
             </SecondaryButton>
             <PrimaryButton
               type="button"
               onClick={handleSubmitForReview}
               disabled={isSubmittingReview || dish.status !== 'DRAFT'}
-              className="!w-auto px-5"
+              className="!w-auto !rounded-md px-5"
             >
               <PaperPlaneTilt size={16} aria-hidden="true" />
               <span>{isSubmittingReview ? 'Enviando...' : 'Enviar a revisión'}</span>

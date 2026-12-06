@@ -18,7 +18,7 @@ export const DishReadOnlyDetail: React.FC<DishReadOnlyDetailProps> = ({ dish, on
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <SecondaryButton type="button" onClick={onBack} className="!w-auto px-3 py-2 text-xs">
+          <SecondaryButton type="button" onClick={onBack} className="!w-auto !rounded-md px-3 py-2 text-xs">
             <ArrowLeft size={15} aria-hidden="true" />
             <span>Volver a recetas</span>
           </SecondaryButton>
@@ -45,7 +45,7 @@ export const DishReadOnlyDetail: React.FC<DishReadOnlyDetailProps> = ({ dish, on
 
           <div className="aspect-[4/3] w-full overflow-hidden rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-center">
             {photoUrl ? (
-              <img src={photoUrl} alt={dish.name} className="h-full w-full object-cover" />
+              <img src={photoUrl} alt={dish.name} className="h-full w-full object-cover object-center" />
             ) : (
               <ImageSquare size={32} className="text-[#94A3B8]" aria-hidden="true" />
             )}

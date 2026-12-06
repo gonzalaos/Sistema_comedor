@@ -173,12 +173,12 @@ export const KitchenRecipesSection: React.FC = () => {
             type="button"
             onClick={() => refetch()}
             disabled={isFetching}
-            className="!w-auto px-3 py-2 text-xs"
+            className="!w-auto !rounded-md px-3 py-2 text-xs"
           >
             <ArrowClockwise size={15} className={isFetching ? 'animate-spin' : ''} aria-hidden="true" />
             <span>Actualizar</span>
           </SecondaryButton>
-          <PrimaryButton type="button" onClick={handleCreateNew} className="!w-auto px-4 py-2 text-sm">
+          <PrimaryButton type="button" onClick={handleCreateNew} className="!w-auto !rounded-md px-4 py-2 text-sm">
             <Plus size={16} weight="bold" aria-hidden="true" />
             <span>Nueva receta</span>
           </PrimaryButton>
@@ -194,6 +194,7 @@ export const KitchenRecipesSection: React.FC = () => {
               onClear={() => setSearchQuery('')}
               placeholder="Buscar receta por nombre..."
               aria-label="Buscar receta por nombre"
+              className="!rounded-md"
             />
           </div>
 
@@ -311,7 +312,7 @@ export const KitchenRecipesSection: React.FC = () => {
                           type="button"
                           onClick={() => setConfirmDeleteId(null)}
                           disabled={isDeleting}
-                          className="!w-auto px-3 py-1.5 text-xs"
+                          className="!w-auto !rounded-md px-3 py-1.5 text-xs"
                         >
                           Cancelar
                         </SecondaryButton>
@@ -330,7 +331,7 @@ export const KitchenRecipesSection: React.FC = () => {
                           type="button"
                           onClick={() => setConfirmDeleteId(dish.id)}
                           aria-label={`Eliminar borrador ${dish.name}`}
-                          className="!w-auto px-3 py-1.5 text-xs text-[#DC2626]"
+                          className="!w-auto !rounded-md px-3 py-1.5 text-xs text-[#DC2626]"
                         >
                           <Trash size={14} aria-hidden="true" />
                           <span>Eliminar borrador</span>
@@ -339,7 +340,7 @@ export const KitchenRecipesSection: React.FC = () => {
                           type="button"
                           onClick={() => handleOpenDish(dish.id)}
                           disabled={isOpeningDish}
-                          className="!w-auto px-3 py-1.5 text-xs"
+                          className="!w-auto !rounded-md px-3 py-1.5 text-xs"
                         >
                           <PencilSimple size={14} aria-hidden="true" />
                           <span>Editar borrador</span>
@@ -351,7 +352,7 @@ export const KitchenRecipesSection: React.FC = () => {
                       type="button"
                       onClick={() => handleOpenDish(dish.id)}
                       disabled={isOpeningDish}
-                      className="!w-auto px-3 py-1.5 text-xs"
+                      className="!w-auto !rounded-md px-3 py-1.5 text-xs"
                     >
                       <Eye size={14} aria-hidden="true" />
                       <span>Ver ficha</span>
