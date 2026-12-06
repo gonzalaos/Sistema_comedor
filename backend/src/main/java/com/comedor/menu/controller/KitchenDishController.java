@@ -3,6 +3,7 @@ package com.comedor.menu.controller;
 import com.comedor.menu.dto.CreateDishRequest;
 import com.comedor.menu.dto.KitchenDishDetailDto;
 import com.comedor.menu.dto.KitchenDishSummaryDto;
+import com.comedor.menu.dto.ReplaceDishIngredientsRequest;
 import com.comedor.menu.dto.UpdateDishRequest;
 import com.comedor.menu.model.DishStatus;
 import com.comedor.menu.service.KitchenDishService;
@@ -78,6 +79,15 @@ public class KitchenDishController {
             @RequestPart("file") MultipartFile file
     ) {
         return ResponseEntity.ok(kitchenDishService.uploadDishPhoto(user.establishmentId(), dishId, file));
+    }
+
+    @PutMapping("/{dishId}/ingredients")
+    public ResponseEntity<KitchenDishDetailDto> replaceDishIngredients(
+            @AuthenticationPrincipal AuthenticatedUser user,
+            @PathVariable UUID dishId,
+            @Valid @RequestBody ReplaceDishIngredientsRequest request
+    ) {
+        return ResponseEntity.ok(kitchenDishService.replaceDishIngredients(user.establishmentId(), dishId, request));
     }
 
     @DeleteMapping("/{dishId}")
