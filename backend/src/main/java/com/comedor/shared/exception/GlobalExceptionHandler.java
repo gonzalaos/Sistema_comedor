@@ -9,6 +9,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -37,9 +38,25 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(ex.getStatus()).body(body);
     }
 
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiErrorResponse> handleMaxUploadSizeExceeded(MaxUploadSizeExceededException ex) {
+        ApiErrorResponse body = ApiErrorResponse.of(
+                "FILE_TOO_LARGE",
+                "La imagen supera el tamaño máximo permitido de 5 MB."
+        );
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+    }
+
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiErrorResponse> handleDataIntegrityViolation(DataIntegrityViolationException ex) {
         String msg = ex.getMessage();
+        if (msg != null && msg.contains("uq_dishes_establishment_lower_name")) {
+            ApiErrorResponse body = ApiErrorResponse.of(
+                    "DISH_NAME_ALREADY_EXISTS",
+                    "Ya existe un plato con ese nombre en este establecimiento."
+            );
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
+        }
         if (msg != null && msg.contains("uk_users_staff_contact_email")) {
             ApiErrorResponse body = ApiErrorResponse.of(
                     "CONTACT_EMAIL_ALREADY_EXISTS",
