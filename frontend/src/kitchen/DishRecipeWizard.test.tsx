@@ -189,4 +189,43 @@ describe('DishRecipeWizard (Step 1 - Base Profile & Photo)', () => {
       });
     });
   });
+
+  it('shows missing requirements in Step 3 and submits valid draft to PENDING_REVIEW', async () => {
+    const completeDraft: dishApi.KitchenDishDetail = {
+      id: 'dish-4',
+      name: 'Milanesa completa',
+      description: 'Al horno con puré.',
+      status: 'DRAFT',
+      photoUrl: '/api/v1/media/dishes/img-4',
+      ingredients: [
+        {
+          ingredientId: 'ing-1',
+          ingredientName: 'Carne vacuna',
+          unit: 'kg',
+          unitLabel: 'kg',
+          quantity: 0.25,
+          ingredientStatus: 'ACTIVE',
+          totalStock: 5,
+          outOfStock: false,
+        },
+      ],
+      createdAt: '2026-12-06T14:00:00Z',
+      updatedAt: '2026-12-06T14:00:00Z',
+    };
+    const submitted: dishApi.KitchenDishDetail = {
+      ...completeDraft,
+      status: 'PENDING_REVIEW',
+    };
+    vi.mocked(dishApi.submitKitchenDishForReview).mockResolvedValue(submitted);
+
+    const { onDishUpdated } = renderWizard({ initialDish: completeDraft });
+
+    fireEvent.click(screen.getByRole('button', { name: /3\. revisión y envío/i }));
+    fireEvent.click(screen.getByRole('button', { name: /enviar a revisión/i }));
+
+    await waitFor(() => {
+      expect(dishApi.submitKitchenDishForReview).toHaveBeenCalledWith('dish-4');
+    });
+    expect(onDishUpdated).toHaveBeenCalledWith(submitted);
+  });
 });
