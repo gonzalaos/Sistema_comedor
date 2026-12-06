@@ -19,11 +19,12 @@ import { StatusBadge } from '../components/ui/StatusBadge';
 import { SurfaceCard } from '../components/ui/SurfaceCard';
 import { TopBar } from '../components/ui/TopBar';
 import { KitchenIngredient, listKitchenIngredients } from '../services/inventoryApi';
+import { KitchenRecipesSection } from './KitchenRecipesSection';
 
 type AvailabilityFilter = 'ALL' | 'AVAILABLE' | 'OUT_OF_STOCK';
+type KitchenTab = 'ingredients' | 'recipes';
 
 const UPCOMING_KITCHEN_MODULES = [
-  { id: 'recipes', label: 'Recetas', sprint: 'Sprint 2', icon: CookingPot },
   { id: 'orders', label: 'Pedidos', sprint: 'Sprint 4', icon: ListChecks },
 ] as const;
 
@@ -47,6 +48,7 @@ export const KitchenWorkspacePage: React.FC = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { sessionUser, logout } = useAuth();
+  const [activeTab, setActiveTab] = useState<KitchenTab>('ingredients');
   const [searchQuery, setSearchQuery] = useState('');
   const [availabilityFilter, setAvailabilityFilter] = useState<AvailabilityFilter>('ALL');
 
@@ -124,11 +126,30 @@ export const KitchenWorkspacePage: React.FC = () => {
         <button
           type="button"
           onMouseDown={(e) => e.preventDefault()}
-          aria-current="page"
-          className="inline-flex items-center gap-2 rounded-md bg-[#2563EB] px-3 py-1.5 text-xs font-semibold text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#60A5FA] cursor-pointer"
+          onClick={() => setActiveTab('ingredients')}
+          aria-current={activeTab === 'ingredients' ? 'page' : undefined}
+          className={`inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#60A5FA] cursor-pointer ${
+            activeTab === 'ingredients'
+              ? 'bg-[#2563EB] text-white'
+              : 'text-[#CBD5E1] hover:bg-white/10 hover:text-white'
+          }`}
         >
-          <Package size={15} weight="fill" aria-hidden="true" />
+          <Package size={15} weight={activeTab === 'ingredients' ? 'fill' : 'regular'} aria-hidden="true" />
           <span>Ingredientes</span>
+        </button>
+        <button
+          type="button"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => setActiveTab('recipes')}
+          aria-current={activeTab === 'recipes' ? 'page' : undefined}
+          className={`inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#60A5FA] cursor-pointer ${
+            activeTab === 'recipes'
+              ? 'bg-[#2563EB] text-white'
+              : 'text-[#CBD5E1] hover:bg-white/10 hover:text-white'
+          }`}
+        >
+          <CookingPot size={15} weight={activeTab === 'recipes' ? 'fill' : 'regular'} aria-hidden="true" />
+          <span>Recetas</span>
         </button>
         {UPCOMING_KITCHEN_MODULES.map((item) => {
           const Icon = item.icon;
@@ -174,6 +195,10 @@ export const KitchenWorkspacePage: React.FC = () => {
 
       <main className="flex-1 p-4 sm:p-6 lg:p-8 min-w-0">
         <div className="max-w-5xl mx-auto space-y-6">
+          {activeTab === 'recipes' ? (
+            <KitchenRecipesSection />
+          ) : (
+            <>
           <SurfaceCard className="!rounded-lg p-5 sm:p-6 space-y-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
@@ -330,6 +355,8 @@ export const KitchenWorkspacePage: React.FC = () => {
                 </table>
               </div>
             </SurfaceCard>
+          )}
+            </>
           )}
         </div>
       </main>
