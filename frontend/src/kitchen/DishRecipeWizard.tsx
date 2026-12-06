@@ -401,13 +401,21 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
 
       {step === 1 && (
         <SurfaceCard className="!rounded-lg p-5 space-y-5">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2 space-y-4">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+            <div className="lg:col-span-2 flex flex-col gap-4">
               <FormInput
                 id="dish-name"
                 label="Nombre del plato"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  if (fieldErrors.name) {
+                    setFieldErrors((prev) => ({ ...prev, name: undefined }));
+                  }
+                  if (bannerError) {
+                    setBannerError(null);
+                  }
+                }}
                 placeholder="Ej. Milanesa con puré"
                 maxLength={120}
                 error={fieldErrors.name}
@@ -415,7 +423,7 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
                 required
               />
 
-              <div>
+              <div className="flex-1 flex flex-col">
                 <label
                   htmlFor="dish-description"
                   className="block text-xs font-semibold text-[#334155] mb-1.5"
@@ -426,11 +434,19 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
                   id="dish-description"
                   rows={4}
                   value={description}
-                  onChange={(e) => setDescription(e.target.value)}
+                  onChange={(e) => {
+                    setDescription(e.target.value);
+                    if (fieldErrors.description) {
+                      setFieldErrors((prev) => ({ ...prev, description: undefined }));
+                    }
+                    if (bannerError) {
+                      setBannerError(null);
+                    }
+                  }}
                   maxLength={1000}
                   aria-invalid={Boolean(fieldErrors.description)}
                   placeholder="Describí la preparación, guarnición y presentación del plato."
-                  className={`w-full rounded-md border bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#0F172A] placeholder-[#64748B] focus:outline-none focus:bg-white transition-colors ${
+                  className={`w-full flex-1 min-h-[140px] resize-none rounded-md border bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#0F172A] placeholder-[#64748B] focus:outline-none focus:bg-white transition-colors ${
                     fieldErrors.description
                       ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-1 focus:ring-[#DC2626]'
                       : 'border-[#CBD5E1] focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]'
