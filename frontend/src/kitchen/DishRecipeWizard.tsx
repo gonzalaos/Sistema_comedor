@@ -209,14 +209,10 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
       </nav>
 
       {bannerError && (
-        <AlertBanner variant="error" title="Revisá la información">
-          {bannerError}
-        </AlertBanner>
+        <AlertBanner variant="error" message={bannerError} />
       )}
       {bannerSuccess && (
-        <AlertBanner variant="success" title="Guardado">
-          {bannerSuccess}
-        </AlertBanner>
+        <AlertBanner variant="success" message={bannerSuccess} />
       )}
 
       {step === 1 && (

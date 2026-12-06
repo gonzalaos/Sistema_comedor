@@ -173,6 +173,7 @@ export const KitchenRecipesSection: React.FC = () => {
             <SearchInput
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              onClear={() => setSearchQuery('')}
               placeholder="Buscar receta por nombre..."
               aria-label="Buscar receta por nombre"
             />
@@ -208,15 +209,14 @@ export const KitchenRecipesSection: React.FC = () => {
       </SurfaceCard>
 
       {actionError && (
-        <AlertBanner variant="error" title="No pudimos completar la acción">
-          {actionError}
-        </AlertBanner>
+        <AlertBanner variant="error" message={actionError} />
       )}
 
       {isError && (
-        <AlertBanner variant="error" title="Error al cargar las recetas">
-          {extractErrorMessage(error, 'No pudimos obtener las recetas del establecimiento.')}
-        </AlertBanner>
+        <AlertBanner
+          variant="error"
+          message={extractErrorMessage(error, 'No pudimos obtener las recetas del establecimiento.')}
+        />
       )}
 
       {isLoading ? (
@@ -263,7 +263,7 @@ export const KitchenRecipesSection: React.FC = () => {
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="text-sm font-bold text-[#0F172A] truncate">{dish.name}</h3>
-                      <StatusBadge variant={isDraft ? 'warning' : 'info'}>
+                      <StatusBadge variant={isDraft ? 'warning' : 'neutral'}>
                         {isDraft ? 'Borrador' : 'Pendiente de revisión'}
                       </StatusBadge>
                     </div>
