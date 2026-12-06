@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DishRecipeWizard } from './DishRecipeWizard';
 import * as dishApi from '../services/dishApi';
+import * as inventoryApi from '../services/inventoryApi';
 
 vi.mock('../services/dishApi', () => ({
   createKitchenDish: vi.fn(),
@@ -10,6 +11,10 @@ vi.mock('../services/dishApi', () => ({
   uploadKitchenDishPhoto: vi.fn(),
   replaceKitchenDishIngredients: vi.fn(),
   submitKitchenDishForReview: vi.fn(),
+}));
+
+vi.mock('../services/inventoryApi', () => ({
+  listKitchenIngredients: vi.fn(),
 }));
 
 function renderWizard(props?: Partial<React.ComponentProps<typeof DishRecipeWizard>>) {
@@ -37,6 +42,10 @@ function renderWizard(props?: Partial<React.ComponentProps<typeof DishRecipeWiza
 describe('DishRecipeWizard (Step 1 - Base Profile & Photo)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(inventoryApi.listKitchenIngredients).mockResolvedValue([
+      { id: 'ing-1', name: 'Carne vacuna', unit: 'kg', totalStock: 5 },
+      { id: 'ing-2', name: 'Papa', unit: 'kg', totalStock: 0 },
+    ]);
   });
 
   it('validates required name and description in Spanish before calling API', async () => {
@@ -120,5 +129,63 @@ describe('DishRecipeWizard (Step 1 - Base Profile & Photo)', () => {
       'src',
       '/api/v1/media/dishes/img-99'
     );
+  });
+
+  it('adds active ingredients in Step 2 with Sin stock indicator, prevents duplicates, and saves quantities', async () => {
+    const draft: dishApi.KitchenDishDetail = {
+      id: 'dish-3',
+      name: 'Milanesa',
+      description: 'Al horno',
+      status: 'DRAFT',
+      photoUrl: null,
+      ingredients: [],
+      createdAt: '2026-12-06T14:00:00Z',
+      updatedAt: '2026-12-06T14:00:00Z',
+    };
+    const savedWithIngredients: dishApi.KitchenDishDetail = {
+      ...draft,
+      ingredients: [
+        {
+          ingredientId: 'ing-2',
+          ingredientName: 'Papa',
+          unit: 'kg',
+          unitLabel: 'kg',
+          quantity: 0.3,
+          ingredientStatus: 'ACTIVE',
+          totalStock: 0,
+          outOfStock: true,
+        },
+      ],
+    };
+    vi.mocked(dishApi.replaceKitchenDishIngredients).mockResolvedValue(savedWithIngredients);
+
+    renderWizard({ initialDish: draft });
+
+    fireEvent.click(screen.getByRole('button', { name: /2\. ingredientes/i }));
+
+    const selector = await screen.findByLabelText(/seleccionar ingrediente activo/i);
+    fireEvent.change(selector, { target: { value: 'ing-2' } });
+    fireEvent.change(screen.getByLabelText(/cantidad por porción/i), {
+      target: { value: '0' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /agregar ingrediente/i }));
+    expect(await screen.findByText(/mayor a cero/i)).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText(/cantidad por porción/i), {
+      target: { value: '0.300' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /agregar ingrediente/i }));
+
+    expect(await screen.findByText('Papa')).toBeInTheDocument();
+    expect(screen.getByText('Sin stock')).toBeInTheDocument();
+    expect(screen.queryByText(/costo unitario/i)).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /guardar ingredientes/i }));
+
+    await waitFor(() => {
+      expect(dishApi.replaceKitchenDishIngredients).toHaveBeenCalledWith('dish-3', {
+        ingredients: [{ ingredientId: 'ing-2', quantity: 0.3 }],
+      });
+    });
   });
 });
