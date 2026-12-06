@@ -578,7 +578,10 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
                       <td className="px-4 py-2.5 font-mono text-xs text-[#475569]">{row.unitLabel}</td>
                       <td className="px-4 py-2.5">
                         {row.discontinued ? (
-                          <StatusBadge variant="error">
+                          <StatusBadge
+                            variant="warning"
+                            className="!bg-[#FEF2F2] !text-[#991B1B] !border-[#FECACA]"
+                          >
                             <WarningCircle size={13} aria-hidden="true" />
                             <span>Discontinuado</span>
                           </StatusBadge>
