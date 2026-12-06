@@ -23,6 +23,7 @@ import {
   createKitchenDish,
   KitchenDishDetail,
   replaceKitchenDishIngredients,
+  submitKitchenDishForReview,
   updateKitchenDish,
   uploadKitchenDishPhoto,
 } from '../services/dishApi';
@@ -88,6 +89,33 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
   const [newQuantity, setNewQuantity] = useState('');
   const [ingredientError, setIngredientError] = useState<string | null>(null);
   const [isSavingIngredients, setIsSavingIngredients] = useState(false);
+  const [submitFieldErrors, setSubmitFieldErrors] = useState<Record<string, string>>({});
+  const [isSubmittingReview, setIsSubmittingReview] = useState(false);
+
+  const handleSubmitForReview = async () => {
+    if (!dish) {
+      return;
+    }
+    setBannerError(null);
+    setBannerSuccess(null);
+    setSubmitFieldErrors({});
+    setIsSubmittingReview(true);
+    try {
+      const submitted = await submitKitchenDishForReview(dish.id);
+      setDish(submitted);
+      onDishUpdated(submitted);
+      setBannerSuccess('Ficha enviada a revisión del administrador.');
+    } catch (err) {
+      if (err instanceof ApiError && err.fieldErrors) {
+        setSubmitFieldErrors(err.fieldErrors);
+      }
+      setBannerError(
+        extractErrorMessage(err, 'Completa los requisitos pendientes antes de enviar el plato a revisión.')
+      );
+    } finally {
+      setIsSubmittingReview(false);
+    }
+  };
 
   const { data: rawActiveIngredients } = useQuery<KitchenIngredient[]>({
     queryKey: ['kitchen', 'ingredients'],
@@ -636,11 +664,86 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
         </SurfaceCard>
       )}
 
-      {step === 3 && (
-        <SurfaceCard className="!rounded-lg p-5">
-          <p className="text-sm text-[#475569]">
-            Paso 3 (Revisión y envío) se completará en la fase de envío.
-          </p>
+      {step === 3 && dish && (
+        <SurfaceCard className="!rounded-lg p-5 space-y-5">
+          <div className="space-y-2">
+            <h3 className="text-base font-bold text-[#0F172A]">Revisión previa al envío</h3>
+            <p className="text-sm text-[#475569]">
+              Verificá que todos los requisitos estén completos. Una vez enviada, la ficha quedará en modo solo lectura mientras el administrador la revisa y costea.
+            </p>
+          </div>
+
+          <ul className="space-y-2 text-sm">
+            <li className="flex items-center justify-between gap-3 rounded-md border border-[#E2E8F0] px-3.5 py-2.5">
+              <span className="font-medium text-[#0F172A]">
+                Nombre y descripción: {dish.name}
+              </span>
+              <StatusBadge variant="success">Completo</StatusBadge>
+            </li>
+            <li className="flex items-center justify-between gap-3 rounded-md border border-[#E2E8F0] px-3.5 py-2.5">
+              <span className="font-medium text-[#0F172A]">Foto del plato</span>
+              {dish.photoUrl ? (
+                <StatusBadge variant="success">Cargada</StatusBadge>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setStep(1)}
+                  className="text-xs font-semibold text-[#2563EB] hover:underline cursor-pointer"
+                >
+                  Falta foto — Ir al Paso 1
+                </button>
+              )}
+            </li>
+            <li className="flex items-center justify-between gap-3 rounded-md border border-[#E2E8F0] px-3.5 py-2.5">
+              <span className="font-medium text-[#0F172A]">
+                Ingredientes asignados ({dish.ingredients.length})
+              </span>
+              {dish.ingredients.length === 0 ? (
+                <button
+                  type="button"
+                  onClick={() => setStep(2)}
+                  className="text-xs font-semibold text-[#2563EB] hover:underline cursor-pointer"
+                >
+                  Sin ingredientes — Ir al Paso 2
+                </button>
+              ) : dish.ingredients.some((i) => i.ingredientStatus === 'DISCONTINUED') ? (
+                <button
+                  type="button"
+                  onClick={() => setStep(2)}
+                  className="text-xs font-semibold text-[#DC2626] hover:underline cursor-pointer"
+                >
+                  Hay ingredientes discontinuados — Corregir en Paso 2
+                </button>
+              ) : (
+                <StatusBadge variant="success">Listo</StatusBadge>
+              )}
+            </li>
+          </ul>
+
+          {Object.keys(submitFieldErrors).length > 0 && (
+            <div className="rounded-md border border-[#FECACA] bg-[#FEF2F2] p-3.5 space-y-1">
+              {Object.entries(submitFieldErrors).map(([key, msg]) => (
+                <p key={key} className="text-xs font-medium text-[#991B1B]">
+                  {msg}
+                </p>
+              ))}
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E2E8F0]">
+            <SecondaryButton type="button" onClick={() => setStep(2)} className="!w-auto px-4">
+              <span>Volver a ingredientes</span>
+            </SecondaryButton>
+            <PrimaryButton
+              type="button"
+              onClick={handleSubmitForReview}
+              disabled={isSubmittingReview || dish.status !== 'DRAFT'}
+              className="!w-auto px-5"
+            >
+              <PaperPlaneTilt size={16} aria-hidden="true" />
+              <span>{isSubmittingReview ? 'Enviando...' : 'Enviar a revisión'}</span>
+            </PrimaryButton>
+          </div>
         </SurfaceCard>
       )}
     </div>
