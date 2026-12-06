@@ -90,6 +90,14 @@ public class KitchenDishController {
         return ResponseEntity.ok(kitchenDishService.replaceDishIngredients(user.establishmentId(), dishId, request));
     }
 
+    @PostMapping("/{dishId}/submit")
+    public ResponseEntity<KitchenDishDetailDto> submitDishForReview(
+            @AuthenticationPrincipal AuthenticatedUser user,
+            @PathVariable UUID dishId
+    ) {
+        return ResponseEntity.ok(kitchenDishService.submitDishForReview(user.establishmentId(), dishId));
+    }
+
     @DeleteMapping("/{dishId}")
     public ResponseEntity<Void> deleteDish(
             @AuthenticationPrincipal AuthenticatedUser user,
