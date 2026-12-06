@@ -185,6 +185,12 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
     setRecipeRows((prev) =>
       prev.map((row) => (row.ingredientId === ingredientId ? { ...row, quantity: value } : row))
     );
+    if (ingredientError) {
+      setIngredientError(null);
+    }
+    if (bannerError) {
+      setBannerError(null);
+    }
   };
 
   const handleRemoveRow = (ingredientId: string) => {
@@ -560,7 +566,15 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
               <select
                 id="recipe-ingredient-select"
                 value={selectedIngredientId}
-                onChange={(e) => setSelectedIngredientId(e.target.value)}
+                onChange={(e) => {
+                  setSelectedIngredientId(e.target.value);
+                  if (ingredientError) {
+                    setIngredientError(null);
+                  }
+                  if (bannerError) {
+                    setBannerError(null);
+                  }
+                }}
                 className="w-full rounded-md border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2.5 text-sm text-[#0F172A] focus:bg-white focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB] transition-colors"
               >
                 <option value="">Elegí un ingrediente...</option>
@@ -584,7 +598,15 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
                 type="text"
                 inputMode="decimal"
                 value={newQuantity}
-                onChange={(e) => setNewQuantity(e.target.value)}
+                onChange={(e) => {
+                  setNewQuantity(e.target.value);
+                  if (ingredientError) {
+                    setIngredientError(null);
+                  }
+                  if (bannerError) {
+                    setBannerError(null);
+                  }
+                }}
                 placeholder="Ej. 0.250"
                 className="w-full rounded-md border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2.5 font-mono tabular-nums text-sm text-[#0F172A] placeholder-[#64748B] focus:bg-white focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB] transition-colors"
               />

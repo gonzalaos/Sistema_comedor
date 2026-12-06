@@ -212,7 +212,12 @@ export const RegisterPage: React.FC = () => {
                 autoComplete="new-password"
                 required
                 value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
+                onChange={(e) => {
+                  setConfirmPassword(e.target.value);
+                  if (fieldErrors.confirmPassword) {
+                    setFieldErrors((prev) => ({ ...prev, confirmPassword: '' }));
+                  }
+                }}
                 error={fieldErrors.confirmPassword}
                 showLabel="Mostrar confirmación"
                 hideLabel="Ocultar confirmación"
