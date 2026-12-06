@@ -332,4 +332,66 @@ class KitchenDishServiceTest {
         assertEquals(HttpStatus.CONFLICT, lockedEx.getStatus());
         assertEquals("DISH_NOT_EDITABLE", lockedEx.getCode());
     }
+
+    @Test
+    void submitDishForReviewTransitionsValidDraftToPendingReview() {
+        UUID dishId = UUID.randomUUID();
+        UUID photoId = UUID.randomUUID();
+        UUID ingId = UUID.randomUUID();
+        Dish draft = new Dish(dishId, establishmentId, "Milanesa", "Al horno");
+        draft.setPhotoImageId(photoId);
+
+        Ingredient activeIng = new Ingredient(ingId, establishmentId, "Carne", IngredientUnit.KILOGRAM, IngredientStatus.ACTIVE);
+        DishIngredient line = new DishIngredient(UUID.randomUUID(), dishId, ingId, new BigDecimal("0.250"));
+
+        when(dishRepository.findByIdAndEstablishmentId(dishId, establishmentId)).thenReturn(Optional.of(draft));
+        when(dishIngredientRepository.findByDishId(dishId)).thenReturn(List.of(line));
+        when(ingredientRepository.findAllById(any())).thenReturn(List.of(activeIng));
+        when(dishRepository.save(any(Dish.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(ingredientBatchRepository.findByIngredientIdInOrderByCreatedAtAscIdAsc(any())).thenReturn(List.of());
+
+        KitchenDishDetailDto submitted = kitchenDishService.submitDishForReview(establishmentId, dishId);
+
+        assertEquals(DishStatus.PENDING_REVIEW, submitted.status());
+    }
+
+    @Test
+    void submitDishForReviewAggregatesMissingPhotoIngredientsAndDiscontinuedErrors() {
+        UUID dishId = UUID.randomUUID();
+        Dish incomplete = new Dish(dishId, establishmentId, "Sopa", "Sin foto ni ingredientes");
+        when(dishRepository.findByIdAndEstablishmentId(dishId, establishmentId)).thenReturn(Optional.of(incomplete));
+        when(dishIngredientRepository.findByDishId(dishId)).thenReturn(List.of());
+
+        ApiException ex = assertThrows(
+                ApiException.class,
+                () -> kitchenDishService.submitDishForReview(establishmentId, dishId)
+        );
+
+        assertEquals(HttpStatus.UNPROCESSABLE_ENTITY, ex.getStatus());
+        assertEquals("DISH_INCOMPLETE_FOR_REVIEW", ex.getCode());
+        assertNotNull(ex.getFieldErrors().get("photo"));
+        assertNotNull(ex.getFieldErrors().get("ingredients"));
+
+        UUID ingId = UUID.randomUUID();
+        incomplete.setPhotoImageId(UUID.randomUUID());
+        Ingredient discontinued = new Ingredient(ingId, establishmentId, "Tomate", IngredientUnit.KILOGRAM, IngredientStatus.DISCONTINUED);
+        DishIngredient line = new DishIngredient(UUID.randomUUID(), dishId, ingId, new BigDecimal("0.100"));
+        when(dishIngredientRepository.findByDishId(dishId)).thenReturn(List.of(line));
+        when(ingredientRepository.findAllById(any())).thenReturn(List.of(discontinued));
+
+        ApiException discEx = assertThrows(
+                ApiException.class,
+                () -> kitchenDishService.submitDishForReview(establishmentId, dishId)
+        );
+        assertEquals(HttpStatus.UNPROCESSABLE_ENTITY, discEx.getStatus());
+        assertTrue(discEx.getFieldErrors().get("discontinuedIngredients").contains("Tomate"));
+
+        incomplete.submitForReview();
+        ApiException repeatEx = assertThrows(
+                ApiException.class,
+                () -> kitchenDishService.submitDishForReview(establishmentId, dishId)
+        );
+        assertEquals(HttpStatus.CONFLICT, repeatEx.getStatus());
+        assertEquals("DISH_NOT_EDITABLE", repeatEx.getCode());
+    }
 }
