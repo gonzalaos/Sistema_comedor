@@ -10,6 +10,8 @@ import com.comedor.menu.dto.CreateDishRequest;
 import com.comedor.menu.dto.KitchenDishDetailDto;
 import com.comedor.menu.dto.KitchenDishIngredientDto;
 import com.comedor.menu.dto.KitchenDishSummaryDto;
+import com.comedor.menu.dto.RecipeIngredientInput;
+import com.comedor.menu.dto.ReplaceDishIngredientsRequest;
 import com.comedor.menu.dto.UpdateDishRequest;
 import com.comedor.menu.model.Dish;
 import com.comedor.menu.model.DishIngredient;
@@ -23,6 +25,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -210,6 +213,72 @@ public class KitchenDishService {
         if (photoId != null) {
             imageStorageService.delete(photoId);
         }
+    }
+
+    @Transactional
+    public KitchenDishDetailDto replaceDishIngredients(
+            UUID establishmentId,
+            UUID dishId,
+            ReplaceDishIngredientsRequest request
+    ) {
+        Dish dish = requireEstablishmentDish(establishmentId, dishId);
+        requireEditableDraft(dish, "Este plato ya fue enviado a revisión y es de solo lectura.");
+
+        List<RecipeIngredientInput> inputs = request.ingredients() != null ? request.ingredients() : List.of();
+        Set<UUID> seenIngredientIds = new HashSet<>();
+        List<DishIngredient> newLines = new ArrayList<>();
+
+        for (RecipeIngredientInput input : inputs) {
+            if (input.ingredientId() == null) {
+                throw ApiException.badRequest("VALIDATION_ERROR", "El ingrediente es obligatorio.");
+            }
+            if (!seenIngredientIds.add(input.ingredientId())) {
+                throw ApiException.badRequest(
+                        "DUPLICATE_RECIPE_INGREDIENT",
+                        "No puedes agregar el mismo ingrediente más de una vez en la receta."
+                );
+            }
+            if (input.quantity() == null || input.quantity().compareTo(BigDecimal.ZERO) <= 0) {
+                throw ApiException.badRequest(
+                        "VALIDATION_ERROR",
+                        "La cantidad por porción debe ser mayor a cero."
+                );
+            }
+            if (input.quantity().stripTrailingZeros().scale() > 3) {
+                throw ApiException.badRequest(
+                        "VALIDATION_ERROR",
+                        "La cantidad admite hasta 3 decimales."
+                );
+            }
+        }
+
+        for (RecipeIngredientInput input : inputs) {
+            Ingredient ingredient = ingredientRepository
+                    .findByIdAndEstablishmentId(input.ingredientId(), establishmentId)
+                    .orElseThrow(() -> ApiException.notFound(
+                            "INGREDIENT_NOT_FOUND",
+                            "No encontramos el ingrediente seleccionado en tu establecimiento."
+                    ));
+
+            if (ingredient.getStatus() != IngredientStatus.ACTIVE) {
+                throw ApiException.badRequest(
+                        "INGREDIENT_DISCONTINUED",
+                        "No puedes asignar ingredientes discontinuados a la receta."
+                );
+            }
+
+            newLines.add(new DishIngredient(UUID.randomUUID(), dishId, ingredient.getId(), input.quantity()));
+        }
+
+        dishIngredientRepository.deleteByDishId(dishId);
+        dishIngredientRepository.flush();
+        if (!newLines.isEmpty()) {
+            dishIngredientRepository.saveAll(newLines);
+        }
+
+        dish.touchUpdatedAt();
+        Dish saved = dishRepository.save(dish);
+        return toDetailDto(saved);
     }
 
     protected Dish requireEstablishmentDish(UUID establishmentId, UUID dishId) {
