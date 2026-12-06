@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import {
   ArrowLeft,
   CheckCircle,
@@ -6,7 +7,10 @@ import {
   ImageSquare,
   ListChecks,
   PaperPlaneTilt,
+  Plus,
+  Trash,
   UploadSimple,
+  WarningCircle,
 } from '@phosphor-icons/react';
 import { ApiError, resolveMediaUrl } from '../api/apiClient';
 import { AlertBanner } from '../components/ui/AlertBanner';
@@ -18,9 +22,11 @@ import { SurfaceCard } from '../components/ui/SurfaceCard';
 import {
   createKitchenDish,
   KitchenDishDetail,
+  replaceKitchenDishIngredients,
   updateKitchenDish,
   uploadKitchenDishPhoto,
 } from '../services/dishApi';
+import { KitchenIngredient, listKitchenIngredients } from '../services/inventoryApi';
 
 export type WizardStep = 1 | 2 | 3;
 
@@ -58,6 +64,156 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
   const [bannerSuccess, setBannerSuccess] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
+
+  interface DraftIngredientRow {
+    ingredientId: string;
+    ingredientName: string;
+    unitLabel: string;
+    quantity: string;
+    outOfStock: boolean;
+    discontinued: boolean;
+  }
+
+  const [recipeRows, setRecipeRows] = useState<DraftIngredientRow[]>(() =>
+    (initialDish?.ingredients ?? []).map((item) => ({
+      ingredientId: item.ingredientId,
+      ingredientName: item.ingredientName,
+      unitLabel: item.unitLabel,
+      quantity: String(item.quantity),
+      outOfStock: item.outOfStock,
+      discontinued: item.ingredientStatus === 'DISCONTINUED',
+    }))
+  );
+  const [selectedIngredientId, setSelectedIngredientId] = useState('');
+  const [newQuantity, setNewQuantity] = useState('');
+  const [ingredientError, setIngredientError] = useState<string | null>(null);
+  const [isSavingIngredients, setIsSavingIngredients] = useState(false);
+
+  const { data: rawActiveIngredients } = useQuery<KitchenIngredient[]>({
+    queryKey: ['kitchen', 'ingredients'],
+    queryFn: () => listKitchenIngredients(),
+    staleTime: 0,
+    enabled: step === 2,
+  });
+
+  const activeIngredients = Array.isArray(rawActiveIngredients) ? rawActiveIngredients : [];
+  const availableOptions = useMemo(() => {
+    const usedIds = new Set(recipeRows.map((row) => row.ingredientId));
+    return activeIngredients.filter((item) => !usedIds.has(item.id));
+  }, [activeIngredients, recipeRows]);
+
+  const selectedIngredient = useMemo(
+    () => activeIngredients.find((item) => item.id === selectedIngredientId) ?? null,
+    [activeIngredients, selectedIngredientId]
+  );
+
+  const parsePositiveQuantity = (raw: string): number | null => {
+    const normalized = raw.trim().replace(',', '.');
+    if (!/^\d+(\.\d{1,3})?$/.test(normalized)) {
+      return null;
+    }
+    const parsed = Number(normalized);
+    if (!Number.isFinite(parsed) || parsed <= 0) {
+      return null;
+    }
+    return parsed;
+  };
+
+  const handleAddIngredient = () => {
+    setIngredientError(null);
+    setBannerError(null);
+    setBannerSuccess(null);
+
+    if (!selectedIngredient) {
+      setIngredientError('Seleccioná un ingrediente activo del inventario.');
+      return;
+    }
+    if (recipeRows.some((row) => row.ingredientId === selectedIngredient.id)) {
+      setIngredientError('Ese ingrediente ya está agregado en la receta. Editá su cantidad en la tabla.');
+      return;
+    }
+    const parsed = parsePositiveQuantity(newQuantity);
+    if (parsed === null) {
+      setIngredientError('La cantidad por porción debe ser mayor a cero y admitir hasta 3 decimales.');
+      return;
+    }
+
+    setRecipeRows((prev) => [
+      ...prev,
+      {
+        ingredientId: selectedIngredient.id,
+        ingredientName: selectedIngredient.name,
+        unitLabel: selectedIngredient.unit,
+        quantity: String(parsed),
+        outOfStock: selectedIngredient.totalStock <= 0,
+        discontinued: false,
+      },
+    ]);
+    setSelectedIngredientId('');
+    setNewQuantity('');
+  };
+
+  const handleRowQuantityChange = (ingredientId: string, value: string) => {
+    setRecipeRows((prev) =>
+      prev.map((row) => (row.ingredientId === ingredientId ? { ...row, quantity: value } : row))
+    );
+  };
+
+  const handleRemoveRow = (ingredientId: string) => {
+    setRecipeRows((prev) => prev.filter((row) => row.ingredientId !== ingredientId));
+  };
+
+  const saveStep2 = async (advanceToStep3: boolean) => {
+    if (!dish) {
+      return;
+    }
+    setIngredientError(null);
+    setBannerError(null);
+    setBannerSuccess(null);
+
+    const payloadItems: { ingredientId: string; quantity: number }[] = [];
+    for (const row of recipeRows) {
+      if (row.discontinued) {
+        setIngredientError(
+          `Quitá el ingrediente discontinuado "${row.ingredientName}" antes de guardar la receta.`
+        );
+        return;
+      }
+      const parsed = parsePositiveQuantity(row.quantity);
+      if (parsed === null) {
+        setIngredientError(
+          `La cantidad de "${row.ingredientName}" debe ser mayor a cero y tener hasta 3 decimales.`
+        );
+        return;
+      }
+      payloadItems.push({ ingredientId: row.ingredientId, quantity: parsed });
+    }
+
+    setIsSavingIngredients(true);
+    try {
+      const updated = await replaceKitchenDishIngredients(dish.id, { ingredients: payloadItems });
+      setDish(updated);
+      setRecipeRows(
+        updated.ingredients.map((item) => ({
+          ingredientId: item.ingredientId,
+          ingredientName: item.ingredientName,
+          unitLabel: item.unitLabel,
+          quantity: String(item.quantity),
+          outOfStock: item.outOfStock,
+          discontinued: item.ingredientStatus === 'DISCONTINUED',
+        }))
+      );
+      onDishUpdated(updated);
+      setBannerSuccess('Ingredientes de la receta guardados correctamente.');
+      if (advanceToStep3) {
+        setStep(3);
+      }
+    } catch (err) {
+      setBannerError(extractErrorMessage(err, 'No pudimos guardar los ingredientes de la receta.'));
+    } finally {
+      setIsSavingIngredients(false);
+    }
+  };
 
   const photoPreviewUrl = resolveMediaUrl(dish?.photoUrl);
 
@@ -327,10 +483,153 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
       )}
 
       {step === 2 && (
-        <SurfaceCard className="!rounded-lg p-5">
-          <p className="text-sm text-[#475569]">
-            Paso 2 (Ingredientes) se completará en la siguiente fase.
-          </p>
+        <SurfaceCard className="!rounded-lg p-5 space-y-5">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+            <div className="md:col-span-6">
+              <label
+                htmlFor="recipe-ingredient-select"
+                className="block text-sm font-medium text-[#0F172A] mb-1.5"
+              >
+                Seleccionar ingrediente activo
+              </label>
+              <select
+                id="recipe-ingredient-select"
+                value={selectedIngredientId}
+                onChange={(e) => setSelectedIngredientId(e.target.value)}
+                className="w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20"
+              >
+                <option value="">Elegí un ingrediente...</option>
+                {availableOptions.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.name} ({item.unit}){item.totalStock <= 0 ? ' — Sin stock' : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="md:col-span-3">
+              <label
+                htmlFor="recipe-ingredient-qty"
+                className="block text-sm font-medium text-[#0F172A] mb-1.5"
+              >
+                Cantidad por porción{selectedIngredient ? ` (${selectedIngredient.unit})` : ''}
+              </label>
+              <input
+                id="recipe-ingredient-qty"
+                type="text"
+                inputMode="decimal"
+                value={newQuantity}
+                onChange={(e) => setNewQuantity(e.target.value)}
+                placeholder="Ej. 0.250"
+                className="w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 font-mono tabular-nums text-sm text-[#0F172A] focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20"
+              />
+            </div>
+
+            <div className="md:col-span-3">
+              <SecondaryButton
+                type="button"
+                onClick={handleAddIngredient}
+                className="w-full py-2 text-sm"
+              >
+                <Plus size={16} aria-hidden="true" />
+                <span>Agregar ingrediente</span>
+              </SecondaryButton>
+            </div>
+          </div>
+
+          {ingredientError && <AlertBanner variant="error" message={ingredientError} />}
+
+          {recipeRows.length === 0 ? (
+            <div className="rounded-lg border border-dashed border-[#CBD5E1] bg-[#F8FAFC] p-6 text-center">
+              <p className="text-sm font-medium text-[#475569]">
+                Todavía no asignaste ingredientes a esta receta.
+              </p>
+              <p className="mt-1 text-xs text-[#64748B]">
+                Agregá al menos un ingrediente activo con su cantidad exacta en la unidad base del inventario.
+              </p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto rounded-lg border border-[#E2E8F0]">
+              <table className="min-w-full divide-y divide-[#E2E8F0] text-sm">
+                <thead className="bg-[#F8FAFC] text-left text-xs font-semibold uppercase tracking-wide text-[#475569]">
+                  <tr>
+                    <th className="px-4 py-2.5">Ingrediente</th>
+                    <th className="px-4 py-2.5">Cantidad por porción</th>
+                    <th className="px-4 py-2.5">Unidad</th>
+                    <th className="px-4 py-2.5">Disponibilidad</th>
+                    <th className="px-4 py-2.5 text-right">Acción</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E2E8F0] bg-white">
+                  {recipeRows.map((row) => (
+                    <tr key={row.ingredientId} className={row.discontinued ? 'bg-[#FEF2F2]/60' : ''}>
+                      <td className="px-4 py-2.5 font-medium text-[#0F172A]">{row.ingredientName}</td>
+                      <td className="px-4 py-2.5">
+                        <input
+                          type="text"
+                          inputMode="decimal"
+                          aria-label={`Cantidad de ${row.ingredientName}`}
+                          value={row.quantity}
+                          disabled={row.discontinued}
+                          onChange={(e) => handleRowQuantityChange(row.ingredientId, e.target.value)}
+                          className="w-28 rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1 font-mono tabular-nums text-sm text-[#0F172A] focus:border-[#2563EB] focus:outline-none disabled:bg-[#F1F5F9]"
+                        />
+                      </td>
+                      <td className="px-4 py-2.5 font-mono text-xs text-[#475569]">{row.unitLabel}</td>
+                      <td className="px-4 py-2.5">
+                        {row.discontinued ? (
+                          <StatusBadge variant="error">
+                            <WarningCircle size={13} aria-hidden="true" />
+                            <span>Discontinuado</span>
+                          </StatusBadge>
+                        ) : row.outOfStock ? (
+                          <StatusBadge variant="warning">Sin stock</StatusBadge>
+                        ) : (
+                          <StatusBadge variant="success">Disponible</StatusBadge>
+                        )}
+                      </td>
+                      <td className="px-4 py-2.5 text-right">
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveRow(row.ingredientId)}
+                          aria-label={`Quitar ${row.ingredientName}`}
+                          className="inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold text-[#DC2626] hover:bg-[#FEF2F2] cursor-pointer"
+                        >
+                          <Trash size={14} aria-hidden="true" />
+                          <span>Quitar</span>
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E2E8F0]">
+            <SecondaryButton type="button" onClick={() => setStep(1)} className="!w-auto px-4">
+              <span>Volver a ficha base</span>
+            </SecondaryButton>
+            <div className="flex flex-wrap items-center gap-3">
+              <SecondaryButton
+                type="button"
+                onClick={() => saveStep2(false)}
+                disabled={isSavingIngredients}
+                className="!w-auto px-4"
+              >
+                <CheckCircle size={16} aria-hidden="true" />
+                <span>{isSavingIngredients ? 'Guardando...' : 'Guardar ingredientes'}</span>
+              </SecondaryButton>
+              <PrimaryButton
+                type="button"
+                onClick={() => saveStep2(true)}
+                disabled={isSavingIngredients}
+                className="!w-auto px-5"
+              >
+                <span>Continuar a revisión</span>
+              </PrimaryButton>
+            </div>
+          </div>
         </SurfaceCard>
       )}
 

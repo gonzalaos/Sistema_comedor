@@ -164,6 +164,7 @@ describe('DishRecipeWizard (Step 1 - Base Profile & Photo)', () => {
     fireEvent.click(screen.getByRole('button', { name: /2\. ingredientes/i }));
 
     const selector = await screen.findByLabelText(/seleccionar ingrediente activo/i);
+    await screen.findByRole('option', { name: /papa/i });
     fireEvent.change(selector, { target: { value: 'ing-2' } });
     fireEvent.change(screen.getByLabelText(/cantidad por porción/i), {
       target: { value: '0' },
