@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { apiClient, setUnauthorizedHandler, setForbiddenHandler } from './apiClient';
+import { apiClient, resolveMediaUrl, setUnauthorizedHandler, setForbiddenHandler } from './apiClient';
 
 describe('apiClient', () => {
   beforeEach(() => {
@@ -166,5 +166,39 @@ describe('apiClient', () => {
     });
     expect(onForbidden).toHaveBeenCalledTimes(1);
     setForbiddenHandler(null);
+  });
+
+  it('sends FormData directly on PUT without JSON.stringify or manual Content-Type', async () => {
+    localStorage.setItem('auth_token', 'chef-jwt');
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ id: 'dish-1', photoUrl: '/api/v1/media/dishes/img-1' }),
+    });
+    global.fetch = mockFetch;
+
+    const formData = new FormData();
+    formData.append('file', new Blob(['fake-image'], { type: 'image/jpeg' }), 'dish.jpg');
+
+    await apiClient.put('/kitchen/dishes/dish-1/photo', formData);
+
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    const [calledUrl, calledOptions] = mockFetch.mock.calls[0];
+    expect(calledUrl).toBe('/api/v1/kitchen/dishes/dish-1/photo');
+    expect(calledOptions.method).toBe('PUT');
+    expect(calledOptions.body).toBe(formData);
+    expect(calledOptions.headers.has('Content-Type')).toBe(false);
+    expect(calledOptions.headers.get('Authorization')).toBe('Bearer chef-jwt');
+  });
+
+  it('resolves relative media paths cleanly with resolveMediaUrl', () => {
+    expect(resolveMediaUrl(null)).toBeNull();
+    expect(resolveMediaUrl(undefined)).toBeNull();
+    expect(resolveMediaUrl('')).toBeNull();
+    expect(resolveMediaUrl('https://cdn.example.com/photo.jpg')).toBe('https://cdn.example.com/photo.jpg');
+    expect(resolveMediaUrl('/api/v1/media/dishes/123')).toBe('/api/v1/media/dishes/123');
+    expect(resolveMediaUrl('/api/v1/media/dishes/123', 'https://api.comedor.com/')).toBe(
+      'https://api.comedor.com/api/v1/media/dishes/123'
+    );
   });
 });
