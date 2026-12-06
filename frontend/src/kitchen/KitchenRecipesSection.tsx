@@ -1,0 +1,344 @@
+import React, { useMemo, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  ArrowClockwise,
+  CookingPot,
+  ImageSquare,
+  PencilSimple,
+  Plus,
+  Trash,
+  WarningCircle,
+} from '@phosphor-icons/react';
+import { ApiError, resolveMediaUrl } from '../api/apiClient';
+import { AlertBanner } from '../components/ui/AlertBanner';
+import { PrimaryButton } from '../components/ui/PrimaryButton';
+import { SearchInput } from '../components/ui/SearchInput';
+import { SecondaryButton } from '../components/ui/SecondaryButton';
+import { StatusBadge } from '../components/ui/StatusBadge';
+import { SurfaceCard } from '../components/ui/SurfaceCard';
+import {
+  deleteKitchenDish,
+  getKitchenDish,
+  KitchenDishDetail,
+  KitchenDishSummary,
+  listKitchenDishes,
+} from '../services/dishApi';
+import { DishRecipeWizard } from './DishRecipeWizard';
+
+type StatusFilter = 'ALL' | 'DRAFT' | 'PENDING_REVIEW';
+
+function extractErrorMessage(error: unknown, fallback: string): string {
+  if (error instanceof ApiError && error.message) {
+    return error.message;
+  }
+  if (error instanceof Error && error.message) {
+    return error.message;
+  }
+  return fallback;
+}
+
+export const KitchenRecipesSection: React.FC = () => {
+  const queryClient = useQueryClient();
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL');
+  const [activeView, setActiveView] = useState<'list' | 'wizard'>('list');
+  const [selectedDish, setSelectedDish] = useState<KitchenDishDetail | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [isOpeningDish, setIsOpeningDish] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const {
+    data: rawDishes,
+    isLoading,
+    isError,
+    error,
+    refetch,
+    isFetching,
+  } = useQuery<KitchenDishSummary[]>({
+    queryKey: ['kitchen', 'dishes'],
+    queryFn: () => listKitchenDishes(),
+    staleTime: 0,
+  });
+
+  const dishes = Array.isArray(rawDishes) ? rawDishes : [];
+
+  const draftCount = useMemo(
+    () => dishes.filter((item) => item.status === 'DRAFT').length,
+    [dishes]
+  );
+  const pendingCount = useMemo(
+    () => dishes.filter((item) => item.status === 'PENDING_REVIEW').length,
+    [dishes]
+  );
+
+  const filteredDishes = useMemo(() => {
+    const normalized = searchQuery.trim().toLowerCase();
+    return dishes.filter((item) => {
+      if (statusFilter !== 'ALL' && item.status !== statusFilter) {
+        return false;
+      }
+      if (!normalized) {
+        return true;
+      }
+      return item.name.toLowerCase().includes(normalized);
+    });
+  }, [dishes, searchQuery, statusFilter]);
+
+  const handleCreateNew = () => {
+    setActionError(null);
+    setSelectedDish(null);
+    setActiveView('wizard');
+  };
+
+  const handleOpenDraft = async (dishId: string) => {
+    setActionError(null);
+    setIsOpeningDish(true);
+    try {
+      const detail = await getKitchenDish(dishId);
+      setSelectedDish(detail);
+      setActiveView('wizard');
+    } catch (err) {
+      setActionError(extractErrorMessage(err, 'No pudimos cargar el detalle de la receta.'));
+    } finally {
+      setIsOpeningDish(false);
+    }
+  };
+
+  const handleConfirmDelete = async (dishId: string) => {
+    setActionError(null);
+    setIsDeleting(true);
+    try {
+      await deleteKitchenDish(dishId);
+      setConfirmDeleteId(null);
+      await queryClient.invalidateQueries({ queryKey: ['kitchen', 'dishes'] });
+    } catch (err) {
+      setActionError(extractErrorMessage(err, 'No pudimos eliminar el borrador.'));
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const handleDishUpdated = (updated: KitchenDishDetail) => {
+    setSelectedDish(updated);
+    queryClient.invalidateQueries({ queryKey: ['kitchen', 'dishes'] });
+  };
+
+  if (activeView === 'wizard') {
+    return (
+      <DishRecipeWizard
+        initialDish={selectedDish}
+        onBack={() => {
+          setActiveView('list');
+          setSelectedDish(null);
+          queryClient.invalidateQueries({ queryKey: ['kitchen', 'dishes'] });
+        }}
+        onDishUpdated={handleDishUpdated}
+      />
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold tracking-tight text-[#0F172A]">
+            Recetas y fichas de platos
+          </h1>
+          <p className="text-sm text-[#475569]">
+            Creá borradores, asigná ingredientes en su unidad base y envialos a revisión.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <SecondaryButton
+            type="button"
+            onClick={() => refetch()}
+            disabled={isFetching}
+            className="!w-auto px-3 py-2 text-xs"
+          >
+            <ArrowClockwise size={15} className={isFetching ? 'animate-spin' : ''} aria-hidden="true" />
+            <span>Actualizar</span>
+          </SecondaryButton>
+          <PrimaryButton type="button" onClick={handleCreateNew} className="!w-auto px-4 py-2 text-sm">
+            <Plus size={16} weight="bold" aria-hidden="true" />
+            <span>Nueva receta</span>
+          </PrimaryButton>
+        </div>
+      </div>
+
+      <SurfaceCard className="!rounded-lg p-3.5 space-y-3">
+        <div className="flex flex-col md:flex-row md:items-center gap-3">
+          <div className="flex-1">
+            <SearchInput
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Buscar receta por nombre..."
+              aria-label="Buscar receta por nombre"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtrar recetas por estado">
+            {(
+              [
+                { id: 'ALL', label: `Todos (${dishes.length})` },
+                { id: 'DRAFT', label: `Borrador (${draftCount})` },
+                { id: 'PENDING_REVIEW', label: `Pendiente de revisión (${pendingCount})` },
+              ] as const
+            ).map((pill) => {
+              const active = statusFilter === pill.id;
+              return (
+                <button
+                  key={pill.id}
+                  type="button"
+                  onClick={() => setStatusFilter(pill.id)}
+                  aria-pressed={active}
+                  className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#2563EB] text-white'
+                      : 'bg-[#F1F5F9] text-[#334155] hover:bg-[#E2E8F0]'
+                  }`}
+                >
+                  {pill.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </SurfaceCard>
+
+      {actionError && (
+        <AlertBanner variant="error" title="No pudimos completar la acción">
+          {actionError}
+        </AlertBanner>
+      )}
+
+      {isError && (
+        <AlertBanner variant="error" title="Error al cargar las recetas">
+          {extractErrorMessage(error, 'No pudimos obtener las recetas del establecimiento.')}
+        </AlertBanner>
+      )}
+
+      {isLoading ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3" aria-busy="true">
+          {[1, 2, 3, 4].map((skeleton) => (
+            <div
+              key={skeleton}
+              className="h-28 rounded-lg border border-[#E2E8F0] bg-white p-4 animate-pulse"
+            />
+          ))}
+        </div>
+      ) : filteredDishes.length === 0 ? (
+        <SurfaceCard className="!rounded-lg p-8 text-center">
+          <CookingPot size={32} className="mx-auto mb-2 text-[#94A3B8]" aria-hidden="true" />
+          <p className="text-sm font-semibold text-[#0F172A]">
+            {dishes.length === 0
+              ? 'Todavía no hay recetas cargadas en este establecimiento.'
+              : 'No encontramos recetas que coincidan con tu búsqueda o filtro.'}
+          </p>
+          <p className="mt-1 text-xs text-[#64748B]">
+            {dishes.length === 0
+              ? 'Creá la primera ficha base en borrador para empezar a armar el menú.'
+              : 'Probá limpiar el buscador o cambiar el filtro de estado.'}
+          </p>
+        </SurfaceCard>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {filteredDishes.map((dish) => {
+            const thumbUrl = resolveMediaUrl(dish.photoUrl);
+            const isDraft = dish.status === 'DRAFT';
+            const isConfirming = confirmDeleteId === dish.id;
+
+            return (
+              <SurfaceCard key={dish.id} className="!rounded-lg p-4 flex flex-col justify-between gap-3">
+                <div className="flex items-start gap-3.5">
+                  <div className="h-16 w-16 shrink-0 overflow-hidden rounded-md border border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-center">
+                    {thumbUrl ? (
+                      <img src={thumbUrl} alt={dish.name} className="h-full w-full object-cover" />
+                    ) : (
+                      <ImageSquare size={22} className="text-[#94A3B8]" aria-hidden="true" />
+                    )}
+                  </div>
+
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-sm font-bold text-[#0F172A] truncate">{dish.name}</h3>
+                      <StatusBadge variant={isDraft ? 'warning' : 'info'}>
+                        {isDraft ? 'Borrador' : 'Pendiente de revisión'}
+                      </StatusBadge>
+                    </div>
+                    <p className="text-xs text-[#475569] line-clamp-2">{dish.description}</p>
+                    <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-[#64748B]">
+                      <span className="font-mono tabular-nums">
+                        {dish.ingredientCount} {dish.ingredientCount === 1 ? 'ingrediente' : 'ingredientes'}
+                      </span>
+                      {dish.hasDiscontinuedIngredients && (
+                        <span className="inline-flex items-center gap-1 font-medium text-[#DC2626]">
+                          <WarningCircle size={13} aria-hidden="true" />
+                          Ingrediente discontinuado
+                        </span>
+                      )}
+                      {!dish.hasDiscontinuedIngredients && dish.hasOutOfStockIngredients && (
+                        <span className="font-medium text-[#B45309]">Con ingredientes sin stock</span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-[#F1F5F9]">
+                  {isDraft ? (
+                    isConfirming ? (
+                      <>
+                        <SecondaryButton
+                          type="button"
+                          onClick={() => setConfirmDeleteId(null)}
+                          disabled={isDeleting}
+                          className="!w-auto px-3 py-1.5 text-xs"
+                        >
+                          Cancelar
+                        </SecondaryButton>
+                        <button
+                          type="button"
+                          onClick={() => handleConfirmDelete(dish.id)}
+                          disabled={isDeleting}
+                          className="inline-flex items-center gap-1.5 rounded-md bg-[#DC2626] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#B91C1C] cursor-pointer disabled:opacity-60"
+                        >
+                          Confirmar eliminación
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <SecondaryButton
+                          type="button"
+                          onClick={() => setConfirmDeleteId(dish.id)}
+                          aria-label={`Eliminar borrador ${dish.name}`}
+                          className="!w-auto px-3 py-1.5 text-xs text-[#DC2626]"
+                        >
+                          <Trash size={14} aria-hidden="true" />
+                          <span>Eliminar borrador</span>
+                        </SecondaryButton>
+                        <PrimaryButton
+                          type="button"
+                          onClick={() => handleOpenDraft(dish.id)}
+                          disabled={isOpeningDish}
+                          className="!w-auto px-3 py-1.5 text-xs"
+                        >
+                          <PencilSimple size={14} aria-hidden="true" />
+                          <span>Editar borrador</span>
+                        </PrimaryButton>
+                      </>
+                    )
+                  ) : (
+                    <span className="text-xs font-medium text-[#64748B]">
+                      Solo lectura (en revisión)
+                    </span>
+                  )}
+                </div>
+              </SurfaceCard>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+};
