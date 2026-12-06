@@ -8,6 +8,7 @@ import { KitchenWorkspacePage } from './KitchenWorkspacePage';
 import * as apiClientModule from '../api/apiClient';
 import { ApiError } from '../api/apiClient';
 import * as inventoryApi from '../services/inventoryApi';
+import * as dishApi from '../services/dishApi';
 
 const KITCHEN_PROFILE = {
   id: 'chef-1',
@@ -138,5 +139,26 @@ describe('KitchenWorkspacePage', () => {
     await waitFor(() => {
       expect(screen.getByText('Login Personal')).toBeInTheDocument();
     });
+  });
+
+  it('enables the Recetas tab alongside Ingredientes while keeping Pedidos upcoming', async () => {
+    vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue(KITCHEN_PROFILE);
+    vi.spyOn(inventoryApi, 'listKitchenIngredients').mockResolvedValue(ACTIVE_ITEMS);
+    vi.spyOn(dishApi, 'listKitchenDishes').mockResolvedValue([]);
+    const user = userEvent.setup();
+
+    renderKitchen();
+
+    await waitFor(() => {
+      expect(screen.getByText('Tomate')).toBeInTheDocument();
+    });
+
+    const recipesTab = screen.getByRole('button', { name: /Recetas/i });
+    expect(recipesTab).toBeEnabled();
+    expect(screen.getByText(/Sprint 4/i)).toBeInTheDocument();
+
+    await user.click(recipesTab);
+    expect(recipesTab).toHaveAttribute('aria-current', 'page');
+    expect(await screen.findByText(/Recetas y fichas de platos/i)).toBeInTheDocument();
   });
 });
