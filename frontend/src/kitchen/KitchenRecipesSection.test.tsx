@@ -103,4 +103,49 @@ describe('KitchenRecipesSection', () => {
     fireEvent.click(screen.getByRole('button', { name: /nueva receta/i }));
     expect(await screen.findByText(/nueva receta en borrador/i)).toBeInTheDocument();
   });
+
+  it('opens DishReadOnlyDetail when clicking a PENDING_REVIEW dish', async () => {
+    vi.mocked(dishApi.listKitchenDishes).mockResolvedValue([
+      {
+        id: 'dish-2',
+        name: 'Ensalada César',
+        description: 'Con pollo',
+        status: 'PENDING_REVIEW',
+        photoUrl: '/api/v1/media/dishes/img-2',
+        ingredientCount: 1,
+        hasDiscontinuedIngredients: false,
+        hasOutOfStockIngredients: false,
+        updatedAt: '2026-12-06T14:10:00Z',
+      },
+    ]);
+    vi.mocked(dishApi.getKitchenDish).mockResolvedValue({
+      id: 'dish-2',
+      name: 'Ensalada César',
+      description: 'Con pollo',
+      status: 'PENDING_REVIEW',
+      photoUrl: '/api/v1/media/dishes/img-2',
+      ingredients: [
+        {
+          ingredientId: 'ing-1',
+          ingredientName: 'Lechuga',
+          unit: 'kg',
+          unitLabel: 'kg',
+          quantity: 0.2,
+          ingredientStatus: 'ACTIVE',
+          totalStock: 3,
+          outOfStock: false,
+        },
+      ],
+      createdAt: '2026-12-06T14:00:00Z',
+      updatedAt: '2026-12-06T14:10:00Z',
+    });
+
+    renderRecipesSection();
+
+    expect(await screen.findByText('Ensalada César')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /ver ficha/i }));
+
+    expect(await screen.findByText(/solo lectura mientras el administrador revisa la ficha/i)).toBeInTheDocument();
+    expect(screen.getByText('Lechuga')).toBeInTheDocument();
+  });
 });
