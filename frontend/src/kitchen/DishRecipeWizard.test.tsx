@@ -1,0 +1,124 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { DishRecipeWizard } from './DishRecipeWizard';
+import * as dishApi from '../services/dishApi';
+
+vi.mock('../services/dishApi', () => ({
+  createKitchenDish: vi.fn(),
+  updateKitchenDish: vi.fn(),
+  uploadKitchenDishPhoto: vi.fn(),
+  replaceKitchenDishIngredients: vi.fn(),
+  submitKitchenDishForReview: vi.fn(),
+}));
+
+function renderWizard(props?: Partial<React.ComponentProps<typeof DishRecipeWizard>>) {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
+  const onBack = props?.onBack ?? vi.fn();
+  const onDishUpdated = props?.onDishUpdated ?? vi.fn();
+
+  return {
+    onBack,
+    onDishUpdated,
+    ...render(
+      <QueryClientProvider client={queryClient}>
+        <DishRecipeWizard
+          initialDish={props?.initialDish ?? null}
+          onBack={onBack}
+          onDishUpdated={onDishUpdated}
+        />
+      </QueryClientProvider>
+    ),
+  };
+}
+
+describe('DishRecipeWizard (Step 1 - Base Profile & Photo)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('validates required name and description in Spanish before calling API', async () => {
+    renderWizard();
+
+    fireEvent.click(screen.getByRole('button', { name: /guardar borrador/i }));
+
+    expect(await screen.findByText(/el nombre del plato es obligatorio/i)).toBeInTheDocument();
+    expect(screen.getByText(/la descripción del plato es obligatoria/i)).toBeInTheDocument();
+    expect(dishApi.createKitchenDish).not.toHaveBeenCalled();
+  });
+
+  it('creates a draft without a photo and calls onBack when requested', async () => {
+    const created: dishApi.KitchenDishDetail = {
+      id: 'dish-1',
+      name: 'Milanesa con puré',
+      description: 'Milanesa de ternera al horno con puré cremoso.',
+      status: 'DRAFT',
+      photoUrl: null,
+      ingredients: [],
+      createdAt: '2026-12-06T14:00:00Z',
+      updatedAt: '2026-12-06T14:00:00Z',
+    };
+    vi.mocked(dishApi.createKitchenDish).mockResolvedValue(created);
+
+    const { onBack, onDishUpdated } = renderWizard();
+
+    fireEvent.change(screen.getByLabelText(/nombre del plato/i), {
+      target: { value: 'Milanesa con puré' },
+    });
+    fireEvent.change(screen.getByLabelText(/descripción/i), {
+      target: { value: 'Milanesa de ternera al horno con puré cremoso.' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /guardar borrador/i }));
+
+    await waitFor(() => {
+      expect(dishApi.createKitchenDish).toHaveBeenCalledWith({
+        name: 'Milanesa con puré',
+        description: 'Milanesa de ternera al horno con puré cremoso.',
+      });
+    });
+    expect(onDishUpdated).toHaveBeenCalledWith(created);
+
+    fireEvent.click(screen.getByRole('button', { name: /volver a recetas/i }));
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects unsupported photo file formats and uploads valid photos on existing drafts', async () => {
+    const draft: dishApi.KitchenDishDetail = {
+      id: 'dish-2',
+      name: 'Empanadas',
+      description: 'Empanadas de carne al horno.',
+      status: 'DRAFT',
+      photoUrl: null,
+      ingredients: [],
+      createdAt: '2026-12-06T14:00:00Z',
+      updatedAt: '2026-12-06T14:00:00Z',
+    };
+    const withPhoto: dishApi.KitchenDishDetail = {
+      ...draft,
+      photoUrl: '/api/v1/media/dishes/img-99',
+    };
+    vi.mocked(dishApi.uploadKitchenDishPhoto).mockResolvedValue(withPhoto);
+
+    renderWizard({ initialDish: draft });
+
+    const fileInput = screen.getByLabelText(/foto del plato/i) as HTMLInputElement;
+    const badFile = new File(['<svg/>'], 'bad.svg', { type: 'image/svg+xml' });
+    fireEvent.change(fileInput, { target: { files: [badFile] } });
+
+    expect(await screen.findByText(/formato jpg, png o webp/i)).toBeInTheDocument();
+    expect(dishApi.uploadKitchenDishPhoto).not.toHaveBeenCalled();
+
+    const goodFile = new File(['jpeg-bytes'], 'empanadas.jpg', { type: 'image/jpeg' });
+    fireEvent.change(fileInput, { target: { files: [goodFile] } });
+
+    await waitFor(() => {
+      expect(dishApi.uploadKitchenDishPhoto).toHaveBeenCalledWith('dish-2', goodFile);
+    });
+    expect(await screen.findByAltText(/vista previa de empanadas/i)).toHaveAttribute(
+      'src',
+      '/api/v1/media/dishes/img-99'
+    );
+  });
+});
