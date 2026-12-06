@@ -33,6 +33,11 @@ const AdminWorkspacePage = lazy(() =>
     default: m.AdminWorkspacePage,
   }))
 );
+const KitchenWorkspacePage = lazy(() =>
+  import('./kitchen/KitchenWorkspacePage').then((m) => ({
+    default: m.KitchenWorkspacePage,
+  }))
+);
 const DesignSystemPage = lazy(() =>
   import('./design-system/DesignSystemPage').then((m) => ({
     default: m.DesignSystemPage,
@@ -103,7 +108,7 @@ export const App: React.FC = () => {
                 path="/kitchen"
                 element={
                   <RequireStaffRole allowedRole="CHEF">
-                    <StaffLandingShell role="CHEF" contextEndpoint="/kitchen/context" />
+                    <KitchenWorkspacePage />
                   </RequireStaffRole>
                 }
               />
@@ -164,7 +169,7 @@ export const App: React.FC = () => {
                     path="/preview/kitchen"
                     element={
                       <PreviewSessionProvider profile={MOCK_STAFF_PROFILES.CHEF}>
-                        <StaffLandingShell role="CHEF" contextEndpoint="/kitchen/context" />
+                        <KitchenWorkspacePage />
                       </PreviewSessionProvider>
                     }
                   />

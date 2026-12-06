@@ -41,3 +41,6 @@ All frontend work in this repository (`frontend/src/**`) MUST strictly adhere to
    - **Scoped TanStack Query `staleTime`**:
      - Use `staleTime: 0` for shared live/real-time views where external state changes must reflect immediately (e.g., diner `/establishments` open/closed status, live kitchen/counter order queues).
      - Use `staleTime: 30_000` for admin/management queries that mutate and update their own cache via `setQueryData` / `invalidateQueries` (e.g., `/admin` staff roster and operating hours) so tab switching stays instant.
+
+10. **Operational Corner Radius (`/kitchen` & `/counter` only)**:
+    - Operational service views (`/kitchen` and `/counter`) MUST share a sharper technical radius (`!rounded-lg` / `8px` on cards and containers, `!rounded-md` / `6px` on buttons, inputs, tabs, and filter controls) while preserving the rest of the system's standard `DESIGN.md` radii (`12px` / `16px`) on `/admin` and Diner Portal views.

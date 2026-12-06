@@ -9,7 +9,7 @@ import {
 } from '@phosphor-icons/react';
 import { StatusBadge } from '../components/ui/StatusBadge';
 
-export type AdminSectionId = 'staff' | 'hours';
+export type AdminSectionId = 'staff' | 'hours' | 'inventory';
 
 interface AdminSidebarNavProps {
   establishmentName: string;
@@ -21,7 +21,6 @@ interface AdminSidebarNavProps {
 }
 
 const UPCOMING_ITEMS = [
-  { id: 'inventory', label: 'Inventario', sprint: 'Sprint 2', icon: Package },
   { id: 'menu-review', label: 'Revisión de menú', sprint: 'Sprint 2', icon: ForkKnife },
   { id: 'reports', label: 'Reportes', sprint: 'Sprint 5', icon: ChartBar },
 ] as const;
@@ -94,6 +93,23 @@ export const AdminSidebarNav: React.FC<AdminSidebarNavProps> = ({
             <span className="flex items-center gap-2.5 min-w-0">
               <Clock size={18} weight={activeSection === 'hours' ? 'fill' : 'regular'} aria-hidden="true" />
               <span className="truncate">Días y horarios</span>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => onSelectSection('inventory')}
+            aria-current={activeSection === 'inventory' ? 'page' : undefined}
+            className={`min-h-[44px] w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 active:scale-[0.99] motion-reduce:active:scale-100 cursor-pointer ${
+              activeSection === 'inventory'
+                ? 'bg-[#EFF6FF] text-[#1D4ED8]'
+                : 'text-[#334155] hover:bg-[#F8FAFC] hover:text-[#0F172A]'
+            }`}
+          >
+            <span className="flex items-center gap-2.5 min-w-0">
+              <Package size={18} weight={activeSection === 'inventory' ? 'fill' : 'regular'} aria-hidden="true" />
+              <span className="truncate">Inventario</span>
             </span>
           </button>
         </div>

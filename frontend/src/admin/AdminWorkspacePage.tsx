@@ -11,6 +11,7 @@ import { SecondaryButton } from '../components/ui/SecondaryButton';
 import { SurfaceCard } from '../components/ui/SurfaceCard';
 import { TopBar } from '../components/ui/TopBar';
 import { AdminSectionId, AdminSidebarNav } from './AdminSidebarNav';
+import { InventoryManagementSection } from './InventoryManagementSection';
 import { OperatingHoursSection } from './OperatingHoursSection';
 import { StaffManagementSection } from './StaffManagementSection';
 
@@ -136,7 +137,7 @@ export const AdminWorkspacePage: React.FC = () => {
                 </div>
                 <StaffManagementSection />
               </section>
-            ) : (
+            ) : activeSection === 'hours' ? (
               <section aria-labelledby="admin-hours-heading" className="space-y-4">
                 <div>
                   <h1 id="admin-hours-heading" className="text-2xl font-bold tracking-tight text-[#0F172A]">
@@ -147,6 +148,18 @@ export const AdminWorkspacePage: React.FC = () => {
                   </p>
                 </div>
                 <OperatingHoursSection onScheduleUpdated={handleScheduleUpdated} />
+              </section>
+            ) : (
+              <section aria-labelledby="admin-inventory-heading" className="space-y-4">
+                <div>
+                  <h1 id="admin-inventory-heading" className="text-2xl font-bold tracking-tight text-[#0F172A]">
+                    Inventario de ingredientes
+                  </h1>
+                  <p className="mt-1 text-sm text-[#475569]">
+                    Gestiona la materia prima y los lotes FIFO para {data.establishment.name}.
+                  </p>
+                </div>
+                <InventoryManagementSection />
               </section>
             )}
           </div>
