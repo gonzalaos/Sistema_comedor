@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ArrowClockwise,
   CookingPot,
+  Eye,
   ImageSquare,
   PencilSimple,
   Plus,
@@ -24,6 +25,7 @@ import {
   listKitchenDishes,
 } from '../services/dishApi';
 import { DishRecipeWizard } from './DishRecipeWizard';
+import { DishReadOnlyDetail } from './DishReadOnlyDetail';
 
 type StatusFilter = 'ALL' | 'DRAFT' | 'PENDING_REVIEW';
 
@@ -41,7 +43,7 @@ export const KitchenRecipesSection: React.FC = () => {
   const queryClient = useQueryClient();
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL');
-  const [activeView, setActiveView] = useState<'list' | 'wizard'>('list');
+  const [activeView, setActiveView] = useState<'list' | 'wizard' | 'readonly'>('list');
   const [selectedDish, setSelectedDish] = useState<KitchenDishDetail | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -91,13 +93,13 @@ export const KitchenRecipesSection: React.FC = () => {
     setActiveView('wizard');
   };
 
-  const handleOpenDraft = async (dishId: string) => {
+  const handleOpenDish = async (dishId: string) => {
     setActionError(null);
     setIsOpeningDish(true);
     try {
       const detail = await getKitchenDish(dishId);
       setSelectedDish(detail);
-      setActiveView('wizard');
+      setActiveView(detail.status === 'DRAFT' ? 'wizard' : 'readonly');
     } catch (err) {
       setActionError(extractErrorMessage(err, 'No pudimos cargar el detalle de la receta.'));
     } finally {
@@ -122,7 +124,23 @@ export const KitchenRecipesSection: React.FC = () => {
   const handleDishUpdated = (updated: KitchenDishDetail) => {
     setSelectedDish(updated);
     queryClient.invalidateQueries({ queryKey: ['kitchen', 'dishes'] });
+    if (updated.status !== 'DRAFT') {
+      setActiveView('readonly');
+    }
   };
+
+  if (activeView === 'readonly' && selectedDish) {
+    return (
+      <DishReadOnlyDetail
+        dish={selectedDish}
+        onBack={() => {
+          setActiveView('list');
+          setSelectedDish(null);
+          queryClient.invalidateQueries({ queryKey: ['kitchen', 'dishes'] });
+        }}
+      />
+    );
+  }
 
   if (activeView === 'wizard') {
     return (
@@ -319,7 +337,7 @@ export const KitchenRecipesSection: React.FC = () => {
                         </SecondaryButton>
                         <PrimaryButton
                           type="button"
-                          onClick={() => handleOpenDraft(dish.id)}
+                          onClick={() => handleOpenDish(dish.id)}
                           disabled={isOpeningDish}
                           className="!w-auto px-3 py-1.5 text-xs"
                         >
@@ -329,9 +347,15 @@ export const KitchenRecipesSection: React.FC = () => {
                       </>
                     )
                   ) : (
-                    <span className="text-xs font-medium text-[#64748B]">
-                      Solo lectura (en revisión)
-                    </span>
+                    <SecondaryButton
+                      type="button"
+                      onClick={() => handleOpenDish(dish.id)}
+                      disabled={isOpeningDish}
+                      className="!w-auto px-3 py-1.5 text-xs"
+                    >
+                      <Eye size={14} aria-hidden="true" />
+                      <span>Ver ficha</span>
+                    </SecondaryButton>
                   )}
                 </div>
               </SurfaceCard>
