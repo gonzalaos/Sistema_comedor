@@ -195,6 +195,38 @@ export const KitchenWorkspacePage: React.FC = () => {
 
       <main className="flex-1 p-4 sm:p-6 lg:p-8 min-w-0">
         <div className="max-w-5xl mx-auto space-y-6">
+          <nav
+            aria-label="Navegación móvil de cocina"
+            className="flex md:hidden items-center gap-2 rounded-lg border border-[#E2E8F0] bg-white p-1.5"
+          >
+            <button
+              type="button"
+              onClick={() => setActiveTab('ingredients')}
+              aria-current={activeTab === 'ingredients' ? 'page' : undefined}
+              className={`flex-1 inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                activeTab === 'ingredients'
+                  ? 'bg-[#2563EB] text-white'
+                  : 'text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A]'
+              }`}
+            >
+              <Package size={15} weight={activeTab === 'ingredients' ? 'fill' : 'regular'} aria-hidden="true" />
+              <span>Ingredientes</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('recipes')}
+              aria-current={activeTab === 'recipes' ? 'page' : undefined}
+              className={`flex-1 inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                activeTab === 'recipes'
+                  ? 'bg-[#2563EB] text-white'
+                  : 'text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A]'
+              }`}
+            >
+              <CookingPot size={15} weight={activeTab === 'recipes' ? 'fill' : 'regular'} aria-hidden="true" />
+              <span>Recetas</span>
+            </button>
+          </nav>
+
           {activeTab === 'recipes' ? (
             <KitchenRecipesSection />
           ) : (

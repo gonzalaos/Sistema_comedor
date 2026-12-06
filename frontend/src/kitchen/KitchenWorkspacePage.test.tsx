@@ -62,9 +62,10 @@ describe('KitchenWorkspacePage', () => {
     });
 
     expect(screen.getByText('Comedor Central')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Ingredientes/i })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByText(/Recetas/i)).toBeInTheDocument();
-    expect(screen.getByText(/Pedidos/i)).toBeInTheDocument();
+    const desktopNav = screen.getByRole('navigation', { name: 'Navegación de cocina' });
+    expect(within(desktopNav).getByRole('button', { name: /Ingredientes/i })).toHaveAttribute('aria-current', 'page');
+    expect(within(desktopNav).getByText(/Recetas/i)).toBeInTheDocument();
+    expect(within(desktopNav).getByText(/Pedidos/i)).toBeInTheDocument();
 
     const tomatoRow = screen.getByTestId('kitchen-ingredient-ing-1');
     expect(within(tomatoRow).getByText('8')).toBeInTheDocument();
@@ -153,9 +154,10 @@ describe('KitchenWorkspacePage', () => {
       expect(screen.getByText('Tomate')).toBeInTheDocument();
     });
 
-    const recipesTab = screen.getByRole('button', { name: /Recetas/i });
+    const desktopNav = screen.getByRole('navigation', { name: 'Navegación de cocina' });
+    const recipesTab = within(desktopNav).getByRole('button', { name: /Recetas/i });
     expect(recipesTab).toBeEnabled();
-    expect(screen.getByText(/Sprint 4/i)).toBeInTheDocument();
+    expect(within(desktopNav).getByText(/Sprint 4/i)).toBeInTheDocument();
 
     await user.click(recipesTab);
     expect(recipesTab).toHaveAttribute('aria-current', 'page');
