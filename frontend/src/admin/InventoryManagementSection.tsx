@@ -564,7 +564,7 @@ export const InventoryManagementSection: React.FC = () => {
                                 }
                               }}
                               disabled={formMode.type === 'edit' && formMode.ingredient.hasBatches}
-                              className={`min-h-[44px] w-full appearance-none pl-3.5 pr-10 py-2.5 rounded-xl border bg-[#F8FAFC] text-sm text-[#0F172A] focus:outline-none focus:bg-white transition-colors disabled:cursor-not-allowed disabled:bg-[#F1F5F9] disabled:text-[#64748B] cursor-pointer ${
+                              className={`min-h-[44px] w-full appearance-none pl-3.5 pr-10 py-2.5 rounded-xl border bg-[#F8FAFC] text-sm text-[#0F172A] focus:outline-none focus:bg-white transition-[colors,box-shadow] duration-150 disabled:cursor-not-allowed disabled:bg-[#F1F5F9] disabled:text-[#64748B] cursor-pointer ${
                                 fieldErrors.unit
                                   ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-1 focus:ring-[#DC2626]'
                                   : 'border-[#CBD5E1] focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]'

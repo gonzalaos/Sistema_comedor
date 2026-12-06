@@ -280,7 +280,7 @@ export const StaffManagementSection: React.FC = () => {
                               setFieldErrors((prev) => ({ ...prev, role: undefined }));
                             }
                           }}
-                          className={`min-h-[44px] w-full appearance-none pl-3.5 pr-10 py-2.5 rounded-xl border bg-[#F8FAFC] text-sm text-[#0F172A] focus:outline-none focus:bg-white transition-colors cursor-pointer ${
+                          className={`min-h-[44px] w-full appearance-none pl-3.5 pr-10 py-2.5 rounded-xl border bg-[#F8FAFC] text-sm text-[#0F172A] focus:outline-none focus:bg-white transition-[colors,box-shadow] duration-150 cursor-pointer ${
                             fieldErrors.role
                               ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-1 focus:ring-[#DC2626]'
                               : 'border-[#CBD5E1] focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]'
@@ -418,7 +418,7 @@ export const StaffManagementSection: React.FC = () => {
                               nextRole: e.target.value as StaffRole,
                             })
                           }
-                          className="min-h-[44px] appearance-none pl-3 pr-9 py-2 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] text-xs font-semibold text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] focus:bg-white transition-colors disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+                          className="min-h-[44px] appearance-none pl-3 pr-9 py-2 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] text-xs font-semibold text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] focus:bg-white transition-[colors,box-shadow] duration-150 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
                         >
                           {ROLE_OPTIONS.map((option) => (
                             <option key={option.value} value={option.value}>
