@@ -26,12 +26,14 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -277,6 +279,65 @@ public class KitchenDishService {
         }
 
         dish.touchUpdatedAt();
+        Dish saved = dishRepository.save(dish);
+        return toDetailDto(saved);
+    }
+
+    @Transactional
+    public KitchenDishDetailDto submitDishForReview(UUID establishmentId, UUID dishId) {
+        Dish dish = requireEstablishmentDish(establishmentId, dishId);
+        requireEditableDraft(dish, "Este plato ya fue enviado a revisión.");
+
+        Map<String, String> fieldErrors = new LinkedHashMap<>();
+
+        if (dish.getName() == null || dish.getName().trim().isEmpty()) {
+            fieldErrors.put("name", "El nombre del plato es obligatorio.");
+        }
+        if (dish.getDescription() == null || dish.getDescription().trim().isEmpty()) {
+            fieldErrors.put("description", "La descripción del plato es obligatoria.");
+        }
+        if (dish.getPhotoImageId() == null) {
+            fieldErrors.put("photo", "Debes subir una foto del plato antes de enviarlo a revisión.");
+        }
+
+        List<DishIngredient> lines = dishIngredientRepository.findByDishId(dishId);
+        if (lines.isEmpty()) {
+            fieldErrors.put("ingredients", "Debes asignar al menos un ingrediente a la receta.");
+        } else {
+            Set<UUID> ingredientIds = lines.stream()
+                    .map(DishIngredient::getIngredientId)
+                    .collect(Collectors.toSet());
+            Map<UUID, Ingredient> ingredientsById = new HashMap<>();
+            for (Ingredient ing : ingredientRepository.findAllById(ingredientIds)) {
+                ingredientsById.put(ing.getId(), ing);
+            }
+
+            List<String> discontinuedNames = new ArrayList<>();
+            for (DishIngredient line : lines) {
+                Ingredient ing = ingredientsById.get(line.getIngredientId());
+                if (ing == null || ing.getStatus() == IngredientStatus.DISCONTINUED) {
+                    discontinuedNames.add(ing != null ? ing.getName() : "Ingrediente eliminado");
+                }
+            }
+
+            if (!discontinuedNames.isEmpty()) {
+                fieldErrors.put(
+                        "discontinuedIngredients",
+                        "Quita o reemplaza los ingredientes discontinuados: " + String.join(", ", discontinuedNames) + "."
+                );
+            }
+        }
+
+        if (!fieldErrors.isEmpty()) {
+            throw new ApiException(
+                    HttpStatus.UNPROCESSABLE_ENTITY,
+                    "DISH_INCOMPLETE_FOR_REVIEW",
+                    "Completa los requisitos pendientes antes de enviar el plato a revisión.",
+                    fieldErrors
+            );
+        }
+
+        dish.submitForReview();
         Dish saved = dishRepository.save(dish);
         return toDetailDto(saved);
     }
