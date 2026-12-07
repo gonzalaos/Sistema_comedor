@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowClockwise, CaretDown, CircleNotch, Plus, UsersThree, X } from '@phosphor-icons/react';
@@ -14,6 +14,7 @@ import { useAuth } from '../auth/AuthContext';
 import { AlertBanner } from '../components/ui/AlertBanner';
 import { FormInput } from '../components/ui/FormInput';
 import { PrimaryButton } from '../components/ui/PrimaryButton';
+import { SearchInput } from '../components/ui/SearchInput';
 import { SecondaryButton } from '../components/ui/SecondaryButton';
 import { SurfaceCard } from '../components/ui/SurfaceCard';
 import { OneTimeCredentialsPanel } from './OneTimeCredentialsPanel';
@@ -32,6 +33,7 @@ export const StaffManagementSection: React.FC = () => {
   const queryClient = useQueryClient();
   const { sessionUser, updateSessionRole } = useAuth();
   const [isPanelOpen, setIsPanelOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [contactEmail, setContactEmail] = useState('');
@@ -171,14 +173,38 @@ export const StaffManagementSection: React.FC = () => {
     return () => window.clearTimeout(timer);
   }, [rosterError]);
 
+  const filteredRoster = useMemo(() => {
+    const normalized = searchQuery.trim().toLowerCase();
+    if (!normalized) {
+      return roster;
+    }
+    return roster.filter((member) => {
+      const fullName = `${member.firstName} ${member.lastName}`.toLowerCase();
+      return (
+        fullName.includes(normalized) ||
+        member.corporateEmail.toLowerCase().includes(normalized) ||
+        member.contactEmail.toLowerCase().includes(normalized)
+      );
+    });
+  }, [roster, searchQuery]);
+
   return (
     <div className="space-y-4">
-      <div className="flex justify-end">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="w-full sm:max-w-xs">
+          <SearchInput
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            onClear={() => setSearchQuery('')}
+            placeholder="Buscar empleado por nombre o correo..."
+            aria-label="Buscar empleado por nombre o correo"
+          />
+        </div>
         <PrimaryButton
           type="button"
           fullWidth={false}
           onClick={() => setIsPanelOpen(true)}
-          className="px-4 gap-2"
+          className="px-4 gap-2 self-start sm:self-auto"
         >
           <Plus size={16} weight="bold" aria-hidden="true" />
           <span>Dar de alta empleado</span>
@@ -375,11 +401,13 @@ export const StaffManagementSection: React.FC = () => {
             <span>Reintentar</span>
           </SecondaryButton>
         </SurfaceCard>
-      ) : roster.length === 0 ? (
+      ) : filteredRoster.length === 0 ? (
         <SurfaceCard className="p-8 text-center space-y-2">
           <UsersThree size={32} className="mx-auto text-[#64748B]" aria-hidden="true" />
           <p className="text-sm font-medium text-[#0F172A]">
-            Todavía no hay empleados registrados en este establecimiento.
+            {roster.length === 0
+              ? 'Todavía no hay empleados registrados en este establecimiento.'
+              : 'No encontramos empleados que coincidan con tu búsqueda.'}
           </p>
         </SurfaceCard>
       ) : (
@@ -394,7 +422,7 @@ export const StaffManagementSection: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E2E8F0] text-sm">
-              {roster.map((member) => {
+              {filteredRoster.map((member) => {
                 const fullName = `${member.firstName} ${member.lastName}`.trim();
                 const isUpdatingThis =
                   roleMutation.isPending && roleMutation.variables?.staffId === member.id;

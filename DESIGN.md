@@ -91,6 +91,7 @@ Sistema Comedor adopta el lenguaje visual **Porcelana & Azul Real**: un portal l
 
 - Contenedores de altura completa usan `min-h-[100dvh]` (nunca `h-screen`).
 - Grillas CSS responsive (`grid-cols-1 md:grid-cols-12` en acceso, priorizando el formulario arriba en móvil con `order-1 md:order-2`).
+- **Cabeceras y barras de herramientas en paneles (`/admin`, `/kitchen`, `/counter`)**: título `text-2xl font-bold tracking-tight` + subtítulo `mt-1 text-sm text-[#475569]` directamente sobre `#F8FAFC` (sin tarjeta envolvente), acciones alineadas a la base del subtítulo (`sm:items-end`), buscador y filtros segmentados (`#0F172A` activo) separados sobre `#F8FAFC`, y ritmo vertical uniforme `space-y-4` (`16px`).
 
 ## Elevation & Depth
 

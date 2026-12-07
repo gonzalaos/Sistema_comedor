@@ -173,12 +173,12 @@ export const KitchenRecipesSection: React.FC = () => {
             type="button"
             onClick={() => refetch()}
             disabled={isFetching}
-            className="!w-auto !rounded-md px-3 py-2 text-xs"
+            className="!w-auto !rounded-md"
           >
-            <ArrowClockwise size={15} className={isFetching ? 'animate-spin' : ''} aria-hidden="true" />
+            <ArrowClockwise size={16} className={isFetching ? 'animate-spin' : ''} aria-hidden="true" />
             <span>Actualizar</span>
           </SecondaryButton>
-          <PrimaryButton type="button" onClick={handleCreateNew} className="!w-auto !rounded-md px-4 py-2 text-sm">
+          <PrimaryButton type="button" onClick={handleCreateNew} className="!w-auto !rounded-md px-4">
             <Plus size={16} weight="bold" aria-hidden="true" />
             <span>Nueva receta</span>
           </PrimaryButton>
