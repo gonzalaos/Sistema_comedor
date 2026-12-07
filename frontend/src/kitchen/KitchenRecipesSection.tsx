@@ -197,7 +197,11 @@ export const KitchenRecipesSection: React.FC = () => {
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar recetas por estado">
+        <div
+          className="inline-flex flex-wrap self-start rounded-lg border border-[#E2E8F0] bg-white p-1"
+          role="group"
+          aria-label="Filtrar recetas por estado"
+        >
           {(
             [
               { id: 'ALL', label: 'Todos', count: dishes.length },
@@ -212,10 +216,10 @@ export const KitchenRecipesSection: React.FC = () => {
                 type="button"
                 onClick={() => setStatusFilter(pill.id)}
                 aria-pressed={active}
-                className={`inline-flex items-center gap-1.5 rounded-md border px-3.5 py-1.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 cursor-pointer ${
+                className={`min-h-[36px] inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 cursor-pointer ${
                   active
-                    ? 'border-[#0F172A] bg-[#0F172A] text-white'
-                    : 'border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A]'
+                    ? 'bg-[#0F172A] text-white'
+                    : 'text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A]'
                 }`}
               >
                 <span>{pill.label}</span>

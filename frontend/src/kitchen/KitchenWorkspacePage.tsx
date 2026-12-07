@@ -270,7 +270,7 @@ export const KitchenWorkspacePage: React.FC = () => {
                 <div
                   role="group"
                   aria-label="Filtrar disponibilidad de ingredientes"
-                  className="flex flex-wrap items-center gap-2"
+                  className="inline-flex flex-wrap self-start rounded-lg border border-[#E2E8F0] bg-white p-1"
                 >
                   {filterPills.map((pill) => {
                     const active = availabilityFilter === pill.id;
@@ -280,10 +280,10 @@ export const KitchenWorkspacePage: React.FC = () => {
                         type="button"
                         onClick={() => setAvailabilityFilter(pill.id)}
                         aria-pressed={active}
-                        className={`inline-flex items-center gap-1.5 rounded-md border px-3.5 py-1.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 cursor-pointer ${
+                        className={`min-h-[36px] inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 cursor-pointer ${
                           active
-                            ? 'border-[#0F172A] bg-[#0F172A] text-white'
-                            : 'border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A]'
+                            ? 'bg-[#0F172A] text-white'
+                            : 'text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A]'
                         }`}
                       >
                         <span>{pill.label}</span>
