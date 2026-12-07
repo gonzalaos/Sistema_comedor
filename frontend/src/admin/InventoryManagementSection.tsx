@@ -619,7 +619,7 @@ export const InventoryManagementSection: React.FC = () => {
                               }));
                             }
                           }}
-                          className="min-h-[42px] !text-xs font-mono tabular-nums"
+                          className="min-h-[42px] !text-[13px] font-mono tabular-nums"
                         />
 
                         <FormInput
@@ -638,7 +638,7 @@ export const InventoryManagementSection: React.FC = () => {
                             }
                           }}
                           placeholder={requiresInitialCost ? 'Ej. 1000.00' : 'Requiere stock inicial > 0'}
-                          className="min-h-[42px] !text-xs font-mono tabular-nums disabled:cursor-not-allowed disabled:bg-[#F1F5F9] disabled:text-[#64748B]"
+                          className="min-h-[42px] !text-[13px] font-mono tabular-nums disabled:cursor-not-allowed disabled:bg-[#F1F5F9] disabled:text-[#64748B]"
                         />
                       </>
                     )}
@@ -721,7 +721,7 @@ export const InventoryManagementSection: React.FC = () => {
                             }
                           }}
                           placeholder={stockOperation === 'ADD' ? 'Ej. 10' : 'Ej. 2'}
-                          className="min-h-[42px] !text-xs font-mono tabular-nums"
+                          className="min-h-[42px] !text-[13px] font-mono tabular-nums"
                         />
 
                         <FormInput
@@ -740,7 +740,7 @@ export const InventoryManagementSection: React.FC = () => {
                             }
                           }}
                           placeholder={stockOperation === 'ADD' ? 'Ej. 1400.00' : 'No aplica al descontar'}
-                          className="min-h-[42px] !text-xs font-mono tabular-nums disabled:cursor-not-allowed disabled:bg-[#F1F5F9] disabled:text-[#64748B]"
+                          className="min-h-[42px] !text-[13px] font-mono tabular-nums disabled:cursor-not-allowed disabled:bg-[#F1F5F9] disabled:text-[#64748B]"
                         />
                       </>
                     )}
