@@ -109,6 +109,7 @@ Todas las pantallas consumen las primitivas compartidas en `frontend/src/compone
 
 - Todos los `<input>`, `<textarea>` y `<select>` (incluyendo modals) usan `transition duration-150` para sincronizar borde y `focus:ring-1`, y limpian sus errores inline inmediatamente al escribir.
 - La carga de archivos/fotos oculta el `<input type="file">` nativo con `sr-only` y usa un botón `<label>` en español (`"Seleccionar imagen"` / `"Cambiar imagen"`), con vista previa `aspect-[4/3]` (`object-cover object-center`).
+- Las notificaciones flotantes de confirmación (toasts) usan siempre `<AlertBanner variant="success" role="status" onDismiss={...} />` dentro del contenedor estándar `fixed bottom-5 right-5 z-50 w-[calc(100%-2.5rem)] max-w-sm shadow-lg rounded-xl` con auto-cierre (~3.5 s).
 
 ## Do's and Don'ts
 

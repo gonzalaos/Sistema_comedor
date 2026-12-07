@@ -11,7 +11,6 @@ import {
   Trash,
   UploadSimple,
   WarningCircle,
-  X,
 } from '@phosphor-icons/react';
 import { ApiError, resolveMediaUrl } from '../api/apiClient';
 import { AlertBanner } from '../components/ui/AlertBanner';
@@ -834,21 +833,13 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
       )}
 
       {bannerSuccess && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 max-w-sm rounded-lg border border-[#BBF7D0] bg-white px-4 py-3 text-sm font-medium text-[#166534] shadow-lg"
-        >
-          <CheckCircle size={18} weight="fill" className="shrink-0 text-[#16A34A]" aria-hidden="true" />
-          <span className="flex-1">{bannerSuccess}</span>
-          <button
-            type="button"
-            onClick={() => setBannerSuccess(null)}
-            aria-label="Cerrar notificación"
-            className="shrink-0 rounded p-0.5 text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A] transition-colors cursor-pointer"
-          >
-            <X size={14} aria-hidden="true" />
-          </button>
+        <div className="fixed bottom-5 right-5 z-50 w-[calc(100%-2.5rem)] max-w-sm shadow-lg rounded-xl">
+          <AlertBanner
+            variant="success"
+            role="status"
+            message={bannerSuccess}
+            onDismiss={() => setBannerSuccess(null)}
+          />
         </div>
       )}
     </div>
