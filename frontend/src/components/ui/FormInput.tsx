@@ -30,7 +30,7 @@ export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
           id={id}
           aria-invalid={Boolean(error)}
           aria-describedby={describedBy}
-          className={`w-full px-3.5 py-2.5 rounded-xl border bg-[#F8FAFC] text-[#0F172A] placeholder-[#64748B] text-sm focus:outline-none focus:bg-white transition-[colors,box-shadow] duration-150 ${borderClasses} ${className}`.trim()}
+          className={`w-full px-3.5 py-2.5 rounded-xl border bg-[#F8FAFC] text-[#0F172A] placeholder-[#64748B] text-sm focus:outline-none focus:bg-white transition duration-150 ${borderClasses} ${className}`.trim()}
           {...props}
         />
         {hint && !error && (
