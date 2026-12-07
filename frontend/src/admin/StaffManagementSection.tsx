@@ -191,12 +191,12 @@ export const StaffManagementSection: React.FC = () => {
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="w-full sm:max-w-xs">
+        <div className="w-full sm:max-w-md">
           <SearchInput
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             onClear={() => setSearchQuery('')}
-            placeholder="Buscar empleado por nombre o correo..."
+            placeholder="Buscar por nombre o correo..."
             aria-label="Buscar empleado por nombre o correo"
           />
         </div>
