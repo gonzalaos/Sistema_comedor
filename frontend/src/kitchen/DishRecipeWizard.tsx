@@ -344,11 +344,26 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
       return;
     }
 
+    const trimmedName = name.trim();
+    const trimmedDescription = description.trim();
+    const isUnchangedExistingDraft =
+      dish !== null &&
+      trimmedName === dish.name &&
+      trimmedDescription === dish.description &&
+      !pendingPhotoFile;
+
+    if (isUnchangedExistingDraft) {
+      if (advanceToStep2) {
+        setStep(2);
+      }
+      return;
+    }
+
     setIsSaving(true);
     try {
       let saved = dish
-        ? await updateKitchenDish(dish.id, { name: name.trim(), description: description.trim() })
-        : await createKitchenDish({ name: name.trim(), description: description.trim() });
+        ? await updateKitchenDish(dish.id, { name: trimmedName, description: trimmedDescription })
+        : await createKitchenDish({ name: trimmedName, description: trimmedDescription });
 
       if (pendingPhotoFile) {
         saved = await uploadKitchenDishPhoto(saved.id, pendingPhotoFile);

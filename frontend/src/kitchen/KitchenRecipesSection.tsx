@@ -123,7 +123,6 @@ export const KitchenRecipesSection: React.FC = () => {
 
   const handleDishUpdated = (updated: KitchenDishDetail) => {
     setSelectedDish(updated);
-    queryClient.invalidateQueries({ queryKey: ['kitchen', 'dishes'] });
     if (updated.status !== 'DRAFT') {
       setActiveView('readonly');
     }
