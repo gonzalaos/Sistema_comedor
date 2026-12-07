@@ -255,52 +255,50 @@ export const KitchenWorkspacePage: React.FC = () => {
                 </SecondaryButton>
               </div>
 
-              <SurfaceCard className="!rounded-lg p-4 sm:p-5">
-                <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-              <div className="w-full lg:max-w-md">
-                <SearchInput
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  onClear={() => setSearchQuery('')}
-                  placeholder="Buscar ingrediente por nombre..."
-                  aria-label="Buscar ingrediente por nombre"
-                  className="!rounded-md"
-                />
-              </div>
+              <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                <div className="w-full lg:max-w-md">
+                  <SearchInput
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onClear={() => setSearchQuery('')}
+                    placeholder="Buscar ingrediente por nombre..."
+                    aria-label="Buscar ingrediente por nombre"
+                    className="!rounded-md"
+                  />
+                </div>
 
-              <div
-                role="group"
-                aria-label="Filtrar disponibilidad de ingredientes"
-                className="flex flex-wrap items-center gap-2"
-              >
-                {filterPills.map((pill) => {
-                  const active = availabilityFilter === pill.id;
-                  return (
-                    <button
-                      key={pill.id}
-                      type="button"
-                      onClick={() => setAvailabilityFilter(pill.id)}
-                      aria-pressed={active}
-                      className={`inline-flex items-center gap-1.5 rounded-md border px-3.5 py-1.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 cursor-pointer ${
-                        active
-                          ? 'border-[#0F172A] bg-[#0F172A] text-white'
-                          : 'border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A]'
-                      }`}
-                    >
-                      <span>{pill.label}</span>
-                      <span
-                        className={`font-mono tabular-nums text-[11px] ${
-                          active ? 'text-[#CBD5E1]' : 'text-[#64748B]'
+                <div
+                  role="group"
+                  aria-label="Filtrar disponibilidad de ingredientes"
+                  className="flex flex-wrap items-center gap-2"
+                >
+                  {filterPills.map((pill) => {
+                    const active = availabilityFilter === pill.id;
+                    return (
+                      <button
+                        key={pill.id}
+                        type="button"
+                        onClick={() => setAvailabilityFilter(pill.id)}
+                        aria-pressed={active}
+                        className={`inline-flex items-center gap-1.5 rounded-md border px-3.5 py-1.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 cursor-pointer ${
+                          active
+                            ? 'border-[#0F172A] bg-[#0F172A] text-white'
+                            : 'border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A]'
                         }`}
                       >
-                        ({pill.count})
-                      </span>
-                    </button>
-                  );
-                })}
+                        <span>{pill.label}</span>
+                        <span
+                          className={`font-mono tabular-nums text-[11px] ${
+                            active ? 'text-[#CBD5E1]' : 'text-[#64748B]'
+                          }`}
+                        >
+                          ({pill.count})
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          </SurfaceCard>
 
           {isLoading ? (
             <SurfaceCard className="!rounded-lg p-6">
