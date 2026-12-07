@@ -98,13 +98,16 @@ Sistema Comedor adopta el lenguaje visual **Porcelana & Azul Real**: un portal l
 
 ## Shapes
 
-- Botones e inputs: `rounded-xl` (`12px`).
-- Tarjetas: `rounded-2xl` (`16px`).
+- Botones e inputs: `rounded-xl` (`12px`) en `/admin` y Portal Comensal; `!rounded-md` (`6px`) en vistas operativas (`/kitchen` y `/counter`).
+- Tarjetas: `rounded-2xl` (`16px`) en `/admin` y Portal Comensal; `!rounded-lg` (`8px`) en vistas operativas (`/kitchen` y `/counter`).
 - Badges de estado: `rounded-full` (`9999px`).
 
 ## Components
 
 Todas las pantallas consumen las primitivas compartidas en `frontend/src/components/ui/`: `PrimaryButton`, `SecondaryButton`, `FormInput`, `PasswordInput`, `SurfaceCard`, `StatusBadge` y `AlertBanner`. Catálogo vivo en `/design-system`.
+
+- Todos los `<input>`, `<textarea>` y `<select>` (incluyendo modals) usan `transition duration-150` para sincronizar borde y `focus:ring-1`, y limpian sus errores inline inmediatamente al escribir.
+- La carga de archivos/fotos oculta el `<input type="file">` nativo con `sr-only` y usa un botón `<label>` en español (`"Seleccionar imagen"` / `"Cambiar imagen"`), con vista previa `aspect-[4/3]` (`object-cover object-center`).
 
 ## Do's and Don'ts
 

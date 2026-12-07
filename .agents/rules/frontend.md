@@ -44,3 +44,9 @@ All frontend work in this repository (`frontend/src/**`) MUST strictly adhere to
 
 10. **Operational Corner Radius (`/kitchen` & `/counter` only)**:
     - Operational service views (`/kitchen` and `/counter`) MUST share a sharper technical radius (`!rounded-lg` / `8px` on cards and containers, `!rounded-md` / `6px` on buttons, inputs, tabs, and filter controls) while preserving the rest of the system's standard `DESIGN.md` radii (`12px` / `16px`) on `/admin` and Diner Portal views.
+
+11. **Form Inputs, Error Clearing & File Uploads (All Surfaces)**:
+    - **Unified Input Anatomy**: Every `<input>`, `<textarea>`, and `<select>` across all pages and modals MUST match `FormInput.tsx` tokens (`label`: `text-xs font-semibold text-[#334155] mb-1.5`; field: `bg-[#F8FAFC] focus:bg-white border-[#CBD5E1] focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]`).
+    - **Synchronized Transitions**: All form controls MUST use `transition duration-150` (NEVER `transition-colors` or `transition-[colors,box-shadow]`) so `border-color`, `background-color`, and `box-shadow` (focus ring) transition together without stutter.
+    - **Immediate Error Clearing**: Typing or changing any field MUST immediately clear its inline `fieldErrors[field]` (and stale form-level error banner when appropriate).
+    - **Spanish File Uploads & Image Previews**: NEVER render unstyled native `<input type="file">` controls (which leak English `"Choose File"` / `"No file chosen"` and widen the clickable area). Hide the input with `className="sr-only"` and trigger it exclusively via a styled Spanish `<label htmlFor="...">` button (`"Seleccionar imagen"` / `"Cambiar imagen"`). Dish/media previews use `aspect-[4/3]` with `object-cover object-center` and concise Spanish format/size guidance.
