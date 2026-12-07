@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   ArrowLeft,
+  CaretDown,
   CheckCircle,
   CookingPot,
   ImageSquare,
@@ -623,27 +624,35 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
               >
                 Seleccionar ingrediente activo
               </label>
-              <select
-                id="recipe-ingredient-select"
-                value={selectedIngredientId}
-                onChange={(e) => {
-                  setSelectedIngredientId(e.target.value);
-                  if (ingredientError) {
-                    setIngredientError(null);
-                  }
-                  if (bannerError) {
-                    setBannerError(null);
-                  }
-                }}
-                className="w-full rounded-md border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2.5 text-sm text-[#0F172A] focus:bg-white focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB] transition duration-150"
-              >
-                <option value="">Elegí un ingrediente...</option>
-                {availableOptions.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.name} ({item.unit}){item.totalStock <= 0 ? ' — Sin stock' : ''}
-                  </option>
-                ))}
-              </select>
+              <div className="relative">
+                <select
+                  id="recipe-ingredient-select"
+                  value={selectedIngredientId}
+                  onChange={(e) => {
+                    setSelectedIngredientId(e.target.value);
+                    if (ingredientError) {
+                      setIngredientError(null);
+                    }
+                    if (bannerError) {
+                      setBannerError(null);
+                    }
+                  }}
+                  className="min-h-[44px] w-full appearance-none pl-3.5 pr-10 py-2.5 rounded-md border border-[#CBD5E1] bg-[#F8FAFC] text-sm text-[#0F172A] focus:bg-white focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB] transition duration-150 cursor-pointer"
+                >
+                  <option value="">Elegí un ingrediente...</option>
+                  {availableOptions.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.name} ({item.unit}){item.totalStock <= 0 ? ' — Sin stock' : ''}
+                    </option>
+                  ))}
+                </select>
+                <CaretDown
+                  size={14}
+                  weight="bold"
+                  className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#475569]"
+                  aria-hidden="true"
+                />
+              </div>
             </div>
 
             <div className="md:col-span-3">
