@@ -427,10 +427,6 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
         })}
       </nav>
 
-      {bannerError && (
-        <AlertBanner variant="error" message={bannerError} />
-      )}
-
       {step === 1 && (
         <SurfaceCard className="!rounded-lg p-5 sm:p-6 space-y-5">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
@@ -832,14 +828,27 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
         </SurfaceCard>
       )}
 
-      {bannerSuccess && (
-        <div className="fixed bottom-5 right-5 z-50 w-[calc(100%-2.5rem)] max-w-sm shadow-lg rounded-xl">
-          <AlertBanner
-            variant="success"
-            role="status"
-            message={bannerSuccess}
-            onDismiss={() => setBannerSuccess(null)}
-          />
+      {(bannerError || bannerSuccess) && (
+        <div className="fixed bottom-5 right-5 z-50 w-[calc(100%-2.5rem)] max-w-sm space-y-2">
+          {bannerError && (
+            <div className="shadow-lg rounded-xl">
+              <AlertBanner
+                variant="error"
+                message={bannerError}
+                onDismiss={() => setBannerError(null)}
+              />
+            </div>
+          )}
+          {bannerSuccess && (
+            <div className="shadow-lg rounded-xl">
+              <AlertBanner
+                variant="success"
+                role="status"
+                message={bannerSuccess}
+                onDismiss={() => setBannerSuccess(null)}
+              />
+            </div>
+          )}
         </div>
       )}
     </div>

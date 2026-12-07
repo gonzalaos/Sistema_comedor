@@ -255,22 +255,27 @@ export const OperatingHoursSection: React.FC<OperatingHoursSectionProps> = ({
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
-      {bannerError && (
-        <AlertBanner
-          variant="error"
-          message={bannerError}
-          onDismiss={() => setBannerError(null)}
-        />
-      )}
-
-      {saveSuccess && (
-        <div className="fixed bottom-5 right-5 z-50 w-[calc(100%-2.5rem)] max-w-sm shadow-lg rounded-xl">
-          <AlertBanner
-            variant="success"
-            role="status"
-            message={saveSuccess}
-            onDismiss={() => setSaveSuccess(null)}
-          />
+      {(bannerError || saveSuccess) && (
+        <div className="fixed bottom-5 right-5 z-50 w-[calc(100%-2.5rem)] max-w-sm space-y-2">
+          {bannerError && (
+            <div className="shadow-lg rounded-xl">
+              <AlertBanner
+                variant="error"
+                message={bannerError}
+                onDismiss={() => setBannerError(null)}
+              />
+            </div>
+          )}
+          {saveSuccess && (
+            <div className="shadow-lg rounded-xl">
+              <AlertBanner
+                variant="success"
+                role="status"
+                message={saveSuccess}
+                onDismiss={() => setSaveSuccess(null)}
+              />
+            </div>
+          )}
         </div>
       )}
 
