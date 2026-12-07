@@ -772,7 +772,7 @@ export const InventoryManagementSection: React.FC = () => {
         )}
 
       {(actionError || actionSuccess) && (
-        <div className="fixed bottom-5 right-5 z-50 w-[calc(100%-2.5rem)] max-w-sm space-y-2">
+        <div className="fixed bottom-5 right-5 z-50 !m-0 w-[calc(100%-2.5rem)] max-w-sm space-y-2">
           {actionError && (
             <div className="shadow-lg rounded-xl">
               <AlertBanner
