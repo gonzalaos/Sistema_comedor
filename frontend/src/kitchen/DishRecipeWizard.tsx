@@ -11,6 +11,7 @@ import {
   Trash,
   UploadSimple,
   WarningCircle,
+  X,
 } from '@phosphor-icons/react';
 import { ApiError, resolveMediaUrl } from '../api/apiClient';
 import { AlertBanner } from '../components/ui/AlertBanner';
@@ -76,6 +77,18 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
   const [fieldErrors, setFieldErrors] = useState<{ name?: string; description?: string; photo?: string }>({});
   const [bannerError, setBannerError] = useState<string | null>(null);
   const [bannerSuccess, setBannerSuccess] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!bannerSuccess) {
+      return;
+    }
+    const timerId = window.setTimeout(() => {
+      setBannerSuccess(null);
+    }, 3500);
+    return () => {
+      window.clearTimeout(timerId);
+    };
+  }, [bannerSuccess]);
   const [isSaving, setIsSaving] = useState(false);
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
 
@@ -417,9 +430,6 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
 
       {bannerError && (
         <AlertBanner variant="error" message={bannerError} />
-      )}
-      {bannerSuccess && (
-        <AlertBanner variant="success" message={bannerSuccess} />
       )}
 
       {step === 1 && (
@@ -821,6 +831,25 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
             </PrimaryButton>
           </div>
         </SurfaceCard>
+      )}
+
+      {bannerSuccess && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 max-w-sm rounded-lg border border-[#BBF7D0] bg-white px-4 py-3 text-sm font-medium text-[#166534] shadow-lg"
+        >
+          <CheckCircle size={18} weight="fill" className="shrink-0 text-[#16A34A]" aria-hidden="true" />
+          <span className="flex-1">{bannerSuccess}</span>
+          <button
+            type="button"
+            onClick={() => setBannerSuccess(null)}
+            aria-label="Cerrar notificación"
+            className="shrink-0 rounded p-0.5 text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A] transition-colors cursor-pointer"
+          >
+            <X size={14} aria-hidden="true" />
+          </button>
+        </div>
       )}
     </div>
   );
