@@ -161,7 +161,7 @@ describe('DishRecipeWizard (Step 1 - Base Profile & Photo)', () => {
 
     renderWizard({ initialDish: draft });
 
-    fireEvent.click(screen.getByRole('button', { name: /2\. ingredientes/i }));
+    fireEvent.click(screen.getByRole('button', { name: /continuar a ingredientes/i }));
 
     const selector = await screen.findByLabelText(/seleccionar ingrediente activo/i);
     await screen.findByRole('option', { name: /papa/i });
@@ -220,8 +220,9 @@ describe('DishRecipeWizard (Step 1 - Base Profile & Photo)', () => {
 
     const { onDishUpdated } = renderWizard({ initialDish: completeDraft });
 
-    fireEvent.click(screen.getByRole('button', { name: /3\. revisión y envío/i }));
-    fireEvent.click(screen.getByRole('button', { name: /enviar a revisión/i }));
+    fireEvent.click(screen.getByRole('button', { name: /continuar a ingredientes/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /continuar a revisión/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /enviar a revisión/i }));
 
     await waitFor(() => {
       expect(dishApi.submitKitchenDishForReview).toHaveBeenCalledWith('dish-4');
