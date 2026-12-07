@@ -713,7 +713,7 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
                     <th className="px-4 py-2.5">Cantidad por porción</th>
                     <th className="px-4 py-2.5">Unidad</th>
                     <th className="px-4 py-2.5">Disponibilidad</th>
-                    <th className="px-4 py-2.5 text-right">Acción</th>
+                    <th className="px-4 py-2.5">Acción</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E2E8F0] bg-white">
@@ -747,16 +747,16 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
                           <StatusBadge variant="success">Disponible</StatusBadge>
                         )}
                       </td>
-                      <td className="px-4 py-2.5 text-right">
-                        <button
+                      <td className="px-4 py-2.5">
+                        <SecondaryButton
                           type="button"
                           onClick={() => handleRemoveRow(row.ingredientId)}
                           aria-label={`Quitar ${row.ingredientName}`}
-                          className="inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold text-[#DC2626] hover:bg-[#FEF2F2] cursor-pointer"
+                          className="px-2.5 py-1.5 !rounded-md text-xs whitespace-nowrap !border-[#FECACA] !text-[#DC2626] hover:!bg-[#FEF2F2]"
                         >
                           <Trash size={14} aria-hidden="true" />
                           <span>Quitar</span>
-                        </button>
+                        </SecondaryButton>
                       </td>
                     </tr>
                   ))}
