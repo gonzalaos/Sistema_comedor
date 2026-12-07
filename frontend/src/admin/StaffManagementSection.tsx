@@ -428,7 +428,7 @@ export const StaffManagementSection: React.FC = () => {
                   roleMutation.isPending && roleMutation.variables?.staffId === member.id;
 
                 return (
-                  <tr key={member.id} className="bg-white hover:bg-[#F8FAFC]/60 transition-colors">
+                  <tr key={member.id} className="bg-white border-[#E2E8F0] hover:bg-[#F8FAFC]/60 transition-[background-color] duration-150">
                     <td className="py-3.5 px-4 sm:px-5 font-semibold text-[#0F172A]">{fullName}</td>
                     <td className="hidden sm:table-cell py-3.5 px-5 font-mono tabular-nums text-xs text-[#334155]">
                       {member.corporateEmail}
