@@ -767,25 +767,20 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
             <SecondaryButton type="button" onClick={() => setStep(1)} className="!w-auto !rounded-md px-4">
               <span>Volver a ficha base</span>
             </SecondaryButton>
-            <div className="flex flex-wrap items-center gap-3">
-              <SecondaryButton
-                type="button"
-                onClick={() => saveStep2(false)}
-                disabled={isSavingIngredients || isStep2Unchanged}
-                className="!w-auto !rounded-md px-4"
-              >
-                <CheckCircle size={16} aria-hidden="true" />
-                <span>{isSavingIngredients ? 'Guardando...' : 'Guardar ingredientes'}</span>
-              </SecondaryButton>
-              <PrimaryButton
-                type="button"
-                onClick={() => saveStep2(true)}
-                disabled={isSavingIngredients}
-                className="!w-auto !rounded-md px-5"
-              >
-                <span>Continuar a revisión</span>
-              </PrimaryButton>
-            </div>
+            <PrimaryButton
+              type="button"
+              onClick={() => saveStep2(true)}
+              disabled={isSavingIngredients}
+              className="!w-auto !rounded-md px-5"
+            >
+              <span>
+                {isSavingIngredients
+                  ? 'Guardando...'
+                  : isStep2Unchanged
+                    ? 'Continuar a revisión'
+                    : 'Guardar y continuar'}
+              </span>
+            </PrimaryButton>
           </div>
         </SurfaceCard>
       )}

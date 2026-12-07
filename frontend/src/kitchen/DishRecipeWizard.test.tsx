@@ -181,7 +181,7 @@ describe('DishRecipeWizard (Step 1 - Base Profile & Photo)', () => {
     expect(screen.getByText('Sin stock')).toBeInTheDocument();
     expect(screen.queryByText(/costo unitario/i)).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /guardar ingredientes/i }));
+    fireEvent.click(screen.getByRole('button', { name: /guardar y continuar/i }));
 
     await waitFor(() => {
       expect(dishApi.replaceKitchenDishIngredients).toHaveBeenCalledWith('dish-3', {
