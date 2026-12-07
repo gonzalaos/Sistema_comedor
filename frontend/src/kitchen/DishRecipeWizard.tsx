@@ -711,9 +711,8 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
                   <tr>
                     <th className="px-4 py-2.5">Ingrediente</th>
                     <th className="px-4 py-2.5">Cantidad por porción</th>
-                    <th className="px-4 py-2.5">Unidad</th>
                     <th className="px-4 py-2.5">Disponibilidad</th>
-                    <th className="px-4 py-2.5">Acción</th>
+                    <th className="w-px px-4 py-2.5 text-center whitespace-nowrap">Acción</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E2E8F0] bg-white">
@@ -721,17 +720,19 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
                     <tr key={row.ingredientId} className={row.discontinued ? 'bg-[#FEF2F2]/60' : ''}>
                       <td className="px-4 py-2.5 font-medium text-[#0F172A]">{row.ingredientName}</td>
                       <td className="px-4 py-2.5">
-                        <input
-                          type="text"
-                          inputMode="decimal"
-                          aria-label={`Cantidad de ${row.ingredientName}`}
-                          value={row.quantity}
-                          disabled={row.discontinued}
-                          onChange={(e) => handleRowQuantityChange(row.ingredientId, e.target.value)}
-                          className="w-28 rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1 font-mono tabular-nums text-[13px] text-[#0F172A] focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] focus:outline-none transition duration-150 disabled:bg-[#F1F5F9]"
-                        />
+                        <div className="inline-flex items-center gap-2">
+                          <input
+                            type="text"
+                            inputMode="decimal"
+                            aria-label={`Cantidad de ${row.ingredientName}`}
+                            value={row.quantity}
+                            disabled={row.discontinued}
+                            onChange={(e) => handleRowQuantityChange(row.ingredientId, e.target.value)}
+                            className="w-28 rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1 font-mono tabular-nums text-[13px] text-[#0F172A] focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] focus:outline-none transition duration-150 disabled:bg-[#F1F5F9]"
+                          />
+                          <span className="font-mono text-xs text-[#475569]">{row.unitLabel}</span>
+                        </div>
                       </td>
-                      <td className="px-4 py-2.5 font-mono text-xs text-[#475569]">{row.unitLabel}</td>
                       <td className="px-4 py-2.5">
                         {row.discontinued ? (
                           <StatusBadge
@@ -747,7 +748,7 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
                           <StatusBadge variant="success">Disponible</StatusBadge>
                         )}
                       </td>
-                      <td className="px-4 py-2.5">
+                      <td className="px-4 py-2.5 text-center">
                         <SecondaryButton
                           type="button"
                           onClick={() => handleRemoveRow(row.ingredientId)}
