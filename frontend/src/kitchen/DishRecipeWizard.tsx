@@ -358,13 +358,17 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <SecondaryButton type="button" onClick={onBack} className="!w-auto !rounded-md px-3 py-2 text-xs">
-            <ArrowLeft size={15} aria-hidden="true" />
-            <span>Volver a recetas</span>
-          </SecondaryButton>
-          <h2 className="text-lg font-bold tracking-tight text-[#0F172A] truncate">
+      <div className="space-y-2">
+        <button
+          type="button"
+          onClick={onBack}
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#475569] hover:text-[#0F172A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 rounded-md py-1 transition-colors cursor-pointer"
+        >
+          <ArrowLeft size={14} weight="bold" aria-hidden="true" />
+          <span>Volver a recetas</span>
+        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <h2 className="text-2xl font-bold tracking-tight text-[#0F172A] truncate">
             {dish ? dish.name : 'Nueva receta en borrador'}
           </h2>
           <StatusBadge variant="warning">Borrador</StatusBadge>

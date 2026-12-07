@@ -1,7 +1,6 @@
 import React from 'react';
 import { ArrowLeft, ImageSquare, LockSimple, WarningCircle } from '@phosphor-icons/react';
 import { resolveMediaUrl } from '../api/apiClient';
-import { SecondaryButton } from '../components/ui/SecondaryButton';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { SurfaceCard } from '../components/ui/SurfaceCard';
 import { KitchenDishDetail } from '../services/dishApi';
@@ -16,20 +15,27 @@ export const DishReadOnlyDetail: React.FC<DishReadOnlyDetailProps> = ({ dish, on
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <SecondaryButton type="button" onClick={onBack} className="!w-auto !rounded-md px-3 py-2 text-xs">
-            <ArrowLeft size={15} aria-hidden="true" />
-            <span>Volver a recetas</span>
-          </SecondaryButton>
-          <h2 className="text-lg font-bold tracking-tight text-[#0F172A] truncate">{dish.name}</h2>
-          <StatusBadge variant="neutral">Pendiente de revisión</StatusBadge>
-        </div>
+      <div className="space-y-2">
+        <button
+          type="button"
+          onClick={onBack}
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#475569] hover:text-[#0F172A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 rounded-md py-1 transition-colors cursor-pointer"
+        >
+          <ArrowLeft size={14} weight="bold" aria-hidden="true" />
+          <span>Volver a recetas</span>
+        </button>
 
-        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#64748B]">
-          <LockSimple size={14} aria-hidden="true" />
-          <span>Solo lectura mientras el administrador revisa la ficha</span>
-        </span>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+            <h2 className="text-2xl font-bold tracking-tight text-[#0F172A] truncate">{dish.name}</h2>
+            <StatusBadge variant="neutral">Pendiente de revisión</StatusBadge>
+          </div>
+
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#64748B]">
+            <LockSimple size={14} aria-hidden="true" />
+            <span>Solo lectura mientras el administrador revisa la ficha</span>
+          </span>
+        </div>
       </div>
 
       <SurfaceCard className="!rounded-lg p-5 space-y-5">
