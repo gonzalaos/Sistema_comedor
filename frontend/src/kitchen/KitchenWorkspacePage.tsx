@@ -231,32 +231,32 @@ export const KitchenWorkspacePage: React.FC = () => {
             <KitchenRecipesSection />
           ) : (
             <>
-          <SurfaceCard className="!rounded-lg p-5 sm:p-6 space-y-4">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h1 className="text-2xl font-bold tracking-tight text-[#0F172A]">
-                  Catálogo de ingredientes
-                </h1>
-                <p className="mt-1 text-sm text-[#475569]">
-                  Disponibilidad actual en depósito · Solo lectura en tiempo real.
-                </p>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h1 className="text-2xl font-bold tracking-tight text-[#0F172A]">
+                    Catálogo de ingredientes
+                  </h1>
+                  <p className="mt-1 text-sm text-[#475569]">
+                    Disponibilidad actual en depósito · Solo lectura en tiempo real.
+                  </p>
+                </div>
+                <SecondaryButton
+                  type="button"
+                  onClick={() => refetch()}
+                  disabled={isFetching}
+                  className="!w-auto !rounded-md self-start sm:self-auto"
+                >
+                  <ArrowClockwise
+                    size={16}
+                    className={isFetching ? 'animate-spin' : ''}
+                    aria-hidden="true"
+                  />
+                  <span>Actualizar</span>
+                </SecondaryButton>
               </div>
-              <SecondaryButton
-                type="button"
-                onClick={() => refetch()}
-                disabled={isFetching}
-                className="!rounded-md self-start sm:self-auto"
-              >
-                <ArrowClockwise
-                  size={16}
-                  className={isFetching ? 'animate-spin' : ''}
-                  aria-hidden="true"
-                />
-                <span>Actualizar</span>
-              </SecondaryButton>
-            </div>
 
-            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <SurfaceCard className="!rounded-lg p-4 sm:p-5">
+                <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               <div className="w-full lg:max-w-md">
                 <SearchInput
                   value={searchQuery}

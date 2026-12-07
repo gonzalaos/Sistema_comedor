@@ -157,18 +157,18 @@ export const KitchenRecipesSection: React.FC = () => {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-[#0F172A]">
+          <h1 className="text-2xl font-bold tracking-tight text-[#0F172A]">
             Recetas y fichas de platos
           </h1>
-          <p className="text-sm text-[#475569]">
+          <p className="mt-1 text-sm text-[#475569]">
             Creá borradores, asigná ingredientes en su unidad base y envialos a revisión.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 self-start sm:self-auto">
           <SecondaryButton
             type="button"
             onClick={() => refetch()}
@@ -185,7 +185,7 @@ export const KitchenRecipesSection: React.FC = () => {
         </div>
       </div>
 
-      <SurfaceCard className="!rounded-lg p-3.5 space-y-3">
+      <SurfaceCard className="!rounded-lg p-4 sm:p-5 space-y-3">
         <div className="flex flex-col md:flex-row md:items-center gap-3">
           <div className="flex-1">
             <SearchInput
