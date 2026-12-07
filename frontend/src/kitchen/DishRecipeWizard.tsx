@@ -222,6 +222,27 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
     setRecipeRows((prev) => prev.filter((row) => row.ingredientId !== ingredientId));
   };
 
+  const isStep1Unchanged =
+    dish !== null &&
+    name.trim() === dish.name &&
+    description.trim() === dish.description &&
+    !pendingPhotoFile;
+
+  const isStep2Unchanged = useMemo(() => {
+    const savedIngredients = dish?.ingredients ?? [];
+    if (recipeRows.length !== savedIngredients.length) {
+      return false;
+    }
+    return recipeRows.every((row, index) => {
+      const saved = savedIngredients[index];
+      if (!saved || row.ingredientId !== saved.ingredientId) {
+        return false;
+      }
+      const parsed = parsePositiveQuantity(row.quantity);
+      return parsed !== null && parsed === saved.quantity;
+    });
+  }, [dish?.ingredients, recipeRows]);
+
   const saveStep2 = async (advanceToStep3: boolean) => {
     if (!dish) {
       return;
@@ -229,6 +250,13 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
     setIngredientError(null);
     setBannerError(null);
     setBannerSuccess(null);
+
+    if (isStep2Unchanged) {
+      if (advanceToStep3) {
+        setStep(3);
+      }
+      return;
+    }
 
     const payloadItems: { ingredientId: string; quantity: number }[] = [];
     for (const row of recipeRows) {
@@ -346,13 +374,8 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
 
     const trimmedName = name.trim();
     const trimmedDescription = description.trim();
-    const isUnchangedExistingDraft =
-      dish !== null &&
-      trimmedName === dish.name &&
-      trimmedDescription === dish.description &&
-      !pendingPhotoFile;
 
-    if (isUnchangedExistingDraft) {
+    if (isStep1Unchanged) {
       if (advanceToStep2) {
         setStep(2);
       }
@@ -572,7 +595,7 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
             <SecondaryButton
               type="button"
               onClick={() => saveStep1(false)}
-              disabled={isSaving || isUploadingPhoto}
+              disabled={isSaving || isUploadingPhoto || isStep1Unchanged}
               className="!w-auto !rounded-md px-4"
             >
               <CheckCircle size={16} aria-hidden="true" />
@@ -741,7 +764,7 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
               <SecondaryButton
                 type="button"
                 onClick={() => saveStep2(false)}
-                disabled={isSavingIngredients}
+                disabled={isSavingIngredients || isStep2Unchanged}
                 className="!w-auto !rounded-md px-4"
               >
                 <CheckCircle size={16} aria-hidden="true" />
