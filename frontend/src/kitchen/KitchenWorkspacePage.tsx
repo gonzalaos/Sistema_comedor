@@ -194,7 +194,7 @@ export const KitchenWorkspacePage: React.FC = () => {
       <TopBar leftExtra={kitchenLeftExtra} rightContent={rightContent} />
 
       <main className="flex-1 p-4 sm:p-6 lg:p-8 min-w-0">
-        <div className="max-w-5xl mx-auto space-y-6">
+        <div className="max-w-5xl mx-auto space-y-4">
           <nav
             aria-label="Navegación móvil de cocina"
             className="flex md:hidden items-center gap-2 rounded-lg border border-[#E2E8F0] bg-white p-1.5"
@@ -231,7 +231,7 @@ export const KitchenWorkspacePage: React.FC = () => {
             <KitchenRecipesSection />
           ) : (
             <>
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                   <h1 className="text-2xl font-bold tracking-tight text-[#0F172A]">
                     Catálogo de ingredientes
