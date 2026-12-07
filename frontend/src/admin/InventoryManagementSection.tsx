@@ -835,7 +835,7 @@ export const InventoryManagementSection: React.FC = () => {
         <SurfaceCard className="overflow-x-auto">
           <table className="w-full border-collapse text-left">
             <thead>
-              <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold text-[#475569]">
+              <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold uppercase tracking-wide text-[#475569]">
                 <th scope="col" className="py-3.5 px-4 sm:px-5 whitespace-nowrap">Ingrediente</th>
                 <th scope="col" className="py-3.5 px-4 sm:px-5 whitespace-nowrap">Stock total</th>
                 <th scope="col" className="py-3.5 px-4 sm:px-5 whitespace-nowrap">Estado</th>
@@ -973,7 +973,7 @@ export const InventoryManagementSection: React.FC = () => {
                   <div className="overflow-x-auto rounded-xl border border-[#E2E8F0] bg-white">
                     <table className="w-full border-collapse text-left text-xs">
                       <thead>
-                        <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] font-semibold text-[#475569]">
+                        <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold uppercase tracking-wide text-[#475569]">
                           <th scope="col" className="px-3.5 py-2.5 whitespace-nowrap">Fecha de ingreso</th>
                           <th scope="col" className="px-3.5 py-2.5 text-right whitespace-nowrap">Cantidad inicial</th>
                           <th scope="col" className="px-3.5 py-2.5 text-right whitespace-nowrap">Restante</th>

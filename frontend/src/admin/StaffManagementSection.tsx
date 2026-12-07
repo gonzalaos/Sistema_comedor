@@ -414,7 +414,7 @@ export const StaffManagementSection: React.FC = () => {
         <SurfaceCard className="overflow-x-auto">
           <table className="w-full border-collapse text-left">
             <thead>
-              <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold text-[#475569]">
+              <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold uppercase tracking-wide text-[#475569]">
                 <th scope="col" className="py-3.5 px-4 sm:px-5">Nombre completo</th>
                 <th scope="col" className="hidden sm:table-cell py-3.5 px-5">Email corporativo</th>
                 <th scope="col" className="hidden md:table-cell py-3.5 px-5">Email personal</th>

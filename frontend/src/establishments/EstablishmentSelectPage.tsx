@@ -283,7 +283,7 @@ export const EstablishmentSelectPage: React.FC = () => {
           <SurfaceCard className="overflow-x-auto">
             <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC]">
+                <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold uppercase tracking-wide text-[#475569]">
                   <th
                     scope="col"
                     className="py-3.5 px-5 text-xs font-semibold text-[#475569]"
@@ -358,7 +358,7 @@ export const EstablishmentSelectPage: React.FC = () => {
           <SurfaceCard className="overflow-x-auto">
             <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC]">
+                <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold uppercase tracking-wide text-[#475569]">
                   <th
                     scope="col"
                     className="py-3.5 px-5 text-xs font-semibold text-[#475569]"
