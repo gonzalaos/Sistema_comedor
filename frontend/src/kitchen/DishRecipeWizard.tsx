@@ -439,32 +439,29 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
         </div>
       </div>
 
-      <nav aria-label="Pasos de creación de receta" className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+      <ol aria-label="Pasos de creación de receta" className="grid grid-cols-1 sm:grid-cols-3 gap-2">
         {steps.map((item) => {
           const Icon = item.icon;
           const isCurrent = step === item.id;
-          const isDisabled = item.id > 1 && !dish;
+          const isCompleted = step > item.id;
           return (
-            <button
+            <li
               key={item.id}
-              type="button"
-              disabled={isDisabled}
-              onClick={() => !isDisabled && setStep(item.id)}
               aria-current={isCurrent ? 'step' : undefined}
-              className={`flex items-center gap-2 rounded-lg border px-3.5 py-2.5 text-sm font-semibold transition-colors ${
+              className={`flex items-center gap-2 rounded-lg border px-3.5 py-2.5 text-sm font-semibold select-none ${
                 isCurrent
                   ? 'border-[#2563EB] bg-[#EFF6FF] text-[#1D4ED8]'
-                  : isDisabled
-                    ? 'border-[#E2E8F0] bg-[#F8FAFC] text-[#94A3B8] cursor-not-allowed'
-                    : 'border-[#E2E8F0] bg-white text-[#334155] hover:bg-[#F8FAFC] cursor-pointer'
+                  : isCompleted
+                    ? 'border-[#E2E8F0] bg-white text-[#334155]'
+                    : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#94A3B8]'
               }`}
             >
               <Icon size={16} />
               <span>{item.label}</span>
-            </button>
+            </li>
           );
         })}
-      </nav>
+      </ol>
 
       {step === 1 && (
         <SurfaceCard className="!rounded-lg p-5 sm:p-6 space-y-5">
