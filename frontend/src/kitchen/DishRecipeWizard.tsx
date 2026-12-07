@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   ArrowLeft,
@@ -60,6 +60,19 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
   const [name, setName] = useState(initialDish?.name ?? '');
   const [description, setDescription] = useState(initialDish?.description ?? '');
   const [pendingPhotoFile, setPendingPhotoFile] = useState<File | null>(null);
+  const [localPreviewUrl, setLocalPreviewUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!pendingPhotoFile) {
+      setLocalPreviewUrl(null);
+      return;
+    }
+    const objectUrl = URL.createObjectURL(pendingPhotoFile);
+    setLocalPreviewUrl(objectUrl);
+    return () => {
+      URL.revokeObjectURL(objectUrl);
+    };
+  }, [pendingPhotoFile]);
   const [fieldErrors, setFieldErrors] = useState<{ name?: string; description?: string; photo?: string }>({});
   const [bannerError, setBannerError] = useState<string | null>(null);
   const [bannerSuccess, setBannerSuccess] = useState<string | null>(null);
@@ -249,7 +262,7 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
     }
   };
 
-  const photoPreviewUrl = resolveMediaUrl(dish?.photoUrl);
+  const photoPreviewUrl = localPreviewUrl ?? resolveMediaUrl(dish?.photoUrl);
 
   const validateBaseFields = (): boolean => {
     const errors: { name?: string; description?: string } = {};
