@@ -323,12 +323,12 @@ export const KitchenRecipesSection: React.FC = () => {
                 <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-[#F1F5F9]">
                   {isDraft ? (
                     isConfirming ? (
-                      <>
+                      <div className="grid grid-cols-2 gap-2">
                         <SecondaryButton
                           type="button"
                           onClick={() => setConfirmDeleteId(null)}
                           disabled={isDeleting}
-                          className="!w-auto !rounded-md px-3 py-1.5 text-xs"
+                          className="w-full !rounded-md px-3 py-1.5 text-xs"
                         >
                           Cancelar
                         </SecondaryButton>
@@ -336,11 +336,11 @@ export const KitchenRecipesSection: React.FC = () => {
                           type="button"
                           onClick={() => handleConfirmDelete(dish.id)}
                           disabled={isDeleting}
-                          className="inline-flex items-center gap-1.5 rounded-md bg-[#DC2626] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#B91C1C] cursor-pointer disabled:opacity-60"
+                          className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-[#DC2626] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#B91C1C] cursor-pointer disabled:opacity-60"
                         >
                           Confirmar eliminación
                         </button>
-                      </>
+                      </div>
                     ) : (
                       <>
                         <SecondaryButton
