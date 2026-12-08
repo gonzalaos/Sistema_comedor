@@ -135,12 +135,13 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
       onDishUpdated(submitted);
       setBannerSuccess('Ficha enviada a revisión del administrador.');
     } catch (err) {
-      if (err instanceof ApiError && err.fieldErrors) {
+      if (err instanceof ApiError && err.fieldErrors && Object.keys(err.fieldErrors).length > 0) {
         setSubmitFieldErrors(err.fieldErrors);
+      } else {
+        setBannerError(
+          extractErrorMessage(err, 'Completa los requisitos pendientes antes de enviar el plato a revisión.')
+        );
       }
-      setBannerError(
-        extractErrorMessage(err, 'Completa los requisitos pendientes antes de enviar el plato a revisión.')
-      );
     } finally {
       setIsSubmittingReview(false);
     }
