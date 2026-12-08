@@ -3,7 +3,6 @@ import { useQuery } from '@tanstack/react-query';
 import {
   ArrowLeft,
   CaretDown,
-  CheckCircle,
   CookingPot,
   ImageSquare,
   ListChecks,
@@ -443,7 +442,6 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
         {steps.map((item) => {
           const Icon = item.icon;
           const isCurrent = step === item.id;
-          const isCompleted = step > item.id;
           return (
             <li
               key={item.id}
@@ -451,9 +449,7 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
               className={`flex items-center gap-2 rounded-lg border px-3.5 py-2.5 text-sm font-semibold select-none ${
                 isCurrent
                   ? 'border-[#2563EB] bg-[#EFF6FF] text-[#1D4ED8]'
-                  : isCompleted
-                    ? 'border-[#E2E8F0] bg-white text-[#334155]'
-                    : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#94A3B8]'
+                  : 'border-[#E2E8F0] bg-white text-[#334155]'
               }`}
             >
               <Icon size={16} />
@@ -590,22 +586,19 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-[#E2E8F0]">
-            <SecondaryButton
-              type="button"
-              onClick={() => saveStep1(false)}
-              disabled={isSaving || isUploadingPhoto || isStep1Unchanged}
-              className="!w-auto !rounded-md px-4"
-            >
-              <CheckCircle size={16} aria-hidden="true" />
-              <span>{isSaving ? 'Guardando...' : 'Guardar borrador'}</span>
-            </SecondaryButton>
             <PrimaryButton
               type="button"
               onClick={() => saveStep1(true)}
               disabled={isSaving || isUploadingPhoto}
               className="!w-auto !rounded-md px-5"
             >
-              <span>Continuar a ingredientes</span>
+              <span>
+                {isSaving
+                  ? 'Guardando...'
+                  : isStep1Unchanged
+                    ? 'Continuar a ingredientes'
+                    : 'Guardar y continuar'}
+              </span>
             </PrimaryButton>
           </div>
         </SurfaceCard>

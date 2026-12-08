@@ -51,7 +51,7 @@ describe('DishRecipeWizard (Step 1 - Base Profile & Photo)', () => {
   it('validates required name and description in Spanish before calling API', async () => {
     renderWizard();
 
-    fireEvent.click(screen.getByRole('button', { name: /guardar borrador/i }));
+    fireEvent.click(screen.getByRole('button', { name: /guardar y continuar/i }));
 
     expect(await screen.findByText(/el nombre del plato es obligatorio/i)).toBeInTheDocument();
     expect(screen.getByText(/la descripción del plato es obligatoria/i)).toBeInTheDocument();
@@ -79,7 +79,7 @@ describe('DishRecipeWizard (Step 1 - Base Profile & Photo)', () => {
     fireEvent.change(screen.getByLabelText(/descripción/i), {
       target: { value: 'Milanesa de ternera al horno con puré cremoso.' },
     });
-    fireEvent.click(screen.getByRole('button', { name: /guardar borrador/i }));
+    fireEvent.click(screen.getByRole('button', { name: /guardar y continuar/i }));
 
     await waitFor(() => {
       expect(dishApi.createKitchenDish).toHaveBeenCalledWith({
