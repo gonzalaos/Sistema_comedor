@@ -255,22 +255,27 @@ export const OperatingHoursSection: React.FC<OperatingHoursSectionProps> = ({
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
-      {bannerError && (
-        <AlertBanner
-          variant="error"
-          message={bannerError}
-          onDismiss={() => setBannerError(null)}
-        />
-      )}
-
-      {saveSuccess && (
-        <div className="fixed bottom-5 right-5 z-50 w-[calc(100%-2.5rem)] max-w-sm shadow-lg rounded-xl">
-          <AlertBanner
-            variant="success"
-            role="status"
-            message={saveSuccess}
-            onDismiss={() => setSaveSuccess(null)}
-          />
+      {(bannerError || saveSuccess) && (
+        <div className="fixed bottom-5 right-5 z-50 !m-0 w-[calc(100%-2.5rem)] max-w-sm space-y-2">
+          {bannerError && (
+            <div className="shadow-lg rounded-xl">
+              <AlertBanner
+                variant="error"
+                message={bannerError}
+                onDismiss={() => setBannerError(null)}
+              />
+            </div>
+          )}
+          {saveSuccess && (
+            <div className="shadow-lg rounded-xl">
+              <AlertBanner
+                variant="success"
+                role="status"
+                message={saveSuccess}
+                onDismiss={() => setSaveSuccess(null)}
+              />
+            </div>
+          )}
         </div>
       )}
 
@@ -337,7 +342,7 @@ export const OperatingHoursSection: React.FC<OperatingHoursSectionProps> = ({
                         onChange={(e) => handleTimeChange(day.dayOfWeek, 'openTime', e.target.value)}
                         aria-invalid={Boolean(errorMsg)}
                         aria-describedby={errorMsg ? `hours-error-${day.dayOfWeek}` : undefined}
-                        className={`min-h-[44px] font-mono tabular-nums text-xs px-3 py-2 rounded-xl border bg-[#F8FAFC] text-[#0F172A] transition-colors focus:bg-white focus:outline-none disabled:bg-[#F1F5F9] disabled:border-[#E2E8F0] disabled:text-[#64748B] disabled:cursor-not-allowed ${
+                        className={`min-h-[44px] font-mono tabular-nums text-xs px-3 py-2 rounded-xl border bg-[#F8FAFC] text-[#0F172A] transition duration-150 focus:bg-white focus:outline-none disabled:bg-[#F1F5F9] disabled:border-[#E2E8F0] disabled:text-[#64748B] disabled:cursor-not-allowed ${
                           errorMsg
                             ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-1 focus:ring-[#DC2626]'
                             : 'border-[#CBD5E1] focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]'
@@ -358,7 +363,7 @@ export const OperatingHoursSection: React.FC<OperatingHoursSectionProps> = ({
                         onChange={(e) => handleTimeChange(day.dayOfWeek, 'closeTime', e.target.value)}
                         aria-invalid={Boolean(errorMsg)}
                         aria-describedby={errorMsg ? `hours-error-${day.dayOfWeek}` : undefined}
-                        className={`min-h-[44px] font-mono tabular-nums text-xs px-3 py-2 rounded-xl border bg-[#F8FAFC] text-[#0F172A] transition-colors focus:bg-white focus:outline-none disabled:bg-[#F1F5F9] disabled:border-[#E2E8F0] disabled:text-[#64748B] disabled:cursor-not-allowed ${
+                        className={`min-h-[44px] font-mono tabular-nums text-xs px-3 py-2 rounded-xl border bg-[#F8FAFC] text-[#0F172A] transition duration-150 focus:bg-white focus:outline-none disabled:bg-[#F1F5F9] disabled:border-[#E2E8F0] disabled:text-[#64748B] disabled:cursor-not-allowed ${
                           errorMsg
                             ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-1 focus:ring-[#DC2626]'
                             : 'border-[#CBD5E1] focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]'

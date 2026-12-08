@@ -8,6 +8,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -65,6 +66,7 @@ public class SecurityConfig {
                                 "/api/v1/diner/auth/login",
                                 "/api/v1/staff/auth/login"
                         ).permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/media/dishes/**").permitAll()
                         .requestMatchers("/api/v1/diner/**", "/api/v1/establishments/**").hasRole("DINER")
                         .requestMatchers("/api/v1/staff/**").hasAnyRole("ADMIN", "CHEF", "COUNTER_MANAGER")
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")

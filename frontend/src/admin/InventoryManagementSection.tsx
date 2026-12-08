@@ -564,7 +564,7 @@ export const InventoryManagementSection: React.FC = () => {
                                 }
                               }}
                               disabled={formMode.type === 'edit' && formMode.ingredient.hasBatches}
-                              className={`min-h-[44px] w-full appearance-none pl-3.5 pr-10 py-2.5 rounded-xl border bg-[#F8FAFC] text-sm text-[#0F172A] focus:outline-none focus:bg-white transition-colors disabled:cursor-not-allowed disabled:bg-[#F1F5F9] disabled:text-[#64748B] cursor-pointer ${
+                              className={`min-h-[44px] w-full appearance-none pl-3.5 pr-10 py-2.5 rounded-xl border bg-[#F8FAFC] text-sm text-[#0F172A] focus:outline-none focus:bg-white transition duration-150 disabled:cursor-not-allowed disabled:bg-[#F1F5F9] disabled:text-[#64748B] cursor-pointer ${
                                 fieldErrors.unit
                                   ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-1 focus:ring-[#DC2626]'
                                   : 'border-[#CBD5E1] focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]'
@@ -619,7 +619,7 @@ export const InventoryManagementSection: React.FC = () => {
                               }));
                             }
                           }}
-                          className="min-h-[42px] !text-xs font-mono tabular-nums"
+                          className="min-h-[42px] !text-[13px] font-mono tabular-nums"
                         />
 
                         <FormInput
@@ -638,7 +638,7 @@ export const InventoryManagementSection: React.FC = () => {
                             }
                           }}
                           placeholder={requiresInitialCost ? 'Ej. 1000.00' : 'Requiere stock inicial > 0'}
-                          className="min-h-[42px] !text-xs font-mono tabular-nums disabled:cursor-not-allowed disabled:bg-[#F1F5F9] disabled:text-[#64748B]"
+                          className="min-h-[42px] !text-[13px] font-mono tabular-nums disabled:cursor-not-allowed disabled:bg-[#F1F5F9] disabled:text-[#64748B]"
                         />
                       </>
                     )}
@@ -721,7 +721,7 @@ export const InventoryManagementSection: React.FC = () => {
                             }
                           }}
                           placeholder={stockOperation === 'ADD' ? 'Ej. 10' : 'Ej. 2'}
-                          className="min-h-[42px] !text-xs font-mono tabular-nums"
+                          className="min-h-[42px] !text-[13px] font-mono tabular-nums"
                         />
 
                         <FormInput
@@ -740,7 +740,7 @@ export const InventoryManagementSection: React.FC = () => {
                             }
                           }}
                           placeholder={stockOperation === 'ADD' ? 'Ej. 1400.00' : 'No aplica al descontar'}
-                          className="min-h-[42px] !text-xs font-mono tabular-nums disabled:cursor-not-allowed disabled:bg-[#F1F5F9] disabled:text-[#64748B]"
+                          className="min-h-[42px] !text-[13px] font-mono tabular-nums disabled:cursor-not-allowed disabled:bg-[#F1F5F9] disabled:text-[#64748B]"
                         />
                       </>
                     )}
@@ -772,7 +772,7 @@ export const InventoryManagementSection: React.FC = () => {
         )}
 
       {(actionError || actionSuccess) && (
-        <div className="fixed bottom-5 right-5 z-50 w-[calc(100%-2.5rem)] max-w-sm space-y-2">
+        <div className="fixed bottom-5 right-5 z-50 !m-0 w-[calc(100%-2.5rem)] max-w-sm space-y-2">
           {actionError && (
             <div className="shadow-lg rounded-xl">
               <AlertBanner
@@ -835,7 +835,7 @@ export const InventoryManagementSection: React.FC = () => {
         <SurfaceCard className="overflow-x-auto">
           <table className="w-full border-collapse text-left">
             <thead>
-              <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold text-[#475569]">
+              <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold uppercase tracking-wide text-[#475569]">
                 <th scope="col" className="py-3.5 px-4 sm:px-5 whitespace-nowrap">Ingrediente</th>
                 <th scope="col" className="py-3.5 px-4 sm:px-5 whitespace-nowrap">Stock total</th>
                 <th scope="col" className="py-3.5 px-4 sm:px-5 whitespace-nowrap">Estado</th>
@@ -973,7 +973,7 @@ export const InventoryManagementSection: React.FC = () => {
                   <div className="overflow-x-auto rounded-xl border border-[#E2E8F0] bg-white">
                     <table className="w-full border-collapse text-left text-xs">
                       <thead>
-                        <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] font-semibold text-[#475569]">
+                        <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold uppercase tracking-wide text-[#475569]">
                           <th scope="col" className="px-3.5 py-2.5 whitespace-nowrap">Fecha de ingreso</th>
                           <th scope="col" className="px-3.5 py-2.5 text-right whitespace-nowrap">Cantidad inicial</th>
                           <th scope="col" className="px-3.5 py-2.5 text-right whitespace-nowrap">Restante</th>

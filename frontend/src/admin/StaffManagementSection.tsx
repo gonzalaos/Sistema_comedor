@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowClockwise, CaretDown, CircleNotch, Plus, UsersThree, X } from '@phosphor-icons/react';
@@ -14,6 +14,7 @@ import { useAuth } from '../auth/AuthContext';
 import { AlertBanner } from '../components/ui/AlertBanner';
 import { FormInput } from '../components/ui/FormInput';
 import { PrimaryButton } from '../components/ui/PrimaryButton';
+import { SearchInput } from '../components/ui/SearchInput';
 import { SecondaryButton } from '../components/ui/SecondaryButton';
 import { SurfaceCard } from '../components/ui/SurfaceCard';
 import { OneTimeCredentialsPanel } from './OneTimeCredentialsPanel';
@@ -32,6 +33,7 @@ export const StaffManagementSection: React.FC = () => {
   const queryClient = useQueryClient();
   const { sessionUser, updateSessionRole } = useAuth();
   const [isPanelOpen, setIsPanelOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [contactEmail, setContactEmail] = useState('');
@@ -171,14 +173,38 @@ export const StaffManagementSection: React.FC = () => {
     return () => window.clearTimeout(timer);
   }, [rosterError]);
 
+  const filteredRoster = useMemo(() => {
+    const normalized = searchQuery.trim().toLowerCase();
+    if (!normalized) {
+      return roster;
+    }
+    return roster.filter((member) => {
+      const fullName = `${member.firstName} ${member.lastName}`.toLowerCase();
+      return (
+        fullName.includes(normalized) ||
+        member.corporateEmail.toLowerCase().includes(normalized) ||
+        member.contactEmail.toLowerCase().includes(normalized)
+      );
+    });
+  }, [roster, searchQuery]);
+
   return (
     <div className="space-y-4">
-      <div className="flex justify-end">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="w-full sm:max-w-md">
+          <SearchInput
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            onClear={() => setSearchQuery('')}
+            placeholder="Buscar por nombre o correo..."
+            aria-label="Buscar empleado por nombre o correo"
+          />
+        </div>
         <PrimaryButton
           type="button"
           fullWidth={false}
           onClick={() => setIsPanelOpen(true)}
-          className="px-4 gap-2"
+          className="px-4 gap-2 self-start sm:self-auto"
         >
           <Plus size={16} weight="bold" aria-hidden="true" />
           <span>Dar de alta empleado</span>
@@ -280,7 +306,7 @@ export const StaffManagementSection: React.FC = () => {
                               setFieldErrors((prev) => ({ ...prev, role: undefined }));
                             }
                           }}
-                          className={`min-h-[44px] w-full appearance-none pl-3.5 pr-10 py-2.5 rounded-xl border bg-[#F8FAFC] text-sm text-[#0F172A] focus:outline-none focus:bg-white transition-colors cursor-pointer ${
+                          className={`min-h-[44px] w-full appearance-none pl-3.5 pr-10 py-2.5 rounded-xl border bg-[#F8FAFC] text-sm text-[#0F172A] focus:outline-none focus:bg-white transition duration-150 cursor-pointer ${
                             fieldErrors.role
                               ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-1 focus:ring-[#DC2626]'
                               : 'border-[#CBD5E1] focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]'
@@ -326,7 +352,7 @@ export const StaffManagementSection: React.FC = () => {
         )}
 
       {(rosterError || rosterSuccess) && (
-        <div className="fixed bottom-5 right-5 z-50 w-[calc(100%-2.5rem)] max-w-sm space-y-2">
+        <div className="fixed bottom-5 right-5 z-50 !m-0 w-[calc(100%-2.5rem)] max-w-sm space-y-2">
           {rosterError && (
             <div className="shadow-lg rounded-xl">
               <AlertBanner
@@ -375,18 +401,20 @@ export const StaffManagementSection: React.FC = () => {
             <span>Reintentar</span>
           </SecondaryButton>
         </SurfaceCard>
-      ) : roster.length === 0 ? (
+      ) : filteredRoster.length === 0 ? (
         <SurfaceCard className="p-8 text-center space-y-2">
           <UsersThree size={32} className="mx-auto text-[#64748B]" aria-hidden="true" />
           <p className="text-sm font-medium text-[#0F172A]">
-            Todavía no hay empleados registrados en este establecimiento.
+            {roster.length === 0
+              ? 'Todavía no hay empleados registrados en este establecimiento.'
+              : 'No encontramos empleados que coincidan con tu búsqueda.'}
           </p>
         </SurfaceCard>
       ) : (
         <SurfaceCard className="overflow-x-auto">
           <table className="w-full border-collapse text-left">
             <thead>
-              <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold text-[#475569]">
+              <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold uppercase tracking-wide text-[#475569]">
                 <th scope="col" className="py-3.5 px-4 sm:px-5">Nombre completo</th>
                 <th scope="col" className="hidden sm:table-cell py-3.5 px-5">Email corporativo</th>
                 <th scope="col" className="hidden md:table-cell py-3.5 px-5">Email personal</th>
@@ -394,13 +422,13 @@ export const StaffManagementSection: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E2E8F0] text-sm">
-              {roster.map((member) => {
+              {filteredRoster.map((member) => {
                 const fullName = `${member.firstName} ${member.lastName}`.trim();
                 const isUpdatingThis =
                   roleMutation.isPending && roleMutation.variables?.staffId === member.id;
 
                 return (
-                  <tr key={member.id} className="bg-white hover:bg-[#F8FAFC]/60 transition-colors">
+                  <tr key={member.id} className="bg-white border-[#E2E8F0] hover:bg-[#F8FAFC]/60 transition-[background-color] duration-150">
                     <td className="py-3.5 px-4 sm:px-5 font-semibold text-[#0F172A]">{fullName}</td>
                     <td className="hidden sm:table-cell py-3.5 px-5 font-mono tabular-nums text-xs text-[#334155]">
                       {member.corporateEmail}
@@ -418,7 +446,7 @@ export const StaffManagementSection: React.FC = () => {
                               nextRole: e.target.value as StaffRole,
                             })
                           }
-                          className="min-h-[44px] appearance-none pl-3 pr-9 py-2 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] text-xs font-semibold text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] focus:bg-white transition-colors disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+                          className="min-h-[44px] appearance-none pl-3 pr-9 py-2 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] text-xs font-semibold text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] focus:bg-white transition duration-150 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
                         >
                           {ROLE_OPTIONS.map((option) => (
                             <option key={option.value} value={option.value}>

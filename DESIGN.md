@@ -91,6 +91,7 @@ Sistema Comedor adopta el lenguaje visual **Porcelana & Azul Real**: un portal l
 
 - Contenedores de altura completa usan `min-h-[100dvh]` (nunca `h-screen`).
 - Grillas CSS responsive (`grid-cols-1 md:grid-cols-12` en acceso, priorizando el formulario arriba en móvil con `order-1 md:order-2`).
+- **Cabeceras y barras de herramientas en paneles (`/admin`, `/kitchen`, `/counter`)**: título `text-2xl font-bold tracking-tight` + subtítulo `mt-1 text-sm text-[#475569]` directamente sobre `#F8FAFC` (sin tarjeta envolvente), acciones alineadas a la base del subtítulo (`sm:items-end`), buscador y filtros segmentados (`#0F172A` activo) separados sobre `#F8FAFC`, y ritmo vertical uniforme `space-y-4` (`16px`).
 
 ## Elevation & Depth
 
@@ -98,13 +99,20 @@ Sistema Comedor adopta el lenguaje visual **Porcelana & Azul Real**: un portal l
 
 ## Shapes
 
-- Botones e inputs: `rounded-xl` (`12px`).
-- Tarjetas: `rounded-2xl` (`16px`).
+- Botones e inputs: `rounded-xl` (`12px`) en `/admin` y Portal Comensal; `!rounded-md` (`6px`) en vistas operativas (`/kitchen` y `/counter`).
+- Tarjetas: `rounded-2xl` (`16px`) en `/admin` y Portal Comensal; `!rounded-lg` (`8px`) en vistas operativas (`/kitchen` y `/counter`).
 - Badges de estado: `rounded-full` (`9999px`).
 
 ## Components
 
 Todas las pantallas consumen las primitivas compartidas en `frontend/src/components/ui/`: `PrimaryButton`, `SecondaryButton`, `FormInput`, `PasswordInput`, `SurfaceCard`, `StatusBadge` y `AlertBanner`. Catálogo vivo en `/design-system`.
+
+- Todos los `<input>`, `<textarea>` y `<select>` (incluyendo modals) usan `transition duration-150` para sincronizar borde y `focus:ring-1`, y limpian sus errores inline inmediatamente al escribir.
+- Todos los `<select>` ocultan la flecha nativa con `appearance-none`, usan `min-h-[44px] pl-3.5 pr-10 py-2.5 cursor-pointer` (`rounded-xl` en `/admin`/Comensal, `rounded-md` en `/kitchen`/`/counter`) e incluyen `<CaretDown size={14} weight="bold" />` posicionado con `pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#475569]`.
+- Todos los inputs numéricos (`type="number"` o `inputMode="decimal"`, como stock, costos, cantidades de receta y precios) usan `font-mono tabular-nums text-[13px]` (`!text-[13px]` en `FormInput`) en todas las pantallas.
+- **Cabeceras de tablas (`<thead>`)**: todas las tablas del sistema usan tipografía uniforme en mayúscula `bg-[#F8FAFC] text-xs font-semibold uppercase tracking-wide text-[#475569]` con borde inferior `border-b border-[#E2E8F0]`.
+- La carga de archivos/fotos oculta el `<input type="file">` nativo con `sr-only` y usa un botón `<label>` en español (`"Seleccionar imagen"` / `"Cambiar imagen"`), con vista previa `aspect-[4/3]` (`object-cover object-center`).
+- **Notificaciones flotantes (toasts) en `/admin`, `/kitchen` y futuras vistas**: todas las notificaciones de resultado de acción (éxitos y errores de guardado/acción) se apilan en `fixed bottom-5 right-5 z-50 !m-0 w-[calc(100%-2.5rem)] max-w-sm space-y-2`, cada una dentro de `shadow-lg rounded-xl` usando `<AlertBanner onDismiss={...} />`. Los éxitos llevan `role="status"` y se cierran automáticamente a los `3.5 s`; los errores permanecen visibles hasta cierre manual (`X`) o nueva acción. Solo permanecen inline los errores de validación dentro de formularios/modales y los fallos de carga de pantalla completa.
 
 ## Do's and Don'ts
 

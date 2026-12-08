@@ -39,7 +39,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
             }
             onKeyDown?.(e);
           }}
-          className={`w-full pl-10 pr-14 py-3 rounded-xl border border-[#CBD5E1] bg-white text-[#0F172A] placeholder-[#64748B] text-sm focus:outline-none focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] transition-colors ${className}`.trim()}
+          className={`w-full pl-10 pr-14 py-3 rounded-xl border border-[#CBD5E1] bg-white text-[#0F172A] placeholder-[#64748B] text-sm focus:outline-none focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] transition duration-150 ${className}`.trim()}
           {...props}
         />
         {value ? (

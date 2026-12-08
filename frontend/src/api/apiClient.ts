@@ -31,6 +31,33 @@ export function setForbiddenHandler(handler: ForbiddenHandler | null): void {
 
 const rawApiOrigin = (import.meta.env.VITE_API_BASE_URL ?? '').trim().replace(/\/+$/, '');
 const BASE_URL = rawApiOrigin ? `${rawApiOrigin}/api/v1` : '/api/v1';
+
+// Resolves backend media paths against configured API origin for direct <img> rendering
+export function resolveMediaUrl(
+  path: string | null | undefined,
+  originOverride?: string
+): string | null {
+  if (!path || !path.trim()) {
+    return null;
+  }
+  const trimmed = path.trim();
+  if (/^https?:\/\//i.test(trimmed)) {
+    return trimmed;
+  }
+  const origin = (originOverride ?? rawApiOrigin).trim().replace(/\/+$/, '');
+  const normalizedPath = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+  return origin ? `${origin}${normalizedPath}` : normalizedPath;
+}
+
+function serializeBody(body: unknown): BodyInit | undefined {
+  if (body === undefined || body === null) {
+    return undefined;
+  }
+  if (body instanceof FormData) {
+    return body;
+  }
+  return JSON.stringify(body);
+}
 const PUBLIC_AUTH_ENDPOINTS = new Set([
   '/diner/auth/login',
   '/diner/auth/register',
@@ -108,19 +135,19 @@ export const apiClient = {
     request<T>(endpoint, {
       ...options,
       method: 'POST',
-      body: body ? JSON.stringify(body) : undefined,
+      body: serializeBody(body),
     }),
   put: <T>(endpoint: string, body?: unknown, options?: RequestInit) =>
     request<T>(endpoint, {
       ...options,
       method: 'PUT',
-      body: body ? JSON.stringify(body) : undefined,
+      body: serializeBody(body),
     }),
   patch: <T>(endpoint: string, body?: unknown, options?: RequestInit) =>
     request<T>(endpoint, {
       ...options,
       method: 'PATCH',
-      body: body ? JSON.stringify(body) : undefined,
+      body: serializeBody(body),
     }),
   delete: <T>(endpoint: string, options?: RequestInit) =>
     request<T>(endpoint, { ...options, method: 'DELETE' }),

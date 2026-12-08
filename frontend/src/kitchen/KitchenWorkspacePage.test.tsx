@@ -8,6 +8,7 @@ import { KitchenWorkspacePage } from './KitchenWorkspacePage';
 import * as apiClientModule from '../api/apiClient';
 import { ApiError } from '../api/apiClient';
 import * as inventoryApi from '../services/inventoryApi';
+import * as dishApi from '../services/dishApi';
 
 const KITCHEN_PROFILE = {
   id: 'chef-1',
@@ -61,9 +62,10 @@ describe('KitchenWorkspacePage', () => {
     });
 
     expect(screen.getByText('Comedor Central')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Ingredientes/i })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByText(/Recetas/i)).toBeInTheDocument();
-    expect(screen.getByText(/Pedidos/i)).toBeInTheDocument();
+    const desktopNav = screen.getByRole('navigation', { name: 'Navegación de cocina' });
+    expect(within(desktopNav).getByRole('button', { name: /Ingredientes/i })).toHaveAttribute('aria-current', 'page');
+    expect(within(desktopNav).getByText(/Recetas/i)).toBeInTheDocument();
+    expect(within(desktopNav).getByText(/Pedidos/i)).toBeInTheDocument();
 
     const tomatoRow = screen.getByTestId('kitchen-ingredient-ing-1');
     expect(within(tomatoRow).getByText('8')).toBeInTheDocument();
@@ -138,5 +140,27 @@ describe('KitchenWorkspacePage', () => {
     await waitFor(() => {
       expect(screen.getByText('Login Personal')).toBeInTheDocument();
     });
+  });
+
+  it('enables the Recetas tab alongside Ingredientes while keeping Pedidos upcoming', async () => {
+    vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue(KITCHEN_PROFILE);
+    vi.spyOn(inventoryApi, 'listKitchenIngredients').mockResolvedValue(ACTIVE_ITEMS);
+    vi.spyOn(dishApi, 'listKitchenDishes').mockResolvedValue([]);
+    const user = userEvent.setup();
+
+    renderKitchen();
+
+    await waitFor(() => {
+      expect(screen.getByText('Tomate')).toBeInTheDocument();
+    });
+
+    const desktopNav = screen.getByRole('navigation', { name: 'Navegación de cocina' });
+    const recipesTab = within(desktopNav).getByRole('button', { name: /Recetas/i });
+    expect(recipesTab).toBeEnabled();
+    expect(within(desktopNav).getByText(/Sprint 4/i)).toBeInTheDocument();
+
+    await user.click(recipesTab);
+    expect(recipesTab).toHaveAttribute('aria-current', 'page');
+    expect(await screen.findByText(/Recetas y fichas de platos/i)).toBeInTheDocument();
   });
 });
