@@ -347,7 +347,7 @@ export const KitchenRecipesSection: React.FC = () => {
                           type="button"
                           onClick={() => setConfirmDeleteId(dish.id)}
                           aria-label={`Eliminar borrador ${dish.name}`}
-                          className="!w-auto !rounded-md px-3 py-1.5 text-xs text-[#DC2626]"
+                          className="!w-auto !rounded-md px-3 py-1.5 text-xs hover:!border-[#FECACA] hover:!bg-[#FEF2F2] hover:!text-[#DC2626]"
                         >
                           <Trash size={14} aria-hidden="true" />
                           <span>Eliminar borrador</span>
