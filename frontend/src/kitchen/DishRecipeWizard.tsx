@@ -112,6 +112,10 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
   );
   const [selectedIngredientId, setSelectedIngredientId] = useState('');
   const [newQuantity, setNewQuantity] = useState('');
+  const [ingredientFieldErrors, setIngredientFieldErrors] = useState<{
+    ingredientId?: string;
+    quantity?: string;
+  }>({});
   const [ingredientError, setIngredientError] = useState<string | null>(null);
   const [isSavingIngredients, setIsSavingIngredients] = useState(false);
   const [submitFieldErrors, setSubmitFieldErrors] = useState<Record<string, string>>({});
@@ -177,20 +181,24 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
     setBannerError(null);
     setBannerSuccess(null);
 
+    const errors: { ingredientId?: string; quantity?: string } = {};
     if (!selectedIngredient) {
-      setIngredientError('Seleccioná un ingrediente activo del inventario.');
-      return;
+      errors.ingredientId = 'Seleccioná un ingrediente activo.';
+    } else if (recipeRows.some((row) => row.ingredientId === selectedIngredient.id)) {
+      errors.ingredientId = 'Ese ingrediente ya está en la receta.';
     }
-    if (recipeRows.some((row) => row.ingredientId === selectedIngredient.id)) {
-      setIngredientError('Ese ingrediente ya está agregado en la receta. Editá su cantidad en la tabla.');
-      return;
-    }
+
     const parsed = parsePositiveQuantity(newQuantity);
     if (parsed === null) {
-      setIngredientError('La cantidad por porción debe ser mayor a cero y admitir hasta 3 decimales.');
+      errors.quantity = 'Debe ser mayor a cero (hasta 3 decimales).';
+    }
+
+    if (Object.keys(errors).length > 0 || !selectedIngredient || parsed === null) {
+      setIngredientFieldErrors(errors);
       return;
     }
 
+    setIngredientFieldErrors({});
     setRecipeRows((prev) => [
       ...prev,
       {
@@ -606,7 +614,7 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
 
       {step === 2 && (
         <SurfaceCard className="!rounded-lg p-5 space-y-5">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
             <div className="md:col-span-6">
               <label
                 htmlFor="recipe-ingredient-select"
@@ -618,8 +626,12 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
                 <select
                   id="recipe-ingredient-select"
                   value={selectedIngredientId}
+                  aria-invalid={Boolean(ingredientFieldErrors.ingredientId)}
                   onChange={(e) => {
                     setSelectedIngredientId(e.target.value);
+                    if (ingredientFieldErrors.ingredientId) {
+                      setIngredientFieldErrors((prev) => ({ ...prev, ingredientId: undefined }));
+                    }
                     if (ingredientError) {
                       setIngredientError(null);
                     }
@@ -627,7 +639,11 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
                       setBannerError(null);
                     }
                   }}
-                  className="min-h-[44px] w-full appearance-none pl-3.5 pr-10 py-2.5 rounded-md border border-[#CBD5E1] bg-[#F8FAFC] text-sm text-[#0F172A] focus:bg-white focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB] transition duration-150 cursor-pointer"
+                  className={`min-h-[44px] w-full appearance-none pl-3.5 pr-10 py-2.5 rounded-md border bg-[#F8FAFC] text-sm text-[#0F172A] focus:bg-white focus:outline-none transition duration-150 cursor-pointer ${
+                    ingredientFieldErrors.ingredientId
+                      ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-1 focus:ring-[#DC2626]'
+                      : 'border-[#CBD5E1] focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]'
+                  }`}
                 >
                   <option value="">Elegí un ingrediente...</option>
                   {availableOptions.map((item) => (
@@ -643,6 +659,11 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
                   aria-hidden="true"
                 />
               </div>
+              {ingredientFieldErrors.ingredientId && (
+                <p role="alert" className="mt-1.5 text-xs font-medium text-[#DC2626]">
+                  {ingredientFieldErrors.ingredientId}
+                </p>
+              )}
             </div>
 
             <div className="md:col-span-3">
@@ -657,8 +678,12 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
                 type="text"
                 inputMode="decimal"
                 value={newQuantity}
+                aria-invalid={Boolean(ingredientFieldErrors.quantity)}
                 onChange={(e) => {
                   setNewQuantity(e.target.value);
+                  if (ingredientFieldErrors.quantity) {
+                    setIngredientFieldErrors((prev) => ({ ...prev, quantity: undefined }));
+                  }
                   if (ingredientError) {
                     setIngredientError(null);
                   }
@@ -667,15 +692,24 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
                   }
                 }}
                 placeholder="Ej. 0.250"
-                className="min-h-[44px] w-full rounded-md border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2.5 font-mono tabular-nums text-[13px] text-[#0F172A] placeholder-[#64748B] focus:bg-white focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB] transition duration-150"
+                className={`min-h-[44px] w-full rounded-md border bg-[#F8FAFC] px-3 py-2.5 font-mono tabular-nums text-[13px] text-[#0F172A] placeholder-[#64748B] focus:bg-white focus:outline-none transition duration-150 ${
+                  ingredientFieldErrors.quantity
+                    ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-1 focus:ring-[#DC2626]'
+                    : 'border-[#CBD5E1] focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]'
+                }`}
               />
+              {ingredientFieldErrors.quantity && (
+                <p role="alert" className="mt-1.5 text-xs font-medium text-[#DC2626]">
+                  {ingredientFieldErrors.quantity}
+                </p>
+              )}
             </div>
 
-            <div className="md:col-span-3">
+            <div className="md:col-span-3 md:pt-[22px]">
               <SecondaryButton
                 type="button"
                 onClick={handleAddIngredient}
-                className="w-full !rounded-md py-2.5 text-sm"
+                className="w-full min-h-[44px] !rounded-md py-2.5 text-sm"
               >
                 <Plus size={16} aria-hidden="true" />
                 <span>Agregar ingrediente</span>
