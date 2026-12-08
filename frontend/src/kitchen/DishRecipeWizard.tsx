@@ -784,7 +784,7 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
                           type="button"
                           onClick={() => handleRemoveRow(row.ingredientId)}
                           aria-label={`Quitar ${row.ingredientName}`}
-                          className="px-2.5 py-1.5 !rounded-md text-xs whitespace-nowrap !border-[#FECACA] !text-[#DC2626] hover:!bg-[#FEF2F2]"
+                          className="px-2.5 py-1.5 !rounded-md text-xs whitespace-nowrap hover:!border-[#FECACA] hover:!bg-[#FEF2F2] hover:!text-[#DC2626]"
                         >
                           <Trash size={14} aria-hidden="true" />
                           <span>Quitar</span>
