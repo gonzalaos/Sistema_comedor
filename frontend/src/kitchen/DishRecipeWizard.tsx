@@ -121,6 +121,12 @@ export const DishRecipeWizard: React.FC<DishRecipeWizardProps> = ({
   const [submitFieldErrors, setSubmitFieldErrors] = useState<Record<string, string>>({});
   const [isSubmittingReview, setIsSubmittingReview] = useState(false);
 
+  useEffect(() => {
+    if (step !== 3) {
+      setSubmitFieldErrors({});
+    }
+  }, [step]);
+
   const handleSubmitForReview = async () => {
     if (!dish) {
       return;
